@@ -2,6 +2,7 @@
 // Uses REST endpoints: POST /api/sessions/{id}/chat and
 // GET /api/sessions/{id}/messages.
 import 'dart:async';
+import '../services/voice_locale.dart';
 import '../widgets/chat_presence.dart';
 import '../workspace/terminal_chat_link.dart';
 import 'dart:convert';
@@ -4283,7 +4284,7 @@ class _ChatScreenState extends State<ChatScreen>
               );
             }
           }
-          _sttLocaleId = voiceLocale?.replaceAll('-', '_');
+          _sttLocaleId = sttLocaleIdFromVoiceLocale(voiceLocale);
         } else {
           _sttLocaleId = null;
         }
@@ -4295,7 +4296,7 @@ class _ChatScreenState extends State<ChatScreen>
           );
         }
       } else {
-        _sttLocaleId = voiceLocale?.replaceAll('-', '_');
+        _sttLocaleId = sttLocaleIdFromVoiceLocale(voiceLocale);
       }
 
       _voicePlaybackConfigured = true;
