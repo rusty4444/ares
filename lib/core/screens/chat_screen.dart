@@ -7861,8 +7861,51 @@ class _ChatScreenState extends State<ChatScreen>
     }
   }
 
+  Future<T> _withGenuiDashboard<T>(
+    Future<T> Function(DashboardClient client, void Function() check) read,
+  ) async {
+    final connection = _normalSession?.connection ?? widget.connection;
+    final session = _storedSessionKey;
+    final client = DashboardClient.fromConnection(connection);
+    try {
+      void check() {
+        if (!mounted ||
+            !identical(
+              connection,
+              _normalSession?.connection ?? widget.connection,
+            ) ||
+            session != _storedSessionKey) {
+          throw StateError('Chat changed');
+        }
+      }
+
+      return await read(client, check);
+    } finally {
+      client.close();
+    }
+  }
+
+  Future<Map<String, dynamic>> _readGenuiBoard(String id) =>
+      _withGenuiDashboard((client, check) => client.readGenUiBoard(id, check: check));
+
+  Future<String> _readGenuiMarkdown(String id) => _withGenuiDashboard(
+    (client, check) => client.readGenUiBoardMarkdown(id, check: check),
+  );
+
   Future<void> _deliverWidgetIntent(String prompt) async {
-    if (_sending || _streaming || _preparingSend || _voiceComposer.listening) {
+    if (_sending ||
+        _streaming ||
+        _preparingSend ||
+        _voiceComposer.listening ||
+        _startingVoiceInput ||
+        _preparingPaste ||
+        _archiving ||
+        _stopResponseInFlight ||
+        _midTurnSendInFlight ||
+        _normalChat?.snapshot.steering == true ||
+        _pendingReattachResync ||
+        _transcriptLoadBlocksComposer ||
+        _handsFree.active) {
       throw StateError('undelivered');
     }
     await _sendMessage(textOverride: prompt, hiddenIntent: true);
@@ -12395,6 +12438,8 @@ class _ChatScreenState extends State<ChatScreen>
         mediaSourceIdentity: sourceIdentity,
         mediaFilesClient: filesClient,
         readWidgetHtml: _readWidgetHtml,
+        readGenuiBoard: _readGenuiBoard,
+        readGenuiMarkdown: _readGenuiMarkdown,
         onWidgetIntent: _deliverWidgetIntent,
       );
     }
@@ -12627,6 +12672,8 @@ class _ChatScreenState extends State<ChatScreen>
       mediaSourceIdentity: (widget.connection, _storedSessionKey, source),
       mediaFilesClient: _newMediaFilesClient,
       readWidgetHtml: _readWidgetHtml,
+      readGenuiBoard: _readGenuiBoard,
+      readGenuiMarkdown: _readGenuiMarkdown,
       onWidgetIntent: _deliverWidgetIntent,
       onReadAloud: isUser || isParkedAutomotive
           ? null
@@ -13054,6 +13101,8 @@ class MessageBubble extends StatelessWidget {
   final RemoteFilesDataSource Function()? mediaFilesClient;
   final Object? mediaSourceIdentity;
   final WidgetHtmlReader? readWidgetHtml;
+  final GenuiBoardReader? readGenuiBoard;
+  final GenuiMarkdownReader? readGenuiMarkdown;
   final Future<void> Function(String prompt)? onWidgetIntent;
 
   const MessageBubble({
@@ -13074,6 +13123,8 @@ class MessageBubble extends StatelessWidget {
     this.mediaReferencesFinal = true,
     this.showQuickActions = false,
     this.readWidgetHtml,
+    this.readGenuiBoard,
+    this.readGenuiMarkdown,
     this.onWidgetIntent,
   });
 
@@ -13366,6 +13417,8 @@ class MessageBubble extends StatelessWidget {
         text: chunk,
         markdown: prose,
         readHtml: readWidgetHtml,
+        readBoard: isUser ? null : readGenuiBoard,
+        readBoardMarkdown: isUser ? null : readGenuiMarkdown,
         onIntent: onWidgetIntent,
       );
       if (!parseMedia) return rich(text);

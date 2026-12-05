@@ -23,6 +23,8 @@ import 'package:hermes_android/nextgen/nextgen_preferences.dart';
 import 'package:hermes_android/nextgen/theme/nextgen_theme.dart';
 import 'package:hermes_android/nextgen/ui/chat_view.dart';
 import 'package:hermes_android/nextgen/ui/nextgen_scope.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _reply = r'''
@@ -258,6 +260,92 @@ void main() {
     expect(pluginGrants.showsDirective('c1', 'notes'), isFalse);
   });
 
+  testWidgets('Classic resolves assistant board tags but not user text', (
+    tester,
+  ) async {
+    final reads = <String>[];
+    Future<Map<String, dynamic>> readBoard(String id) async {
+      reads.add(id);
+      return {
+        'blocks': [
+          {'type': 'heading', 'text': 'Board heading'},
+        ],
+      };
+    }
+
+    await tester.pumpWidget(
+      _app(
+        theme: hermesTheme(Brightness.light),
+        child: Column(
+          children: [
+            MessageBubble(
+              content: '::blocks{id="1234abcd"}',
+              isUser: false,
+              readGenuiBoard: readBoard,
+            ),
+            MessageBubble(
+              content: '::blocks{id="abcd1234"}',
+              isUser: true,
+              readGenuiBoard: readBoard,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(reads, ['1234abcd']);
+    expect(find.text('Board heading'), findsOneWidget);
+    expect(find.text('::blocks{id="abcd1234"}'), findsOneWidget);
+  });
+
+  test('board directives are only recognized on their own line', () {
+    expect(
+      splitRichProse('  ::blocks{id="1234abcd"}  ').single,
+      isA<RichPiece>(),
+    );
+    expect(
+      splitRichProse('Example: `::blocks{id="1234abcd"}`').single,
+      isA<ProsePiece>(),
+    );
+    expect(
+      splitRichProse('    ::blocks{id="1234abcd"}').single,
+      isA<ProsePiece>(),
+    );
+    expect(
+      splitRichProse('~~~\n::blocks{id="1234abcd"}\n~~~').single,
+      isA<ProsePiece>(),
+    );
+  });
+
+  testWidgets('Markdown details expand without interpreting code examples', (
+    tester,
+  ) async {
+    const details =
+        '<details>\n<summary>More</summary>\n\nExtra text\n</details>';
+    expect(
+      splitRichProse(
+        '    <details>\n    <summary>Example</summary>\n    </details>',
+      ).single,
+      isA<ProsePiece>(),
+    );
+    expect(splitRichProse('~~~\n$details\n~~~').single, isA<ProsePiece>());
+    expect(
+      splitRichProse('<details>\n<summary>More</summary>\nUnclosed').single,
+      isA<ProsePiece>(),
+    );
+    await tester.pumpWidget(
+      _app(
+        theme: hermesTheme(Brightness.light),
+        child: MessageBubble(content: details, isUser: false),
+      ),
+    );
+    expect(find.text('More'), findsOneWidget);
+    expect(find.text('Extra text'), findsNothing);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Extra text'), findsOneWidget);
+  });
+
   testWidgets('Classic renders rich replies without running widget script', (
     tester,
   ) async {
@@ -380,6 +468,71 @@ void main() {
     await tester.pump();
     expect(find.text('Inspected image'), findsOneWidget);
     expect(find.text('shot.png'), findsOneWidget);
+  });
+
+  testWidgets('NextGen resolves board tags through its dashboard', (
+    tester,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final requests = <Uri>[];
+    final connection = SavedConnection(
+      id: 'c1',
+      label: 'Home',
+      host: '127.0.0.1',
+      port: 9,
+      apiKey: '',
+      desktopGatewayUrl: 'http://127.0.0.1:9',
+      singleLogin: true,
+      signInMethod: 'none',
+    );
+    final dashboard = DashboardClient(
+      host: '127.0.0.1',
+      port: 9,
+      proxied: true,
+      httpClient: MockClient((request) async {
+        requests.add(request.url);
+        return http.Response(
+          '{"blocks":[{"type":"heading","text":"NextGen board"}]}',
+          200,
+        );
+      }),
+    );
+    final gateway = NextGenGateway(connection, dashboard: dashboard);
+    final chat = NgChatController(gateway, sessionId: 'stored')
+      ..runtimeId = 'stored';
+    chat.debugApplyHistory([
+      {'role': 'assistant', 'content': '::blocks{id="1234abcd"}', 'id': 'a1'},
+    ]);
+    addTearDown(() {
+      chat.dispose();
+      gateway.dispose();
+    });
+    await tester.pumpWidget(
+      _app(
+        theme: nextGenTheme(Brightness.light, NextGenLook.instance),
+        bounded: true,
+        child: NgScope(
+          connManager: ConnectionManager(prefs),
+          gateway: gateway,
+          connections: [connection],
+          switchTo: (_) async {},
+          addGateway: () async {},
+          signOut: (_) async {},
+          reload: () async {},
+          signInAgain: () async {},
+          child: NgChatView(chat: chat),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('NextGen board'), findsOneWidget);
+    expect(
+      requests.any(
+        (uri) => uri.path == '/api/plugins/hermes-genui/blocks/1234abcd',
+      ),
+      isTrue,
+    );
   });
 
   testWidgets('markdown table columns can be dragged', (tester) async {
