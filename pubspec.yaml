@@ -29,7 +29,7 @@ dependencies:
 
   # Unicode NFC/NFKD for the New Bot profile id (Desktop's
   # slugifyProfileName). MIT, no dependencies; see NOTICE.md.
-  unorm_dart: 0.3.3
+  unorm_dart: 0.3.4
 
   # State management
   flutter_riverpod: ^3.5.0
