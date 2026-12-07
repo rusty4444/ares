@@ -115,6 +115,7 @@ flutter:
   assets:
     - assets/
     - assets/icon/ares_mark_black.png
+    - assets/icon/icon.png
     - LICENSE
     - assets/fonts/OFL.txt
     - assets/fonts/geist/OFL.txt
