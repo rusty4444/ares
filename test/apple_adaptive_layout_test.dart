@@ -69,6 +69,8 @@ void main() {
     });
 
     test('plain Enter sends, Shift+Enter inserts a newline', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final plain = KeyDownEvent(
         logicalKey: LogicalKeyboardKey.enter,
         physicalKey: PhysicalKeyboardKey.enter,
@@ -93,6 +95,30 @@ void main() {
         );
       });
       expect(shouldSendOnEnter(plain), isFalse);
+    });
+  });
+
+  group('send-on-enter platform gate', () {
+    test('Android soft-keyboard Enter does not send (inserts a newline instead)', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final plain = KeyDownEvent(
+        logicalKey: LogicalKeyboardKey.enter,
+        physicalKey: PhysicalKeyboardKey.enter,
+        timeStamp: Duration.zero,
+      );
+      expect(shouldSendOnEnter(plain), isFalse);
+    });
+
+    test('desktop platform sends on plain Enter again', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final plain = KeyDownEvent(
+        logicalKey: LogicalKeyboardKey.enter,
+        physicalKey: PhysicalKeyboardKey.enter,
+        timeStamp: Duration.zero,
+      );
+      expect(shouldSendOnEnter(plain), isTrue);
     });
   });
 
@@ -190,3 +216,4 @@ void main() {
     });
   });
 }
+
