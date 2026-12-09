@@ -1997,7 +1997,10 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     } else {
       if (!canonical) _legacyDropSettledTurn = true;
       if (wasRunning) {
-        // It ended while the app was away.
+        // It ended while the app was away. The resume snapshot says the turn
+        // is over but carries no outcome field, so a failed or stopped turn
+        // cannot be told from a clean one here; the reset at least keeps the
+        // previous turn's flags from leaking into this turn's notification.
         lastTurnFailed = false;
         lastTurnInterrupted = false;
         _finishTurn();
@@ -2207,6 +2210,8 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         turnFailure = FailureSurface.parse(
           p['surface'] ?? p['error_surface'] ?? p,
         );
+        lastTurnFailed = true;
+        lastTurnInterrupted = false;
         _finishTurn(failed: true);
       case 'message.complete' || 'turn.end':
         final live = running;
@@ -3770,6 +3775,10 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     final current = request;
     if (current == null) return false;
     final ok = current.request.raw.respond(result);
+    // A refused answer stays on screen: claiming delivery while the answer
+    // never reached the gateway would drop the user's input silently and
+    // leave the agent waiting out its own deadline for it.
+    if (!ok) return false;
     gateway.forgetRequest(current.request.id);
     request = null;
     gateway.noteChatActivityChanged();

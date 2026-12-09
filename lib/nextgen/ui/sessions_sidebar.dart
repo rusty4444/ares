@@ -22,6 +22,7 @@ import '../../core/widgets/copy_session_id.dart';
 import '../../core/widgets/new_chat_sheet.dart' show ProjectPickerSheet;
 import '../../core/widgets/server_profile_sheet.dart';
 import '../../core/widgets/session_organisation.dart';
+import '../data/chat_controller.dart' show NgInputRequest, NgRequestKind;
 import '../data/seen_chats.dart';
 import '../theme/nextgen_theme.dart';
 import 'nextgen_scope.dart';
@@ -885,7 +886,19 @@ class NgSessionsSidebarState extends State<NgSessionsSidebar> {
           final pinned = _filter == NgSidebarFilter.all
               ? filtered.where((s) => s.pinned).toList()
               : <Session>[];
-          final rest = filtered.where((s) => !pinned.contains(s)).toList();
+          var rest = filtered.where((s) => !pinned.contains(s)).toList();
+          // The classic Home ranked attention work above idle recency; that
+          // intent survives the shell replacement for the default recent
+          // order. An explicit sort stays literal — the user asked for it.
+          if (widget.model.sort == SessionSort.recent) {
+            final waiting = rest.where((s) => needsYou.contains(s.id)).toList();
+            if (waiting.isNotEmpty) {
+              rest = [
+                ...waiting,
+                ...rest.where((s) => !needsYou.contains(s.id)),
+              ];
+            }
+          }
           return Column(
             children: [
               Padding(
@@ -1171,6 +1184,21 @@ class NgSessionsSidebarState extends State<NgSessionsSidebar> {
     );
   }
 
+  /// Why a waiting row waits, mirroring the notification kinds: an approval
+  /// (or phone-action approval) outranks every other prompt; anything else
+  /// — clarify, sudo, secret, vault — is generic input.
+  String _attentionReason(NgScope scope, Session s) {
+    for (final r in scope.gateway.openRequests.values) {
+      final runtime = r.sessionId;
+      if (runtime == null) continue;
+      if ((scope.gateway.storedIdFor(runtime) ?? runtime) != s.id) continue;
+      if (NgInputRequest.parse(r)?.kind == NgRequestKind.approval) {
+        return context.sharedL10n.approval_needed;
+      }
+    }
+    return context.sharedL10n.input_needed;
+  }
+
   Widget _tile(NgColors c, Session s, Set<String> needsYou) {
     final selected = s.id == widget.currentSessionId;
     final waiting = needsYou.contains(s.id);
@@ -1264,6 +1292,16 @@ class NgSessionsSidebarState extends State<NgSessionsSidebar> {
                                     : FontWeight.w500,
                               ),
                             ),
+                            if (attention == NgChatAttention.waiting)
+                              Text(
+                                _attentionReason(NgScope.of(context), s),
+                                key: ValueKey('ng-session-${s.id}-reason'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: NgType.caption.copyWith(
+                                  color: c.warning,
+                                ),
+                              ),
                             if (widget.model.details)
                               Text(
                                 sessionDetails(s),
