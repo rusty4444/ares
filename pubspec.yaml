@@ -24,7 +24,7 @@ dependencies:
 
   # Offline, bounded Office document previews (also used transitively by image).
   archive: ^4.7.1
-  qr: 3.0.3
+  qr: 4.0.1
   xml: ^7.0.1
 
   # Unicode NFC/NFKD for the New Bot profile id (Desktop's
