@@ -3892,6 +3892,7 @@ class BotChatPage extends StatefulWidget {
     this.faceAt,
     this.status,
     this.embedded = false,
+    this.reportActivity = true,
   });
 
   /// The agent as the roster shows it: its name, what it is, and its face.
@@ -3908,6 +3909,9 @@ class BotChatPage extends StatefulWidget {
   /// True beside the roster on a wide screen: no page chrome, only the
   /// chat's own header.
   final bool embedded;
+
+  /// Whether this page represents the bot's own canonical chat.
+  final bool reportActivity;
 
   /// The connection the roster was read on.
   final SavedConnection connection;
@@ -3977,6 +3981,7 @@ class _BotChatPageState extends State<BotChatPage> {
 
   /// Tells the Agents screen what this agent's chat is doing.
   void _reportActivity() {
+    if (!widget.reportActivity) return;
     final chat = _chat;
     if (chat == null) return;
     AgentActivityBoard.instance.reportChat(
@@ -3990,7 +3995,9 @@ class _BotChatPageState extends State<BotChatPage> {
   @override
   void dispose() {
     _chat?.removeListener(_reportActivity);
-    AgentActivityBoard.instance.chatClosed(widget.profile);
+    if (widget.reportActivity) {
+      AgentActivityBoard.instance.chatClosed(widget.profile);
+    }
     _chat?.dispose();
     _gateway?.dispose();
     super.dispose();
