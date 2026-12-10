@@ -361,7 +361,11 @@ class TranscriptReaderState extends State<TranscriptReader> {
     return result;
   }
 
-  Future<void> _reveal(int epoch, Object id) async {
+  /// Keeps a passage stationary if newly inserted rows evict its lazy child.
+  Future<void> preserveEntry(Object id, double globalTop) =>
+      _reveal(++_generation, id, globalTop: globalTop);
+
+  Future<void> _reveal(int epoch, Object id, {double? globalTop}) async {
     double? lower, upper;
     for (var frame = 0; frame < 48; frame++) {
       await WidgetsBinding.instance.endOfFrame;
@@ -372,11 +376,15 @@ class TranscriptReaderState extends State<TranscriptReader> {
       final pos = widget.scroll.position;
       final row = _boxAt(sliver, target.index);
       if (row != null) {
-        final glyphs = _glyphs(row);
+        final glyphs = globalTop == null ? _glyphs(row) : null;
         final box = glyphs?.box ?? row;
-        final off = RenderAbstractViewport.of(
-          box,
-        ).getOffsetToReveal(box, 0.32, rect: glyphs?.rects.first).offset;
+        final off = globalTop != null
+            ? pos.pixels +
+                  (widget.reverse ? 1 : -1) *
+                      (globalTop - row.localToGlobal(Offset.zero).dy)
+            : RenderAbstractViewport.of(
+                box,
+              ).getOffsetToReveal(box, 0.32, rect: glyphs?.rects.first).offset;
         pos.jumpTo(
           off.clamp(pos.minScrollExtent, pos.maxScrollExtent).toDouble(),
         );
@@ -412,7 +420,7 @@ class TranscriptReaderState extends State<TranscriptReader> {
       if ((next - pos.pixels).abs() < 0.5) break;
       pos.jumpTo(next);
     }
-    if (mounted && epoch == _generation) {
+    if (globalTop == null && mounted && epoch == _generation) {
       setState(() => _passageUnavailable = true);
     }
   }
