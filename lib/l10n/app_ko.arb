@@ -7837,5 +7837,9 @@
   "ng_desktop_local_sideload_subtitle": "이 컴퓨터에 이미 있는 .gguf 파일을 가능하면 복사하지 않고 등록합니다.",
   "ng_desktop_local_sideload_button": "GGUF 가져오기",
   "ng_desktop_local_sideload_success": "{model} 가져옴",
-  "ng_desktop_local_catalog_engine_hint": "{count, plural, other{최신 Hermes와 모델 엔진을 설치하면 모델 {count}개가 더 표시됩니다.}}"
+  "ng_desktop_local_catalog_engine_hint": "{count, plural, other{최신 Hermes와 모델 엔진을 설치하면 모델 {count}개가 더 표시됩니다.}}",
+  "ng_wheel_list_view": "목록 보기",
+  "ng_wheel_picker_view": "휠 보기",
+  "ng_wheel_previous": "이전",
+  "ng_wheel_next": "다음"
 }

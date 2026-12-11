@@ -7837,5 +7837,9 @@
   "ng_desktop_local_sideload_subtitle": "注册此电脑上已有的 .gguf 文件，尽可能不进行复制。",
   "ng_desktop_local_sideload_button": "导入 GGUF",
   "ng_desktop_local_sideload_success": "已导入 {model}",
-  "ng_desktop_local_catalog_engine_hint": "{count, plural, other{安装最新版 Hermes 及其模型引擎后，将再显示 {count} 个模型。}}"
+  "ng_desktop_local_catalog_engine_hint": "{count, plural, other{安装最新版 Hermes 及其模型引擎后，将再显示 {count} 个模型。}}",
+  "ng_wheel_list_view": "列表视图",
+  "ng_wheel_picker_view": "滚轮视图",
+  "ng_wheel_previous": "上一个",
+  "ng_wheel_next": "下一个"
 }

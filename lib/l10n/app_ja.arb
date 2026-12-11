@@ -7837,5 +7837,9 @@
   "ng_desktop_local_sideload_subtitle": "このコンピューターにある .gguf ファイルを、可能な限りコピーせずに登録します。",
   "ng_desktop_local_sideload_button": "GGUF をインポート",
   "ng_desktop_local_sideload_success": "{model} をインポートしました",
-  "ng_desktop_local_catalog_engine_hint": "{count, plural, other{最新の Hermes とそのモデルエンジンをインストールすると、さらに {count} 個のモデルが表示されます。}}"
+  "ng_desktop_local_catalog_engine_hint": "{count, plural, other{最新の Hermes とそのモデルエンジンをインストールすると、さらに {count} 個のモデルが表示されます。}}",
+  "ng_wheel_list_view": "リスト表示",
+  "ng_wheel_picker_view": "ホイール表示",
+  "ng_wheel_previous": "前へ",
+  "ng_wheel_next": "次へ"
 }

@@ -17378,4 +17378,16 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 once the latest Hermes and its model engine are installed.';
   }
+
+  @override
+  String get ng_wheel_list_view => 'List view';
+
+  @override
+  String get ng_wheel_picker_view => 'Wheel view';
+
+  @override
+  String get ng_wheel_previous => 'Previous';
+
+  @override
+  String get ng_wheel_next => 'Next';
 }

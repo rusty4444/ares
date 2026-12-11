@@ -7953,5 +7953,9 @@
   "ng_desktop_local_sideload_subtitle": "Зареєструвати наявний на цьому комп’ютері файл .gguf за можливості без копіювання.",
   "ng_desktop_local_sideload_button": "Імпортувати GGUF",
   "ng_desktop_local_sideload_success": "Імпортовано: {model}",
-  "ng_desktop_local_catalog_engine_hint": "{count, plural, one{Ще {count} модель з’явиться} few{Ще {count} моделі з’являться} many{Ще {count} моделей з’являться} other{Ще {count} моделі з’являться}} після встановлення останньої версії Hermes і його рушія моделей."
+  "ng_desktop_local_catalog_engine_hint": "{count, plural, one{Ще {count} модель з’явиться} few{Ще {count} моделі з’являться} many{Ще {count} моделей з’являться} other{Ще {count} моделі з’являться}} після встановлення останньої версії Hermes і його рушія моделей.",
+  "ng_wheel_list_view": "Список",
+  "ng_wheel_picker_view": "Колесо",
+  "ng_wheel_previous": "Попередній",
+  "ng_wheel_next": "Наступний"
 }

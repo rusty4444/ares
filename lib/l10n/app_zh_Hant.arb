@@ -8795,5 +8795,9 @@
   "ng_desktop_local_sideload_subtitle": "註冊此電腦上既有的 .gguf 檔案，盡可能不進行複製。",
   "ng_desktop_local_sideload_button": "匯入 GGUF",
   "ng_desktop_local_sideload_success": "已匯入 {model}",
-  "ng_desktop_local_catalog_engine_hint": "{count, plural, other{安裝最新版 Hermes 及其模型引擎後，將再顯示 {count} 個模型。}}"
+  "ng_desktop_local_catalog_engine_hint": "{count, plural, other{安裝最新版 Hermes 及其模型引擎後，將再顯示 {count} 個模型。}}",
+  "ng_wheel_list_view": "列表檢視",
+  "ng_wheel_picker_view": "滾輪檢視",
+  "ng_wheel_previous": "上一個",
+  "ng_wheel_next": "下一個"
 }

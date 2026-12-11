@@ -17595,4 +17595,16 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0 после установки последней версии Hermes и его движка моделей.';
   }
+
+  @override
+  String get ng_wheel_list_view => 'Список';
+
+  @override
+  String get ng_wheel_picker_view => 'Колесо';
+
+  @override
+  String get ng_wheel_previous => 'Предыдущий';
+
+  @override
+  String get ng_wheel_next => 'Следующий';
 }

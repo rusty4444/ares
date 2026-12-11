@@ -8783,5 +8783,9 @@
   "ng_desktop_local_sideload_subtitle": "تسجيل ملف .gguf موجود بالفعل على هذا الكمبيوتر دون نسخه إن أمكن.",
   "ng_desktop_local_sideload_button": "استيراد GGUF",
   "ng_desktop_local_sideload_success": "تم استيراد {model}",
-  "ng_desktop_local_catalog_engine_hint": "{count, plural, zero{لن تظهر نماذج إضافية} one{سيظهر نموذج واحد إضافي} two{سيظهر نموذجان إضافيان} few{ستظهر {count} نماذج إضافية} many{سيظهر {count} نموذجًا إضافيًا} other{سيظهر {count} نموذج إضافي}} بعد تثبيت أحدث إصدار من Hermes ومحرك النماذج الخاص به."
+  "ng_desktop_local_catalog_engine_hint": "{count, plural, zero{لن تظهر نماذج إضافية} one{سيظهر نموذج واحد إضافي} two{سيظهر نموذجان إضافيان} few{ستظهر {count} نماذج إضافية} many{سيظهر {count} نموذجًا إضافيًا} other{سيظهر {count} نموذج إضافي}} بعد تثبيت أحدث إصدار من Hermes ومحرك النماذج الخاص به.",
+  "ng_wheel_list_view": "عرض القائمة",
+  "ng_wheel_picker_view": "عرض العجلة",
+  "ng_wheel_previous": "السابق",
+  "ng_wheel_next": "التالي"
 }

@@ -7837,5 +7837,9 @@
   "ng_desktop_local_sideload_subtitle": "Registrar un archivo .gguf que ya está en este equipo sin copiarlo cuando sea posible.",
   "ng_desktop_local_sideload_button": "Importar GGUF",
   "ng_desktop_local_sideload_success": "{model} importado",
-  "ng_desktop_local_catalog_engine_hint": "{count, plural, =1{Aparecerá 1 modelo más} other{Aparecerán {count} modelos más}} cuando estén instalados el Hermes más reciente y su motor de modelos."
+  "ng_desktop_local_catalog_engine_hint": "{count, plural, =1{Aparecerá 1 modelo más} other{Aparecerán {count} modelos más}} cuando estén instalados el Hermes más reciente y su motor de modelos.",
+  "ng_wheel_list_view": "Vista de lista",
+  "ng_wheel_picker_view": "Vista de rueda",
+  "ng_wheel_previous": "Anterior",
+  "ng_wheel_next": "Siguiente"
 }

@@ -17584,4 +17584,16 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0 після встановлення останньої версії Hermes і його рушія моделей.';
   }
+
+  @override
+  String get ng_wheel_list_view => 'Список';
+
+  @override
+  String get ng_wheel_picker_view => 'Колесо';
+
+  @override
+  String get ng_wheel_previous => 'Попередній';
+
+  @override
+  String get ng_wheel_next => 'Наступний';
 }
