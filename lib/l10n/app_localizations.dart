@@ -119,6 +119,48 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// No description provided for @whats_new_530_rooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms open as live agent conversations, with public activity, a pinned composer, older history and a room-agent @ picker.'**
+  String get whats_new_530_rooms;
+
+  /// No description provided for @whats_new_530_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse with the agent browser, pin page annotations to chat and zoom the host browser view locally.'**
+  String get whats_new_530_browser;
+
+  /// No description provided for @whats_new_530_discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover skills and plugins, manage MCP servers and check updates with clearer retry feedback.'**
+  String get whats_new_530_discover;
+
+  /// No description provided for @whats_new_530_workspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Find More items and settings, organise agent chats and jump through long transcripts with references and a timeline.'**
+  String get whats_new_530_workspace;
+
+  /// No description provided for @whats_new_530_voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Use streaming dictation and spoken replies when supported by your gateway, with a fallback for speech playback.'**
+  String get whats_new_530_voice;
+
+  /// No description provided for @whats_new_530_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse free models and monitor availability; on-device models still depend on your device and build.'**
+  String get whats_new_530_models;
+
+  /// No description provided for @whats_new_530_tailnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up an embedded Tailscale connection where the native component is available.'**
+  String get whats_new_530_tailnet;
+
   /// No description provided for @attachment_audio_failed.
   ///
   /// In en, this message translates to:
@@ -8977,6 +9019,12 @@ abstract class AppLocalizations {
   /// **'Sign in with browser'**
   String get ng_sign_in_with_browser;
 
+  /// No description provided for @ng_sign_in_use_default_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your default browser instead'**
+  String get ng_sign_in_use_default_browser;
+
   /// No description provided for @ng_finish_signing_in_on_the_page.
   ///
   /// In en, this message translates to:
@@ -9426,6 +9474,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get ng_more;
+
+  /// No description provided for @ng_more_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search More'**
+  String get ng_more_search;
+
+  /// No description provided for @ng_more_search_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching items'**
+  String get ng_more_search_empty;
+
+  /// No description provided for @ng_history_line.
+  ///
+  /// In en, this message translates to:
+  /// **'History line'**
+  String get ng_history_line;
+
+  /// No description provided for @ng_history_line_right.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get ng_history_line_right;
+
+  /// No description provided for @ng_history_line_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get ng_history_line_left;
 
   /// No description provided for @ng_archived_chats.
   ///
@@ -28395,6 +28473,5860 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 more model appears} other{{count} more models appear}} once the latest Hermes and its model engine are installed.'**
   String ng_desktop_local_catalog_engine_hint(int count);
+
+  /// No description provided for @ng_room_send_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway does not support room messages. Update the gateway, then recheck.'**
+  String get ng_room_send_unsupported;
+
+  /// No description provided for @ng_room_send_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway denied this room message. Check your connection permissions, then recheck.'**
+  String get ng_room_send_denied;
+
+  /// No description provided for @ng_room_send_owner_unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway that owns this room did not answer. Check its availability, then recheck.'**
+  String get ng_room_send_owner_unreachable;
+
+  /// No description provided for @ng_room_send_worker_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The room worker is unavailable. Ask the gateway operator to check the worker, then recheck. The room control status is not worker readiness.'**
+  String get ng_room_send_worker_unavailable;
+
+  /// No description provided for @ng_room_send_runtime_required.
+  ///
+  /// In en, this message translates to:
+  /// **'The room worker is unavailable. Ask the gateway operator to check the worker, then recheck.'**
+  String get ng_room_send_runtime_required;
+
+  /// No description provided for @ng_room_send_account_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway denied this room message. Check your connection permissions and selected account, then recheck.'**
+  String get ng_room_send_account_denied;
+
+  /// No description provided for @ng_room_send_approval_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'The room is waiting for approval. Review its pending actions, then recheck.'**
+  String get ng_room_send_approval_pending;
+
+  /// No description provided for @ng_room_send_room_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'This room is no longer available. Recheck the room before sending.'**
+  String get ng_room_send_room_missing;
+
+  /// No description provided for @ng_room_send_unconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway could not confirm this room message. Recheck the room before retrying.'**
+  String get ng_room_send_unconfirmed;
+
+  /// No description provided for @ng_room_send_not_admitted.
+  ///
+  /// In en, this message translates to:
+  /// **'This attempt was not admitted. Your draft and files are kept.'**
+  String get ng_room_send_not_admitted;
+
+  /// No description provided for @ng_room_send_unknown_kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery is unconfirmed. Your draft and files are kept. Retry uses the same message ID, not a new message.'**
+  String get ng_room_send_unknown_kept;
+
+  /// No description provided for @ng_room_send_rpc_code.
+  ///
+  /// In en, this message translates to:
+  /// **'{explanation} (RPC {code})'**
+  String ng_room_send_rpc_code(String explanation, int code);
+
+  /// No description provided for @ng_room_execution_problem.
+  ///
+  /// In en, this message translates to:
+  /// **'Room execution reported a problem. Recheck the room status.'**
+  String get ng_room_execution_problem;
+
+  /// No description provided for @ng_host_browser_zoom_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get ng_host_browser_zoom_in;
+
+  /// No description provided for @ng_host_browser_zoom_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get ng_host_browser_zoom_out;
+
+  /// No description provided for @ng_host_browser_zoom_reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to fit'**
+  String get ng_host_browser_zoom_reset;
+
+  /// No description provided for @ng_host_browser_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Host browser'**
+  String get ng_host_browser_title;
+
+  /// No description provided for @ng_host_browser_more_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the browser Hermes uses on its own computer'**
+  String get ng_host_browser_more_subtitle;
+
+  /// No description provided for @ng_host_browser_not_installed_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up on this Hermes'**
+  String get ng_host_browser_not_installed_title;
+
+  /// No description provided for @ng_host_browser_not_installed_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This Hermes server needs the ares_browser_view plugin. Copy it into the server\'s plugins folder, enable it and restart the dashboard.'**
+  String get ng_host_browser_not_installed_body;
+
+  /// No description provided for @ng_host_browser_open_guide.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the setup guide'**
+  String get ng_host_browser_open_guide;
+
+  /// No description provided for @ng_host_browser_not_configured_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No browser on this Hermes'**
+  String get ng_host_browser_not_configured_title;
+
+  /// No description provided for @ng_host_browser_not_configured_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This Hermes profile has no Camofox browser configured (CAMOFOX_URL).'**
+  String get ng_host_browser_not_configured_body;
+
+  /// No description provided for @ng_host_browser_unreachable_title.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser isn\'t answering'**
+  String get ng_host_browser_unreachable_title;
+
+  /// No description provided for @ng_host_browser_unreachable_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes can\'t reach its Camofox browser. Check that it is running on the Hermes computer.'**
+  String get ng_host_browser_unreachable_body;
+
+  /// No description provided for @ng_host_browser_no_tabs_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing open'**
+  String get ng_host_browser_no_tabs_title;
+
+  /// No description provided for @ng_host_browser_no_tabs_body.
+  ///
+  /// In en, this message translates to:
+  /// **'When Hermes opens a page with its browser tools, it appears here.'**
+  String get ng_host_browser_no_tabs_body;
+
+  /// No description provided for @ng_host_browser_error_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the host browser'**
+  String get ng_host_browser_error_title;
+
+  /// No description provided for @ng_host_browser_untitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled page'**
+  String get ng_host_browser_untitled;
+
+  /// No description provided for @ng_host_browser_pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Open pages'**
+  String get ng_host_browser_pages;
+
+  /// No description provided for @ng_host_browser_control.
+  ///
+  /// In en, this message translates to:
+  /// **'Control'**
+  String get ng_host_browser_control;
+
+  /// No description provided for @ng_host_browser_control_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching only. Switch on to tap, scroll and type in the page.'**
+  String get ng_host_browser_control_off;
+
+  /// No description provided for @ng_host_browser_control_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Your taps and typing go to the browser on the Hermes computer. Hermes may be using it at the same time.'**
+  String get ng_host_browser_control_on;
+
+  /// Accessibility label of the live picture of a web page; {title} is the page's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Live picture of {title}'**
+  String ng_host_browser_picture_of(String title);
+
+  /// No description provided for @ng_host_browser_address_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Web address'**
+  String get ng_host_browser_address_hint;
+
+  /// No description provided for @ng_host_browser_go.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get ng_host_browser_go;
+
+  /// No description provided for @ng_host_browser_type_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type into the page'**
+  String get ng_host_browser_type_hint;
+
+  /// No description provided for @ng_host_browser_send_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Send text'**
+  String get ng_host_browser_send_text;
+
+  /// No description provided for @ng_host_browser_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get ng_host_browser_back;
+
+  /// No description provided for @ng_host_browser_forward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get ng_host_browser_forward;
+
+  /// No description provided for @ng_host_browser_reload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get ng_host_browser_reload;
+
+  /// Tooltip of a button that presses one keyboard key in the host's browser; {key} is the key's name, e.g. Enter.
+  ///
+  /// In en, this message translates to:
+  /// **'Press {key}'**
+  String ng_host_browser_press_key(String key);
+
+  /// No description provided for @ng_host_browser_tab_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'That page was closed.'**
+  String get ng_host_browser_tab_closed;
+
+  /// No description provided for @ng_host_browser_address_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Only web addresses (http or https) can be opened.'**
+  String get ng_host_browser_address_refused;
+
+  /// No description provided for @ng_host_browser_input_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser didn\'t accept that.'**
+  String get ng_host_browser_input_refused;
+
+  /// No description provided for @ng_sidebar_agents_setting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Show agents in the sidebar'**
+  String get ng_sidebar_agents_setting_title;
+
+  /// No description provided for @ng_sidebar_agents_setting_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'List agents, group chats and agent sessions above your recent chats'**
+  String get ng_sidebar_agents_setting_subtitle;
+
+  /// No description provided for @ng_sidebar_agents_expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand Agents section'**
+  String get ng_sidebar_agents_expand;
+
+  /// No description provided for @ng_sidebar_agents_collapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse Agents section'**
+  String get ng_sidebar_agents_collapse;
+
+  /// No description provided for @ng_sidebar_agents_open_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Agents'**
+  String get ng_sidebar_agents_open_menu;
+
+  /// No description provided for @ng_sidebar_order.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidebar order'**
+  String get ng_sidebar_order;
+
+  /// No description provided for @ng_sidebar_groups_first.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups first'**
+  String get ng_sidebar_groups_first;
+
+  /// No description provided for @ng_sidebar_agents_first.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents first'**
+  String get ng_sidebar_agents_first;
+
+  /// No description provided for @ng_sidebar_agents_group_chats.
+  ///
+  /// In en, this message translates to:
+  /// **'Group chats'**
+  String get ng_sidebar_agents_group_chats;
+
+  /// No description provided for @ng_sidebar_agents_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent sessions'**
+  String get ng_sidebar_agents_sessions;
+
+  /// No description provided for @ng_sidebar_agents_show_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String ng_sidebar_agents_show_all(int count);
+
+  /// No description provided for @ng_sidebar_agents_show_less.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get ng_sidebar_agents_show_less;
+
+  /// No description provided for @ng_sidebar_agents_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading agents…'**
+  String get ng_sidebar_agents_loading;
+
+  /// No description provided for @ng_sidebar_agents_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No agents yet'**
+  String get ng_sidebar_agents_empty;
+
+  /// No description provided for @ng_sidebar_agents_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load agents'**
+  String get ng_sidebar_agents_load_failed;
+
+  /// No description provided for @ng_agent_browser_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent browser'**
+  String get ng_agent_browser_title;
+
+  /// No description provided for @ng_agent_browser_settings_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Hermes open and drive web pages inside Ares while you watch'**
+  String get ng_agent_browser_settings_subtitle;
+
+  /// No description provided for @ng_agent_browser_search_terms.
+  ///
+  /// In en, this message translates to:
+  /// **'agent browser webview preview click type automate'**
+  String get ng_agent_browser_search_terms;
+
+  /// No description provided for @ng_agent_browser_settings_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes can open web pages inside Ares, read them and click or type in them while you watch. Pages run in Ares’s own browser storage on this device. Hermes never sees passwords or card fields, and you can take over at any time.'**
+  String get ng_agent_browser_settings_desc;
+
+  /// No description provided for @ng_agent_browser_not_available_linux.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on Linux'**
+  String get ng_agent_browser_not_available_linux;
+
+  /// No description provided for @ng_agent_browser_clear_data.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear browsing data'**
+  String get ng_agent_browser_clear_data;
+
+  /// No description provided for @ng_agent_browser_clear_data_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cookies and site storage kept by the Agent browser on this device'**
+  String get ng_agent_browser_clear_data_subtitle;
+
+  /// No description provided for @ng_agent_browser_clear_data_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Agent browser data?'**
+  String get ng_agent_browser_clear_data_confirm_title;
+
+  /// No description provided for @ng_agent_browser_clear_data_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This signs you out of websites open in the Agent browser and removes their cookies and local storage on this device.'**
+  String get ng_agent_browser_clear_data_confirm_body;
+
+  /// No description provided for @ng_agent_browser_clear_data_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent browser data cleared'**
+  String get ng_agent_browser_clear_data_done;
+
+  /// No description provided for @ng_agent_browser_hermes_driving.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is driving'**
+  String get ng_agent_browser_hermes_driving;
+
+  /// No description provided for @ng_agent_browser_user_control.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re in control'**
+  String get ng_agent_browser_user_control;
+
+  /// No description provided for @ng_agent_browser_take_over.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over'**
+  String get ng_agent_browser_take_over;
+
+  /// No description provided for @ng_agent_browser_hand_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand back'**
+  String get ng_agent_browser_hand_back;
+
+  /// No description provided for @ng_agent_browser_take_over_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over to interact'**
+  String get ng_agent_browser_take_over_hint;
+
+  /// No description provided for @ng_agent_browser_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get ng_agent_browser_back;
+
+  /// No description provided for @ng_agent_browser_forward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get ng_agent_browser_forward;
+
+  /// No description provided for @ng_agent_browser_reload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get ng_agent_browser_reload;
+
+  /// No description provided for @ng_agent_browser_stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop loading'**
+  String get ng_agent_browser_stop;
+
+  /// No description provided for @ng_agent_browser_open_external.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in system browser'**
+  String get ng_agent_browser_open_external;
+
+  /// No description provided for @ng_agent_browser_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Agent browser'**
+  String get ng_agent_browser_close;
+
+  /// No description provided for @ng_agent_browser_collapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimise Agent browser'**
+  String get ng_agent_browser_collapse;
+
+  /// No description provided for @ng_agent_browser_expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Agent browser'**
+  String get ng_agent_browser_expand;
+
+  /// No description provided for @ng_agent_browser_url_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a web address'**
+  String get ng_agent_browser_url_hint;
+
+  /// No description provided for @ng_agent_browser_edit_url.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit address'**
+  String get ng_agent_browser_edit_url;
+
+  /// No description provided for @ng_agent_browser_activity_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent activity'**
+  String get ng_agent_browser_activity_title;
+
+  /// No description provided for @ng_agent_browser_activity_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No agent actions yet on this page.'**
+  String get ng_agent_browser_activity_empty;
+
+  /// No description provided for @ng_agent_browser_consent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes wants to open a page in Ares'**
+  String get ng_agent_browser_consent_title;
+
+  /// No description provided for @ng_agent_browser_consent_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the Agent browser so Hermes can open and drive web pages beside the chat. Passwords and card fields stay hidden, and you can take over any time.'**
+  String get ng_agent_browser_consent_body;
+
+  /// No description provided for @ng_agent_browser_consent_turn_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Agent browser'**
+  String get ng_agent_browser_consent_turn_on;
+
+  /// No description provided for @ng_agent_browser_consent_not_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get ng_agent_browser_consent_not_now;
+
+  /// No description provided for @ng_agent_browser_linux_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent browser is not available on Linux.'**
+  String get ng_agent_browser_linux_notice;
+
+  /// No description provided for @ng_agent_browser_empty_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a web address above to sign in or browse, then hand back to Hermes when ready.'**
+  String get ng_agent_browser_empty_hint;
+
+  /// No description provided for @ng_agent_browser_open_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Agent browser'**
+  String get ng_agent_browser_open_menu;
+
+  /// No description provided for @ng_agent_browser_enable_prompt_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Agent browser?'**
+  String get ng_agent_browser_enable_prompt_title;
+
+  /// No description provided for @ng_agent_browser_enable_and_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on & open'**
+  String get ng_agent_browser_enable_and_open;
+
+  /// No description provided for @ng_agent_browser_dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get ng_agent_browser_dismiss;
+
+  /// No description provided for @ng_agent_browser_act_clicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Clicked ‘{target}’'**
+  String ng_agent_browser_act_clicked(String target);
+
+  /// No description provided for @ng_agent_browser_act_typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed into ‘{target}’'**
+  String ng_agent_browser_act_typed(String target);
+
+  /// No description provided for @ng_agent_browser_act_hovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Hovered ‘{target}’'**
+  String ng_agent_browser_act_hovered(String target);
+
+  /// No description provided for @ng_agent_browser_act_pressed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressed ‘{target}’'**
+  String ng_agent_browser_act_pressed(String target);
+
+  /// No description provided for @ng_agent_browser_act_scrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrolled page'**
+  String get ng_agent_browser_act_scrolled;
+
+  /// No description provided for @ng_agent_browser_act_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Read page'**
+  String get ng_agent_browser_act_read;
+
+  /// No description provided for @ng_host_browser_chat_setting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the host browser in chats'**
+  String get ng_host_browser_chat_setting_title;
+
+  /// No description provided for @ng_host_browser_chat_setting_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A bar above the message box while Hermes uses the browser on its own computer. Tap it to watch.'**
+  String get ng_host_browser_chat_setting_subtitle;
+
+  /// No description provided for @ng_host_browser_dock_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the host browser'**
+  String get ng_host_browser_dock_open;
+
+  /// No description provided for @ng_host_browser_dock_using.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is using its browser'**
+  String get ng_host_browser_dock_using;
+
+  /// No description provided for @ng_host_browser_install.
+  ///
+  /// In en, this message translates to:
+  /// **'Install on this server'**
+  String get ng_host_browser_install;
+
+  /// No description provided for @ng_host_browser_install_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the Host browser plugin?'**
+  String get ng_host_browser_install_confirm_title;
+
+  /// No description provided for @ng_host_browser_install_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Ares will ask this Hermes server to download the ares_browser_view plugin from github.com/rusty4444/ares and switch it on. The plugin adds the pages Ares reads the browser picture from, behind the dashboard\'s own sign-in. It adds no tools and changes nothing for the model.'**
+  String get ng_host_browser_install_confirm_body;
+
+  /// No description provided for @ng_host_browser_installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get ng_host_browser_installing;
+
+  /// No description provided for @ng_host_browser_install_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The plugin was not installed.'**
+  String get ng_host_browser_install_failed;
+
+  /// No description provided for @ng_host_browser_restart_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed. Restart to finish'**
+  String get ng_host_browser_restart_title;
+
+  /// No description provided for @ng_host_browser_restart_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The plugin is on the server, but this Hermes loads it only when it starts. Restart the gateway from Host, then come back here. A restart interrupts running chats.'**
+  String get ng_host_browser_restart_body;
+
+  /// No description provided for @ng_host_browser_open_host.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Host'**
+  String get ng_host_browser_open_host;
+
+  /// No description provided for @ng_host_browser_setup_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up on the server'**
+  String get ng_host_browser_setup_link;
+
+  /// No description provided for @ng_server_plugins_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Server plugins'**
+  String get ng_server_plugins_title;
+
+  /// No description provided for @ng_server_plugins_more_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install what Ares features need on your Hermes'**
+  String get ng_server_plugins_more_subtitle;
+
+  /// No description provided for @ng_server_plugins_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'These plugins run on your Hermes server. Ares asks Hermes to download one and switch it on; nothing is installed until you confirm.'**
+  String get ng_server_plugins_intro;
+
+  /// No description provided for @ng_server_plugins_restart_note.
+  ///
+  /// In en, this message translates to:
+  /// **'If a plugin does not work after installing, restart the gateway from Host. A restart interrupts running chats.'**
+  String get ng_server_plugins_restart_note;
+
+  /// No description provided for @ng_server_plugins_state_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get ng_server_plugins_state_on;
+
+  /// No description provided for @ng_server_plugins_state_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed, switched off'**
+  String get ng_server_plugins_state_off;
+
+  /// No description provided for @ng_server_plugins_state_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get ng_server_plugins_state_missing;
+
+  /// No description provided for @ng_server_plugins_enable.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch on'**
+  String get ng_server_plugins_enable;
+
+  /// No description provided for @ng_server_plugins_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name}?'**
+  String ng_server_plugins_confirm_title(String name);
+
+  /// No description provided for @ng_server_plugins_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Ares will ask this Hermes server to download {name} from {source} and switch it on.'**
+  String ng_server_plugins_confirm_body(String name, String source);
+
+  /// No description provided for @ng_server_plugins_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is installed.'**
+  String ng_server_plugins_installed(String name);
+
+  /// No description provided for @ng_server_plugins_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This Hermes cannot list or install plugins from Ares.'**
+  String get ng_server_plugins_unavailable;
+
+  /// No description provided for @ng_server_plugins_also_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Also needed'**
+  String get ng_server_plugins_also_needed;
+
+  /// No description provided for @ng_server_plugins_host_browser_for.
+  ///
+  /// In en, this message translates to:
+  /// **'Host browser: shows the browser Hermes uses on its own computer.'**
+  String get ng_server_plugins_host_browser_for;
+
+  /// No description provided for @ng_server_plugins_camofox_for.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser Hermes drives, which Host browser shows.'**
+  String get ng_server_plugins_camofox_for;
+
+  /// No description provided for @ng_server_plugins_camofox_note.
+  ///
+  /// In en, this message translates to:
+  /// **'A Camofox browser server, with CAMOFOX_URL set on the Hermes server.'**
+  String get ng_server_plugins_camofox_note;
+
+  /// No description provided for @ng_server_plugins_mobile_push_for.
+  ///
+  /// In en, this message translates to:
+  /// **'Background notifications over UnifiedPush.'**
+  String get ng_server_plugins_mobile_push_for;
+
+  /// No description provided for @ng_server_plugins_mobile_push_note.
+  ///
+  /// In en, this message translates to:
+  /// **'A signing key and settings on the server. See the push setup guide.'**
+  String get ng_server_plugins_mobile_push_note;
+
+  /// No description provided for @ng_server_plugins_connector_for.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairs this device for push notifications.'**
+  String get ng_server_plugins_connector_for;
+
+  /// No description provided for @ng_server_plugins_connector_note.
+  ///
+  /// In en, this message translates to:
+  /// **'A push relay the connector can reach, such as the Ares push relay.'**
+  String get ng_server_plugins_connector_note;
+
+  /// No description provided for @ng_server_plugins_relay_for.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivers the connector\'s notifications to Ares.'**
+  String get ng_server_plugins_relay_for;
+
+  /// No description provided for @ng_server_plugins_relay_note.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay service itself, started on the server with install.sh from the Ares repository.'**
+  String get ng_server_plugins_relay_note;
+
+  /// No description provided for @ng_server_plugins_phone_for.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone use when the chat runs on this server instead of on the phone.'**
+  String get ng_server_plugins_phone_for;
+
+  /// No description provided for @ng_server_plugins_phone_note.
+  ///
+  /// In en, this message translates to:
+  /// **'A Hermes with client tool support. Older servers need the patch in the phone use guide.'**
+  String get ng_server_plugins_phone_note;
+
+  /// No description provided for @ng_sidebar_agent_sessions_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {name}\'s sessions'**
+  String ng_sidebar_agent_sessions_show(String name);
+
+  /// No description provided for @ng_sidebar_agent_sessions_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {name}\'s sessions'**
+  String ng_sidebar_agent_sessions_hide(String name);
+
+  /// No description provided for @ng_room_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Room settings'**
+  String get ng_room_settings;
+
+  /// No description provided for @ng_room_image_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Room image'**
+  String get ng_room_image_section;
+
+  /// No description provided for @ng_room_image_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose image'**
+  String get ng_room_image_choose;
+
+  /// No description provided for @ng_room_image_use_faces.
+  ///
+  /// In en, this message translates to:
+  /// **'Use member faces'**
+  String get ng_room_image_use_faces;
+
+  /// No description provided for @ng_room_image_device_only.
+  ///
+  /// In en, this message translates to:
+  /// **'This image is kept on this device.'**
+  String get ng_room_image_device_only;
+
+  /// No description provided for @ng_room_image_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'That image is too large. Choose one under 15 MB.'**
+  String get ng_room_image_too_large;
+
+  /// No description provided for @ng_room_image_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read that image. Choose a PNG, JPEG, WebP or GIF.'**
+  String get ng_room_image_unreadable;
+
+  /// No description provided for @ng_room_image_save_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save that room image.'**
+  String get ng_room_image_save_failed;
+
+  /// No description provided for @ng_room_name_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Room name'**
+  String get ng_room_name_section;
+
+  /// No description provided for @ng_room_name_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save name'**
+  String get ng_room_name_save;
+
+  /// No description provided for @ng_room_name_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Room renamed.'**
+  String get ng_room_name_saved;
+
+  /// No description provided for @ng_room_context_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Room context'**
+  String get ng_room_context_section;
+
+  /// No description provided for @ng_room_context_optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get ng_room_context_optional;
+
+  /// No description provided for @ng_room_purpose_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get ng_room_purpose_label;
+
+  /// No description provided for @ng_room_purpose_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'What this room is for'**
+  String get ng_room_purpose_hint;
+
+  /// No description provided for @ng_room_notes_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared notes'**
+  String get ng_room_notes_label;
+
+  /// No description provided for @ng_room_notes_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Background details every member should keep in mind'**
+  String get ng_room_notes_hint;
+
+  /// No description provided for @ng_room_who_replies.
+  ///
+  /// In en, this message translates to:
+  /// **'Who replies'**
+  String get ng_room_who_replies;
+
+  /// No description provided for @ng_room_routing_everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get ng_room_routing_everyone;
+
+  /// No description provided for @ng_room_routing_lead.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead'**
+  String get ng_room_routing_lead;
+
+  /// No description provided for @ng_room_routing_auto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get ng_room_routing_auto;
+
+  /// No description provided for @ng_room_lead_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead member'**
+  String get ng_room_lead_label;
+
+  /// No description provided for @ng_room_lead_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a lead member.'**
+  String get ng_room_lead_required;
+
+  /// No description provided for @ng_room_context_next_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Members see these changes from the next message.'**
+  String get ng_room_context_next_message;
+
+  /// No description provided for @ng_room_context_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save context'**
+  String get ng_room_context_save;
+
+  /// No description provided for @ng_room_context_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Room context saved.'**
+  String get ng_room_context_saved;
+
+  /// No description provided for @ng_room_context_create_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Room created, but its context could not be saved: {error}'**
+  String ng_room_context_create_failed(String error);
+
+  /// No description provided for @ng_room_members_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get ng_room_members_section;
+
+  /// No description provided for @ng_room_members_idle_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can only be changed while the room is idle.'**
+  String get ng_room_members_idle_note;
+
+  /// No description provided for @ng_room_members_peer_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents from other gateways stay in this room.'**
+  String get ng_room_members_peer_locked;
+
+  /// No description provided for @ng_room_members_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save members'**
+  String get ng_room_members_save;
+
+  /// No description provided for @ng_room_members_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Room members updated.'**
+  String get ng_room_members_saved;
+
+  /// No description provided for @ng_room_changed_reloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'This room changed. Reloaded the latest settings.'**
+  String get ng_room_changed_reloaded;
+
+  /// No description provided for @ng_room_disband_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger zone'**
+  String get ng_room_disband_section;
+
+  /// No description provided for @ng_room_disband.
+  ///
+  /// In en, this message translates to:
+  /// **'Disband room'**
+  String get ng_room_disband;
+
+  /// No description provided for @ng_room_disband_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Disbanding permanently closes this room and stops its work.'**
+  String get ng_room_disband_hint;
+
+  /// No description provided for @ng_room_disband_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Disband {name}?'**
+  String ng_room_disband_confirm_title(String name);
+
+  /// No description provided for @ng_room_disband_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This is permanent and cannot be undone. Any running work in this room will be stopped.'**
+  String get ng_room_disband_confirm_body;
+
+  /// No description provided for @ng_room_disbanded.
+  ///
+  /// In en, this message translates to:
+  /// **'Room disbanded.'**
+  String get ng_room_disbanded;
+
+  /// No description provided for @ng_room_options.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String ng_room_options(String name);
+
+  /// No description provided for @ng_room_no_server_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'This Hermes server does not support changing room settings from Ares.'**
+  String get ng_room_no_server_settings;
+
+  /// No description provided for @ng_h1se_inbox_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get ng_h1se_inbox_title;
+
+  /// No description provided for @ng_h1se_inbox_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get ng_h1se_inbox_running;
+
+  /// No description provided for @ng_h1se_inbox_unread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get ng_h1se_inbox_unread;
+
+  /// No description provided for @ng_h1se_inbox_unread_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String ng_h1se_inbox_unread_count(int count);
+
+  /// No description provided for @ng_h1se_inbox_no_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'No preview available'**
+  String get ng_h1se_inbox_no_preview;
+
+  /// No description provided for @ng_h1se_inbox_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox is empty'**
+  String get ng_h1se_inbox_empty_title;
+
+  /// No description provided for @ng_h1se_inbox_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled jobs set to deliver to your Inbox will appear here.'**
+  String get ng_h1se_inbox_empty_body;
+
+  /// No description provided for @ng_h1se_inbox_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load Inbox'**
+  String get ng_h1se_inbox_load_failed;
+
+  /// No description provided for @ng_h1se_inbox_mark_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get ng_h1se_inbox_mark_read;
+
+  /// No description provided for @ng_h1se_inbox_mark_unread.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get ng_h1se_inbox_mark_unread;
+
+  /// No description provided for @ng_h1se_inbox_mark_read_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update read state'**
+  String get ng_h1se_inbox_mark_read_failed;
+
+  /// No description provided for @ng_h1se_inbox_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter inbox runs'**
+  String get ng_h1se_inbox_search_hint;
+
+  /// No description provided for @ng_h1se_inbox_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh inbox'**
+  String get ng_h1se_inbox_refresh;
+
+  /// No description provided for @ng_h1se_hk_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Session housekeeping'**
+  String get ng_h1se_hk_title;
+
+  /// No description provided for @ng_h1se_hk_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats, bulk delete, prune, export and import'**
+  String get ng_h1se_hk_subtitle;
+
+  /// No description provided for @ng_h1se_hk_stats_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Store stats'**
+  String get ng_h1se_hk_stats_section;
+
+  /// No description provided for @ng_h1se_hk_stat_total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get ng_h1se_hk_stat_total;
+
+  /// No description provided for @ng_h1se_hk_stat_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get ng_h1se_hk_stat_active;
+
+  /// No description provided for @ng_h1se_hk_stat_archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get ng_h1se_hk_stat_archived;
+
+  /// No description provided for @ng_h1se_hk_stat_messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get ng_h1se_hk_stat_messages;
+
+  /// No description provided for @ng_h1se_hk_actions_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get ng_h1se_hk_actions_section;
+
+  /// No description provided for @ng_h1se_hk_delete_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete empty chats ({count})'**
+  String ng_h1se_hk_delete_empty(int count);
+
+  /// No description provided for @ng_h1se_hk_delete_empty_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No empty chats to delete'**
+  String get ng_h1se_hk_delete_empty_none;
+
+  /// No description provided for @ng_h1se_hk_delete_empty_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} empty chats?'**
+  String ng_h1se_hk_delete_empty_confirm_title(int count);
+
+  /// No description provided for @ng_h1se_hk_delete_empty_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently removes {count} ended empty chats. Active and archived chats are kept.'**
+  String ng_h1se_hk_delete_empty_confirm_body(int count);
+
+  /// No description provided for @ng_h1se_hk_deleted_empty_result.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {count} empty chats.'**
+  String ng_h1se_hk_deleted_empty_result(int count);
+
+  /// No description provided for @ng_h1se_hk_prune.
+  ///
+  /// In en, this message translates to:
+  /// **'Prune old chats'**
+  String get ng_h1se_hk_prune;
+
+  /// No description provided for @ng_h1se_hk_prune_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ended chats older than a set number of days'**
+  String get ng_h1se_hk_prune_subtitle;
+
+  /// No description provided for @ng_h1se_hk_prune_days_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Older than (days)'**
+  String get ng_h1se_hk_prune_days_label;
+
+  /// No description provided for @ng_h1se_hk_prune_include_archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Include archived chats'**
+  String get ng_h1se_hk_prune_include_archived;
+
+  /// No description provided for @ng_h1se_hk_prune_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Check how many match'**
+  String get ng_h1se_hk_prune_preview;
+
+  /// No description provided for @ng_h1se_hk_prune_invalid_days.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 1 day.'**
+  String get ng_h1se_hk_prune_invalid_days;
+
+  /// No description provided for @ng_h1se_hk_prune_none_matched.
+  ///
+  /// In en, this message translates to:
+  /// **'No ended chats match that age cutoff.'**
+  String get ng_h1se_hk_prune_none_matched;
+
+  /// No description provided for @ng_h1se_hk_prune_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Prune {count} chats?'**
+  String ng_h1se_hk_prune_confirm_title(int count);
+
+  /// No description provided for @ng_h1se_hk_prune_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ended chats older than {days} days will be permanently deleted.'**
+  String ng_h1se_hk_prune_confirm_body(int count, int days);
+
+  /// No description provided for @ng_h1se_hk_prune_confirm_skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{skipped} active chats will be skipped.'**
+  String ng_h1se_hk_prune_confirm_skipped(int skipped);
+
+  /// No description provided for @ng_h1se_hk_prune_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Pruned {count} chats.'**
+  String ng_h1se_hk_prune_done(int count);
+
+  /// No description provided for @ng_h1se_hk_import.
+  ///
+  /// In en, this message translates to:
+  /// **'Import chats (JSON)'**
+  String get ng_h1se_hk_import;
+
+  /// No description provided for @ng_h1se_hk_import_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore exported session JSON files into this profile'**
+  String get ng_h1se_hk_import_subtitle;
+
+  /// No description provided for @ng_h1se_hk_import_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {imported} chats ({skipped} skipped).'**
+  String ng_h1se_hk_import_done(int imported, int skipped);
+
+  /// No description provided for @ng_h1se_hk_import_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is not a valid session JSON export.'**
+  String get ng_h1se_hk_import_invalid;
+
+  /// No description provided for @ng_h1se_hk_export_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Export chat as JSON'**
+  String get ng_h1se_hk_export_chat;
+
+  /// No description provided for @ng_h1se_hk_export_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat exported as JSON.'**
+  String get ng_h1se_hk_export_saved;
+
+  /// No description provided for @ng_h1se_hk_chats_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get ng_h1se_hk_chats_section;
+
+  /// No description provided for @ng_h1se_hk_select_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get ng_h1se_hk_select_all;
+
+  /// No description provided for @ng_h1se_hk_clear_selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get ng_h1se_hk_clear_selection;
+
+  /// No description provided for @ng_h1se_hk_delete_selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete selected ({count})'**
+  String ng_h1se_hk_delete_selected(int count);
+
+  /// No description provided for @ng_h1se_hk_bulk_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} chats?'**
+  String ng_h1se_hk_bulk_confirm_title(int count);
+
+  /// No description provided for @ng_h1se_hk_bulk_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected chats will be permanently deleted.'**
+  String ng_h1se_hk_bulk_confirm_body(int count);
+
+  /// No description provided for @ng_h1se_hk_bulk_deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {count} chats.'**
+  String ng_h1se_hk_bulk_deleted(int count);
+
+  /// No description provided for @ng_h1se_hk_bulk_deleted_with_skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {deleted} chats ({skipped} active skipped).'**
+  String ng_h1se_hk_bulk_deleted_with_skipped(int deleted, int skipped);
+
+  /// No description provided for @ng_h1se_hk_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Session housekeeping unavailable'**
+  String get ng_h1se_hk_unavailable;
+
+  /// No description provided for @ng_h1se_hk_unavailable_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This Hermes server does not support session housekeeping endpoints.'**
+  String get ng_h1se_hk_unavailable_body;
+
+  /// No description provided for @ng_h1se_hk_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load session housekeeping data'**
+  String get ng_h1se_hk_load_failed;
+
+  /// No description provided for @ng_h1se_undo_last_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last turn'**
+  String get ng_h1se_undo_last_turn;
+
+  /// No description provided for @ng_h1se_undo_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Undid last turn ({count} messages removed).'**
+  String ng_h1se_undo_done(int count);
+
+  /// No description provided for @ng_h1se_undo_nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to undo.'**
+  String get ng_h1se_undo_nothing;
+
+  /// No description provided for @ng_h1se_undo_usage.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage: /undo [N] (positive whole number of turns).'**
+  String get ng_h1se_undo_usage;
+
+  /// No description provided for @ng_h1se_undo_busy_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the current reply first, then undo.'**
+  String get ng_h1se_undo_busy_running;
+
+  /// No description provided for @ng_h1se_undo_busy_compressing.
+  ///
+  /// In en, this message translates to:
+  /// **'A /compress is running; try undo when it finishes.'**
+  String get ng_h1se_undo_busy_compressing;
+
+  /// No description provided for @ng_h1se_queue_held_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue held after Stop'**
+  String get ng_h1se_queue_held_banner;
+
+  /// No description provided for @ng_h1se_queue_held_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue held after Stop ({count} waiting)'**
+  String ng_h1se_queue_held_count(int count);
+
+  /// No description provided for @ng_h1se_queue_resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume queue'**
+  String get ng_h1se_queue_resume;
+
+  /// No description provided for @ng_h1se_queue_resumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue resumed.'**
+  String get ng_h1se_queue_resumed;
+
+  /// No description provided for @ng_h1se_queue_held_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued messages stay paused until you resume or send a new message.'**
+  String get ng_h1se_queue_held_subtitle;
+
+  /// No description provided for @ng_h1tt_show_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get ng_h1tt_show_all;
+
+  /// No description provided for @ng_h1tt_show_all_with_size.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({size})'**
+  String ng_h1tt_show_all_with_size(String size);
+
+  /// No description provided for @ng_h1tt_loading_full_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading full message…'**
+  String get ng_h1tt_loading_full_message;
+
+  /// No description provided for @ng_h1tt_full_message_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load full message'**
+  String get ng_h1tt_full_message_failed;
+
+  /// No description provided for @ng_h1tt_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get ng_h1tt_retry;
+
+  /// No description provided for @ng_h1tt_load_more_prompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more prompts'**
+  String get ng_h1tt_load_more_prompts;
+
+  /// No description provided for @ng_h1tt_viewing_earlier_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing earlier history'**
+  String get ng_h1tt_viewing_earlier_history;
+
+  /// No description provided for @ng_h1tt_jump_to_latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to latest'**
+  String get ng_h1tt_jump_to_latest;
+
+  /// No description provided for @ng_h1tt_timeline_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{loaded} of {total} prompts'**
+  String ng_h1tt_timeline_count(int loaded, int total);
+
+  /// No description provided for @ng_h1tt_timeline_loading_page.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumping to prompt…'**
+  String get ng_h1tt_timeline_loading_page;
+
+  /// No description provided for @ng_h1tt_timeline_jump_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load that part of the transcript'**
+  String get ng_h1tt_timeline_jump_failed;
+
+  /// No description provided for @ng_h1tt_sticky_prompt_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to prompt: {preview}'**
+  String ng_h1tt_sticky_prompt_label(String preview);
+
+  /// No description provided for @ng_h1tt_timeline_rail_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation timeline'**
+  String get ng_h1tt_timeline_rail_label;
+
+  /// No description provided for @ng_h1tt_timeline_marker_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt {index} of {total}: {preview}'**
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview);
+
+  /// No description provided for @ng_h1tt_timeline_position.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} / {total}'**
+  String ng_h1tt_timeline_position(int index, int total);
+
+  /// No description provided for @ng_h1pa_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search commands or paste a session ID'**
+  String get ng_h1pa_search_hint;
+
+  /// No description provided for @ng_h1pa_cache_warm.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt cache warm: {time}'**
+  String ng_h1pa_cache_warm(String time);
+
+  /// No description provided for @ng_h1pa_cache_cold.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt cache cold'**
+  String get ng_h1pa_cache_cold;
+
+  /// No description provided for @ng_h1pa_turn_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn: {time}'**
+  String ng_h1pa_turn_time(String time);
+
+  /// No description provided for @ng_h1ad_mcp_remove_server_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String ng_h1ad_mcp_remove_server_title(String name);
+
+  /// No description provided for @ng_h1ad_mcp_remove_server_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes {name} from this profile\'s MCP servers.'**
+  String ng_h1ad_mcp_remove_server_body(String name);
+
+  /// No description provided for @ng_h1ad_mcp_sign_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get ng_h1ad_mcp_sign_in;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to {name}'**
+  String ng_h1ad_mcp_oauth_title(String name);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting OAuth sign-in...'**
+  String get ng_h1ad_mcp_oauth_starting;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in using your browser, then return here.'**
+  String get ng_h1ad_mcp_oauth_waiting;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_open_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get ng_h1ad_mcp_oauth_open_browser;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_browser_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the browser automatically. Open this link manually:'**
+  String get ng_h1ad_mcp_oauth_browser_failed;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to {name}.'**
+  String ng_h1ad_mcp_oauth_approved(String name);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_approved_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to {name} ({count} tools available).'**
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed: {error}'**
+  String ng_h1ad_mcp_oauth_failed(String error);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_timeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out waiting for browser authorisation.'**
+  String get ng_h1ad_mcp_oauth_timeout;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in cancelled.'**
+  String get ng_h1ad_mcp_oauth_cancelled;
+
+  /// No description provided for @ng_h1ad_mcp_tool_filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool filter'**
+  String get ng_h1ad_mcp_tool_filter;
+
+  /// No description provided for @ng_h1ad_mcp_tool_filter_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool filter for {name}'**
+  String ng_h1ad_mcp_tool_filter_title(String name);
+
+  /// No description provided for @ng_h1ad_mcp_filter_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter mode'**
+  String get ng_h1ad_mcp_filter_mode;
+
+  /// No description provided for @ng_h1ad_mcp_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All tools'**
+  String get ng_h1ad_mcp_filter_all;
+
+  /// No description provided for @ng_h1ad_mcp_filter_include.
+  ///
+  /// In en, this message translates to:
+  /// **'Include only listed tools'**
+  String get ng_h1ad_mcp_filter_include;
+
+  /// No description provided for @ng_h1ad_mcp_filter_exclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude listed tools'**
+  String get ng_h1ad_mcp_filter_exclude;
+
+  /// No description provided for @ng_h1ad_mcp_filter_names_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool names (one per line or comma-separated)'**
+  String get ng_h1ad_mcp_filter_names_label;
+
+  /// No description provided for @ng_h1ad_mcp_filter_load_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Load server tools'**
+  String get ng_h1ad_mcp_filter_load_tools;
+
+  /// No description provided for @ng_h1ad_mcp_filter_summary_include.
+  ///
+  /// In en, this message translates to:
+  /// **'Include: {count}'**
+  String ng_h1ad_mcp_filter_summary_include(int count);
+
+  /// No description provided for @ng_h1ad_mcp_filter_summary_exclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude: {count}'**
+  String ng_h1ad_mcp_filter_summary_exclude(int count);
+
+  /// No description provided for @ng_h1ad_mcp_plugin_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin: {plugin}'**
+  String ng_h1ad_mcp_plugin_badge(String plugin);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'OAuth'**
+  String get ng_h1ad_mcp_oauth_badge;
+
+  /// No description provided for @ng_h1ad_mcp_error_not_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server was not removed.'**
+  String get ng_h1ad_mcp_error_not_removed;
+
+  /// No description provided for @ng_h1ad_mcp_error_oauth_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway did not return an OAuth flow.'**
+  String get ng_h1ad_mcp_error_oauth_missing;
+
+  /// No description provided for @ng_h1ad_mcp_error_invalid_auth_url.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway returned an invalid authorisation URL.'**
+  String get ng_h1ad_mcp_error_invalid_auth_url;
+
+  /// No description provided for @ng_h1ad_mcp_error_filter_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The tool filter was not saved.'**
+  String get ng_h1ad_mcp_error_filter_not_saved;
+
+  /// No description provided for @ng_h1ad_ts_api_keys.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys'**
+  String get ng_h1ad_ts_api_keys;
+
+  /// No description provided for @ng_h1ad_ts_api_keys_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys are write-only and are never read back into the app.'**
+  String get ng_h1ad_ts_api_keys_note;
+
+  /// No description provided for @ng_h1ad_ts_key_set.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get ng_h1ad_ts_key_set;
+
+  /// No description provided for @ng_h1ad_ts_key_not_set.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get ng_h1ad_ts_key_not_set;
+
+  /// No description provided for @ng_h1ad_ts_key_hint_replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter new value to replace'**
+  String get ng_h1ad_ts_key_hint_replace;
+
+  /// No description provided for @ng_h1ad_ts_key_hint_enter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter API key'**
+  String get ng_h1ad_ts_key_hint_enter;
+
+  /// No description provided for @ng_h1ad_ts_save_keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Save API keys'**
+  String get ng_h1ad_ts_save_keys;
+
+  /// No description provided for @ng_h1ad_ts_keys_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys saved.'**
+  String get ng_h1ad_ts_keys_saved;
+
+  /// No description provided for @ng_h1ad_ts_model_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get ng_h1ad_ts_model_section;
+
+  /// No description provided for @ng_h1ad_ts_model_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Generation model'**
+  String get ng_h1ad_ts_model_label;
+
+  /// No description provided for @ng_h1ad_ts_model_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Model updated.'**
+  String get ng_h1ad_ts_model_saved;
+
+  /// No description provided for @ng_h1ad_ts_error_enter_key.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one API key.'**
+  String get ng_h1ad_ts_error_enter_key;
+
+  /// No description provided for @ng_h1ad_ts_error_toggle_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The toolset could not be updated.'**
+  String get ng_h1ad_ts_error_toggle_failed;
+
+  /// No description provided for @ng_h1ad_ts_error_keys_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The API keys were not saved.'**
+  String get ng_h1ad_ts_error_keys_not_saved;
+
+  /// No description provided for @ng_h1ad_ts_error_choose_model.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model.'**
+  String get ng_h1ad_ts_error_choose_model;
+
+  /// No description provided for @ng_h1ad_ts_error_model_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The model was not saved.'**
+  String get ng_h1ad_ts_error_model_not_saved;
+
+  /// No description provided for @ng_h1ad_hub_check_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get ng_h1ad_hub_check_updates;
+
+  /// No description provided for @ng_h1ad_hub_checking_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates...'**
+  String get ng_h1ad_hub_checking_updates;
+
+  /// No description provided for @ng_h1ad_hub_updates_available.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skill updates available'**
+  String ng_h1ad_hub_updates_available(int count);
+
+  /// No description provided for @ng_h1ad_hub_no_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'All hub skills are up to date.'**
+  String get ng_h1ad_hub_no_updates;
+
+  /// No description provided for @ng_h1ad_hub_update_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get ng_h1ad_hub_update_badge;
+
+  /// No description provided for @ng_h1ad_hub_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills Hub'**
+  String get ng_h1ad_hub_section_title;
+
+  /// No description provided for @ng_h1ad_hub_tab_official.
+  ///
+  /// In en, this message translates to:
+  /// **'Official catalogue'**
+  String get ng_h1ad_hub_tab_official;
+
+  /// No description provided for @ng_h1ad_hub_tab_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search hub'**
+  String get ng_h1ad_hub_tab_search;
+
+  /// No description provided for @ng_h1ad_hub_source_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get ng_h1ad_hub_source_label;
+
+  /// No description provided for @ng_h1ad_hub_source_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All sources'**
+  String get ng_h1ad_hub_source_all;
+
+  /// No description provided for @ng_h1ad_hub_source_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (rate limited)'**
+  String ng_h1ad_hub_source_rate_limited(String label);
+
+  /// No description provided for @ng_h1ad_hub_search_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Search skills'**
+  String get ng_h1ad_hub_search_label;
+
+  /// No description provided for @ng_h1ad_hub_search_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get ng_h1ad_hub_search_button;
+
+  /// No description provided for @ng_h1ad_hub_featured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get ng_h1ad_hub_featured;
+
+  /// No description provided for @ng_h1ad_hub_no_results.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching skills found.'**
+  String get ng_h1ad_hub_no_results;
+
+  /// No description provided for @ng_h1ad_hub_empty_official.
+  ///
+  /// In en, this message translates to:
+  /// **'No official optional skills found.'**
+  String get ng_h1ad_hub_empty_official;
+
+  /// No description provided for @ng_h1ad_hub_timed_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Some sources timed out: {sources}'**
+  String ng_h1ad_hub_timed_out(String sources);
+
+  /// No description provided for @ng_h1ad_hub_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get ng_h1ad_hub_preview;
+
+  /// No description provided for @ng_h1ad_hub_preview_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading skill preview...'**
+  String get ng_h1ad_hub_preview_loading;
+
+  /// No description provided for @ng_h1ad_hub_preview_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files ({count})'**
+  String ng_h1ad_hub_preview_files(int count);
+
+  /// No description provided for @ng_h1ad_hub_preview_empty_md.
+  ///
+  /// In en, this message translates to:
+  /// **'This skill has no SKILL.md content.'**
+  String get ng_h1ad_hub_preview_empty_md;
+
+  /// No description provided for @ng_h1ad_hub_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get ng_h1ad_hub_installed;
+
+  /// No description provided for @ng_h1ad_hub_uninstall_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall {name}?'**
+  String ng_h1ad_hub_uninstall_title(String name);
+
+  /// No description provided for @ng_h1ad_hub_uninstall_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the hub skill {name} from this profile.'**
+  String ng_h1ad_hub_uninstall_body(String name);
+
+  /// No description provided for @ng_h1ad_hub_uninstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall'**
+  String get ng_h1ad_hub_uninstall;
+
+  /// No description provided for @ng_h1ad_hub_error_preview_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'The skill preview was not returned.'**
+  String get ng_h1ad_hub_error_preview_missing;
+
+  /// No description provided for @ng_h1ad_mcp_edit_config.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit configuration'**
+  String get ng_h1ad_mcp_edit_config;
+
+  /// No description provided for @ng_h1ad_mcp_config_title.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP configuration'**
+  String get ng_h1ad_mcp_config_title;
+
+  /// No description provided for @ng_h1ad_mcp_config_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edits the mcp_servers section of config.yaml. Plugin-provided servers are managed separately.'**
+  String get ng_h1ad_mcp_config_hint;
+
+  /// No description provided for @ng_h1ad_mcp_config_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading configuration...'**
+  String get ng_h1ad_mcp_config_loading;
+
+  /// No description provided for @ng_h1ad_mcp_config_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get ng_h1ad_mcp_config_save;
+
+  /// No description provided for @ng_h1ad_mcp_config_saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get ng_h1ad_mcp_config_saving;
+
+  /// No description provided for @ng_h1ad_mcp_config_discard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unsaved changes?'**
+  String get ng_h1ad_mcp_config_discard_title;
+
+  /// No description provided for @ng_h1ad_mcp_config_discard_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your edits to the MCP configuration have not been saved.'**
+  String get ng_h1ad_mcp_config_discard_body;
+
+  /// No description provided for @ng_h1ad_mcp_config_keep_editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get ng_h1ad_mcp_config_keep_editing;
+
+  /// No description provided for @ng_h1ad_mcp_config_discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get ng_h1ad_mcp_config_discard;
+
+  /// No description provided for @ng_h1ad_mcp_config_parse_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid JSON at line {line}, column {column}: {error}'**
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error);
+
+  /// No description provided for @ng_h1ad_mcp_config_root_object.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration must be a JSON object.'**
+  String get ng_h1ad_mcp_config_root_object;
+
+  /// No description provided for @ng_h1ad_mcp_config_wrap_server.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap the server entry under mcpServers with a server name.'**
+  String get ng_h1ad_mcp_config_wrap_server;
+
+  /// No description provided for @ng_h1ad_mcp_config_wrapper_object.
+  ///
+  /// In en, this message translates to:
+  /// **'mcpServers must be a JSON object mapping server names to configurations.'**
+  String get ng_h1ad_mcp_config_wrapper_object;
+
+  /// No description provided for @ng_h1ad_mcp_config_entry_name_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Each MCP server must have a non-empty name.'**
+  String get ng_h1ad_mcp_config_entry_name_empty;
+
+  /// No description provided for @ng_h1ad_mcp_config_entry_object.
+  ///
+  /// In en, this message translates to:
+  /// **'Server \'{name}\' must be a JSON object.'**
+  String ng_h1ad_mcp_config_entry_object(String name);
+
+  /// No description provided for @ng_h1ad_mcp_config_redacted_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Some credential values were redacted on load ({fields}). Replace each redacted value with the real secret or an environment variable reference before saving.'**
+  String ng_h1ad_mcp_config_redacted_notice(String fields);
+
+  /// No description provided for @ng_h1ad_mcp_config_redacted_refuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save redacted credential values ({fields}). Replace them with the real secret or an environment variable reference.'**
+  String ng_h1ad_mcp_config_redacted_refuse(String fields);
+
+  /// No description provided for @ng_h1ad_mcp_error_config_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The MCP configuration was not saved.'**
+  String get ng_h1ad_mcp_error_config_not_saved;
+
+  /// No description provided for @ng_h1ad_mcp_error_redacted_credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save redacted credential values. Replace them with the real secret or an environment variable reference.'**
+  String get ng_h1ad_mcp_error_redacted_credentials;
+
+  /// No description provided for @ng_h1ad_skill_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New skill'**
+  String get ng_h1ad_skill_new;
+
+  /// No description provided for @ng_h1ad_skill_create_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New skill'**
+  String get ng_h1ad_skill_create_title;
+
+  /// No description provided for @ng_h1ad_skill_create_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a local SKILL.md for this profile.'**
+  String get ng_h1ad_skill_create_hint;
+
+  /// No description provided for @ng_h1ad_skill_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get ng_h1ad_skill_name_label;
+
+  /// No description provided for @ng_h1ad_skill_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'my-skill'**
+  String get ng_h1ad_skill_name_hint;
+
+  /// No description provided for @ng_h1ad_skill_category_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Category (optional)'**
+  String get ng_h1ad_skill_category_label;
+
+  /// No description provided for @ng_h1ad_skill_category_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'devops'**
+  String get ng_h1ad_skill_category_hint;
+
+  /// No description provided for @ng_h1ad_skill_description_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get ng_h1ad_skill_description_label;
+
+  /// No description provided for @ng_h1ad_skill_description_helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Short trigger sentence (60-character default index budget, up to 1024 characters).'**
+  String get ng_h1ad_skill_description_helper;
+
+  /// No description provided for @ng_h1ad_skill_body_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions (SKILL.md body)'**
+  String get ng_h1ad_skill_body_label;
+
+  /// No description provided for @ng_h1ad_skill_create_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create skill'**
+  String get ng_h1ad_skill_create_button;
+
+  /// No description provided for @ng_h1ad_skill_creating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating...'**
+  String get ng_h1ad_skill_creating;
+
+  /// No description provided for @ng_h1ad_skill_discard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard new skill?'**
+  String get ng_h1ad_skill_discard_title;
+
+  /// No description provided for @ng_h1ad_skill_discard_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your draft skill has not been created.'**
+  String get ng_h1ad_skill_discard_body;
+
+  /// No description provided for @ng_h1ad_skill_err_name_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill name is required.'**
+  String get ng_h1ad_skill_err_name_required;
+
+  /// No description provided for @ng_h1ad_skill_err_name_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill name must be at most {max} characters.'**
+  String ng_h1ad_skill_err_name_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_err_name_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use lowercase letters, numbers, hyphens, dots and underscores, starting with a letter or number.'**
+  String get ng_h1ad_skill_err_name_invalid;
+
+  /// No description provided for @ng_h1ad_skill_err_category_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Category must be at most {max} characters.'**
+  String ng_h1ad_skill_err_category_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_err_category_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Category must be a single name using lowercase letters, numbers, hyphens, dots and underscores.'**
+  String get ng_h1ad_skill_err_category_invalid;
+
+  /// No description provided for @ng_h1ad_skill_err_description_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Description is required.'**
+  String get ng_h1ad_skill_err_description_required;
+
+  /// No description provided for @ng_h1ad_skill_err_description_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Description must be at most {max} characters.'**
+  String ng_h1ad_skill_err_description_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_err_body_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill instructions are required.'**
+  String get ng_h1ad_skill_err_body_required;
+
+  /// No description provided for @ng_h1ad_skill_err_content_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'SKILL.md content exceeds {max} characters.'**
+  String ng_h1ad_skill_err_content_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_error_not_created.
+  ///
+  /// In en, this message translates to:
+  /// **'The skill was not created.'**
+  String get ng_h1ad_skill_error_not_created;
+
+  /// No description provided for @ng_h1cr_remove_reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {label}'**
+  String ng_h1cr_remove_reference(String label);
+
+  /// No description provided for @ng_h1cr_mention_session_meta.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a past chat'**
+  String get ng_h1cr_mention_session_meta;
+
+  /// No description provided for @ng_h1cr_no_matching_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching chats'**
+  String get ng_h1cr_no_matching_sessions;
+
+  /// No description provided for @ng_h1cr_untitled_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled chat'**
+  String get ng_h1cr_untitled_chat;
+
+  /// No description provided for @ng_h1cr_add_to_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to chat'**
+  String get ng_h1cr_add_to_chat;
+
+  /// No description provided for @ng_h1ev_restoring_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring chat history…'**
+  String get ng_h1ev_restoring_history;
+
+  /// No description provided for @ng_h1ev_restore_history_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore chat history.'**
+  String get ng_h1ev_restore_history_failed;
+
+  /// No description provided for @ng_h1vs_streaming_dictation_live.
+  ///
+  /// In en, this message translates to:
+  /// **'Live transcription'**
+  String get ng_h1vs_streaming_dictation_live;
+
+  /// No description provided for @ng_h1vs_streaming_tts_speaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking live'**
+  String get ng_h1vs_streaming_tts_speaking;
+
+  /// No description provided for @ng_h1vs_stop_speaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop speaking'**
+  String get ng_h1vs_stop_speaking;
+
+  /// No description provided for @ng_h1ba_annotate_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Annotate'**
+  String get ng_h1ba_annotate_button;
+
+  /// No description provided for @ng_h1ba_annotate_stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop annotating'**
+  String get ng_h1ba_annotate_stop;
+
+  /// No description provided for @ng_h1ba_annotate_banner_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an element or drag a box to pin it'**
+  String get ng_h1ba_annotate_banner_hint;
+
+  /// No description provided for @ng_h1ba_annotate_add_to_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to chat ({count})'**
+  String ng_h1ba_annotate_add_to_chat(int count);
+
+  /// No description provided for @ng_h1ba_annotate_pin_area.
+  ///
+  /// In en, this message translates to:
+  /// **'Area ({width}×{height})'**
+  String ng_h1ba_annotate_pin_area(int width, int height);
+
+  /// No description provided for @ng_h1ba_annotate_remove_pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove pin {number}'**
+  String ng_h1ba_annotate_remove_pin(int number);
+
+  /// No description provided for @ng_h1ba_annotate_pin_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin {number}'**
+  String ng_h1ba_annotate_pin_dialog_title(int number);
+
+  /// No description provided for @ng_h1ba_annotate_note_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment for Hermes…'**
+  String get ng_h1ba_annotate_note_hint;
+
+  /// No description provided for @ng_h1ba_annotate_save_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get ng_h1ba_annotate_save_note;
+
+  /// No description provided for @ng_h1ba_annotate_cap_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin limit reached ({max})'**
+  String ng_h1ba_annotate_cap_reached(int max);
+
+  /// No description provided for @ng_h1ba_annotate_no_screenshot_platform.
+  ///
+  /// In en, this message translates to:
+  /// **'No screenshot on this platform'**
+  String get ng_h1ba_annotate_no_screenshot_platform;
+
+  /// No description provided for @ng_h1ba_annotate_no_screenshot_secret.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot skipped (sensitive field)'**
+  String get ng_h1ba_annotate_no_screenshot_secret;
+
+  /// No description provided for @ng_h1ba_annotate_no_screenshot_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot unavailable'**
+  String get ng_h1ba_annotate_no_screenshot_failed;
+
+  /// No description provided for @ng_h1ba_annotate_added_to_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to chat draft'**
+  String get ng_h1ba_annotate_added_to_chat;
+
+  /// No description provided for @ng_h1ba_annotate_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start annotate mode'**
+  String get ng_h1ba_annotate_failed;
+
+  /// No description provided for @ng_h1ba_annotate_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get ng_h1ba_annotate_done;
+
+  /// No description provided for @ng_h1ba_annotate_no_screenshot_zoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot skipped (page zoom or viewport mismatch)'**
+  String get ng_h1ba_annotate_no_screenshot_zoom;
+
+  /// No description provided for @ng_h1mg_wa_setup_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Link WhatsApp by QR'**
+  String get ng_h1mg_wa_setup_title;
+
+  /// No description provided for @ng_h1mg_wa_setup_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair WhatsApp with a QR code on this profile'**
+  String get ng_h1mg_wa_setup_subtitle;
+
+  /// No description provided for @ng_h1mg_wa_mode_label.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp mode'**
+  String get ng_h1mg_wa_mode_label;
+
+  /// No description provided for @ng_h1mg_wa_mode_bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated bot'**
+  String get ng_h1mg_wa_mode_bot;
+
+  /// No description provided for @ng_h1mg_wa_mode_self_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-chat'**
+  String get ng_h1mg_wa_mode_self_chat;
+
+  /// No description provided for @ng_h1mg_wa_allowed_users_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed phone numbers (optional, comma-separated)'**
+  String get ng_h1mg_wa_allowed_users_label;
+
+  /// No description provided for @ng_h1mg_wa_reset_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace existing WhatsApp session'**
+  String get ng_h1mg_wa_reset_session;
+
+  /// No description provided for @ng_h1mg_wa_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start QR pairing'**
+  String get ng_h1mg_wa_start;
+
+  /// No description provided for @ng_h1mg_wa_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel pairing'**
+  String get ng_h1mg_wa_cancel;
+
+  /// No description provided for @ng_h1mg_wa_starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting WhatsApp pairing…'**
+  String get ng_h1mg_wa_starting;
+
+  /// No description provided for @ng_h1mg_wa_installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing WhatsApp bridge…'**
+  String get ng_h1mg_wa_installing;
+
+  /// No description provided for @ng_h1mg_wa_scan_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open WhatsApp on your phone, tap Linked Devices, and scan this code.'**
+  String get ng_h1mg_wa_scan_hint;
+
+  /// No description provided for @ng_h1mg_wa_qr_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp pairing QR code'**
+  String get ng_h1mg_wa_qr_semantics;
+
+  /// No description provided for @ng_h1mg_wa_connected.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp linked'**
+  String get ng_h1mg_wa_connected;
+
+  /// No description provided for @ng_h1mg_wa_linked_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked account: {account}'**
+  String ng_h1mg_wa_linked_account(String account);
+
+  /// No description provided for @ng_h1mg_wa_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and enable WhatsApp'**
+  String get ng_h1mg_wa_apply;
+
+  /// No description provided for @ng_h1mg_wa_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'This WhatsApp QR code expired. Start a new pairing to try again.'**
+  String get ng_h1mg_wa_expired;
+
+  /// No description provided for @ng_h1mg_wa_start_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get ng_h1mg_wa_start_again;
+
+  /// No description provided for @ng_h1mg_wa_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another WhatsApp setup is active or WhatsApp is currently in use.'**
+  String get ng_h1mg_wa_busy;
+
+  /// No description provided for @ng_h1mg_wa_not_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp is still finishing pairing. Wait a moment and try saving again.'**
+  String get ng_h1mg_wa_not_ready;
+
+  /// No description provided for @ng_h1mg_wa_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp pairing failed. Start a new pairing to try again.'**
+  String get ng_h1mg_wa_failed;
+
+  /// No description provided for @ng_h1mg_wa_saved_restarting.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp saved and enabled. Gateway restart requested.'**
+  String get ng_h1mg_wa_saved_restarting;
+
+  /// No description provided for @ng_h1mg_wa_saved_restart_required.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp saved and enabled. A gateway restart is still required.'**
+  String get ng_h1mg_wa_saved_restart_required;
+
+  /// No description provided for @ng_h1mg_wa_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp pairing cancelled.'**
+  String get ng_h1mg_wa_cancelled;
+
+  /// No description provided for @ng_h1mg_wa_poll_retrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Still waiting for WhatsApp. Retrying…'**
+  String get ng_h1mg_wa_poll_retrying;
+
+  /// No description provided for @ng_h1mg_wa_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get ng_h1mg_wa_close;
+
+  /// No description provided for @ng_h1mg_room_members_range_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms hold 2 to 6 members.'**
+  String get ng_h1mg_room_members_range_note;
+
+  /// No description provided for @ng_h1mg_room_members_max_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum of 6 members selected.'**
+  String get ng_h1mg_room_members_max_reached;
+
+  /// No description provided for @ng_h1mg_room_pending_actions_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending room actions'**
+  String get ng_h1mg_room_pending_actions_title;
+
+  /// No description provided for @ng_h1mg_room_approval_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs approval'**
+  String ng_h1mg_room_approval_prompt(String name);
+
+  /// No description provided for @ng_h1mg_room_approval_action_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get ng_h1mg_room_approval_action_label;
+
+  /// No description provided for @ng_h1mg_room_approval_command_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Command'**
+  String get ng_h1mg_room_approval_command_label;
+
+  /// No description provided for @ng_h1mg_room_approval_details_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval details are incomplete. Refresh before allowing.'**
+  String get ng_h1mg_room_approval_details_missing;
+
+  /// No description provided for @ng_h1mg_room_approval_allow_once.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow once'**
+  String get ng_h1mg_room_approval_allow_once;
+
+  /// No description provided for @ng_h1mg_room_approval_deny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get ng_h1mg_room_approval_deny;
+
+  /// No description provided for @ng_h1mg_room_approval_blocks_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve pending approval before sending a new message.'**
+  String get ng_h1mg_room_approval_blocks_send;
+
+  /// No description provided for @ng_h1mg_room_retry_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs confirmation to retry'**
+  String ng_h1mg_room_retry_prompt(String name);
+
+  /// No description provided for @ng_h1mg_room_retry_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get ng_h1mg_room_retry_action;
+
+  /// No description provided for @ng_h1mg_room_discard_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has an uncertain turn'**
+  String ng_h1mg_room_discard_prompt(String name);
+
+  /// No description provided for @ng_h1mg_room_discard_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get ng_h1mg_room_discard_action;
+
+  /// No description provided for @ng_h1mg_room_discard_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard uncertain turn?'**
+  String get ng_h1mg_room_discard_confirm_title;
+
+  /// No description provided for @ng_h1mg_room_discard_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The turn for {name} may already have started. Discarding clears it from this room.'**
+  String ng_h1mg_room_discard_confirm_body(String name);
+
+  /// No description provided for @ng_h1mg_room_continue_paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused after {count} messages'**
+  String ng_h1mg_room_continue_paused(int count);
+
+  /// No description provided for @ng_h1mg_room_continue_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get ng_h1mg_room_continue_action;
+
+  /// No description provided for @ng_h1mg_room_continued_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Discussion continued'**
+  String get ng_h1mg_room_continued_notice;
+
+  /// No description provided for @ng_h1mg_room_attach_file.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get ng_h1mg_room_attach_file;
+
+  /// No description provided for @ng_h1mg_room_uploading_attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading attachment…'**
+  String get ng_h1mg_room_uploading_attachment;
+
+  /// No description provided for @ng_h1mg_room_attachment_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment exceeds the 15 MB limit.'**
+  String get ng_h1mg_room_attachment_too_large;
+
+  /// No description provided for @ng_h1mg_room_attachment_limit_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 8 attachments per message.'**
+  String get ng_h1mg_room_attachment_limit_reached;
+
+  /// No description provided for @ng_h1mg_room_attachment_upload_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t upload attachment.'**
+  String get ng_h1mg_room_attachment_upload_failed;
+
+  /// No description provided for @ng_h1mg_room_attachment_download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {name}'**
+  String ng_h1mg_room_attachment_download(String name);
+
+  /// No description provided for @ng_h1mg_room_attachment_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}.'**
+  String ng_h1mg_room_attachment_saved(String name);
+
+  /// No description provided for @ng_h1mg_room_attachment_download_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t download attachment.'**
+  String get ng_h1mg_room_attachment_download_failed;
+
+  /// No description provided for @ng_h1mg_room_remove_attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String ng_h1mg_room_remove_attachment(String name);
+
+  /// No description provided for @ng_h1mg_room_action_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Room action failed: {detail}'**
+  String ng_h1mg_room_action_failed(String detail);
+
+  /// No description provided for @ng_h1mg_room_disbanded_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'This room has been disbanded and is read-only.'**
+  String get ng_h1mg_room_disbanded_notice;
+
+  /// No description provided for @ng_h1mg_channel_test_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get ng_h1mg_channel_test_action;
+
+  /// No description provided for @ng_h1mg_channel_testing.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get ng_h1mg_channel_testing;
+
+  /// No description provided for @ng_h1mg_channel_test_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection test isn’t supported on this gateway.'**
+  String get ng_h1mg_channel_test_unsupported;
+
+  /// No description provided for @ng_h1mg_channel_test_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t test connection.'**
+  String get ng_h1mg_channel_test_failed;
+
+  /// No description provided for @ng_h1mg_channel_relay_managed_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared-bot Relay'**
+  String get ng_h1mg_channel_relay_managed_badge;
+
+  /// No description provided for @ng_h1mg_catalog_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Available messaging platforms'**
+  String get ng_h1mg_catalog_section_title;
+
+  /// No description provided for @ng_h1mg_catalog_badge_official.
+  ///
+  /// In en, this message translates to:
+  /// **'Official'**
+  String get ng_h1mg_catalog_badge_official;
+
+  /// No description provided for @ng_h1mg_catalog_badge_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get ng_h1mg_catalog_badge_verified;
+
+  /// No description provided for @ng_h1mg_catalog_disclosure_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get ng_h1mg_catalog_disclosure_label;
+
+  /// No description provided for @ng_h1mg_catalog_install_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get ng_h1mg_catalog_install_action;
+
+  /// No description provided for @ng_h1mg_catalog_installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get ng_h1mg_catalog_installing;
+
+  /// No description provided for @ng_h1mg_catalog_install_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {title}?'**
+  String ng_h1mg_catalog_install_confirm_title(String title);
+
+  /// No description provided for @ng_h1mg_catalog_install_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Install and enable the {title} messaging plugin on {scope}?'**
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope);
+
+  /// No description provided for @ng_h1mg_catalog_blocked_command.
+  ///
+  /// In en, this message translates to:
+  /// **'Install from terminal: {command}'**
+  String ng_h1mg_catalog_blocked_command(String command);
+
+  /// No description provided for @ng_h1mg_catalog_installed_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} installed and enabled.'**
+  String ng_h1mg_catalog_installed_success(String title);
+
+  /// No description provided for @ng_h1mg_catalog_install_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t install {title}.'**
+  String ng_h1mg_catalog_install_failed(String title);
+
+  /// No description provided for @ng_h1mg_relay_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging Relay'**
+  String get ng_h1mg_relay_section_title;
+
+  /// No description provided for @ng_h1mg_relay_section_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link chat accounts to this gateway’s shared bot.'**
+  String get ng_h1mg_relay_section_subtitle;
+
+  /// No description provided for @ng_h1mg_relay_not_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging Relay isn’t ready yet. Make sure the gateway is running and try again.'**
+  String get ng_h1mg_relay_not_ready;
+
+  /// No description provided for @ng_h1mg_relay_not_configured.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared-bot relay platforms are active on this instance.'**
+  String get ng_h1mg_relay_not_configured;
+
+  /// No description provided for @ng_h1mg_relay_portal_managed.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts for this agent are linked from Nous Portal.'**
+  String get ng_h1mg_relay_portal_managed;
+
+  /// No description provided for @ng_h1mg_relay_open_portal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Portal'**
+  String get ng_h1mg_relay_open_portal;
+
+  /// No description provided for @ng_h1mg_relay_linked_accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked accounts'**
+  String get ng_h1mg_relay_linked_accounts;
+
+  /// No description provided for @ng_h1mg_relay_no_linked_accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts linked yet.'**
+  String get ng_h1mg_relay_no_linked_accounts;
+
+  /// No description provided for @ng_h1mg_relay_link_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Link {platform}'**
+  String ng_h1mg_relay_link_action(String platform);
+
+  /// No description provided for @ng_h1mg_relay_link_another.
+  ///
+  /// In en, this message translates to:
+  /// **'Link another {platform}'**
+  String ng_h1mg_relay_link_another(String platform);
+
+  /// No description provided for @ng_h1mg_relay_send_command_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this one-time command to the shared bot:'**
+  String get ng_h1mg_relay_send_command_hint;
+
+  /// No description provided for @ng_h1mg_relay_copy_command.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy command'**
+  String get ng_h1mg_relay_copy_command;
+
+  /// No description provided for @ng_h1mg_relay_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Command copied.'**
+  String get ng_h1mg_relay_copied;
+
+  /// No description provided for @ng_h1mg_relay_open_bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Open shared bot'**
+  String get ng_h1mg_relay_open_bot;
+
+  /// No description provided for @ng_h1mg_relay_qr_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code to open the shared bot for {platform}'**
+  String ng_h1mg_relay_qr_semantics(String platform);
+
+  /// No description provided for @ng_h1mg_relay_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for link confirmation…'**
+  String get ng_h1mg_relay_waiting;
+
+  /// No description provided for @ng_h1mg_relay_linked_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{platform} account linked.'**
+  String ng_h1mg_relay_linked_success(String platform);
+
+  /// No description provided for @ng_h1mg_relay_link_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Link code expired. Start again to get a new code.'**
+  String get ng_h1mg_relay_link_expired;
+
+  /// No description provided for @ng_h1mg_relay_link_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Link request was refused.'**
+  String get ng_h1mg_relay_link_refused;
+
+  /// No description provided for @ng_h1mg_relay_link_no_new_account.
+  ///
+  /// In en, this message translates to:
+  /// **'No new {platform} account was linked.'**
+  String ng_h1mg_relay_link_no_new_account(String platform);
+
+  /// No description provided for @ng_h1mg_relay_cancel_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel linking'**
+  String get ng_h1mg_relay_cancel_link;
+
+  /// No description provided for @ng_h1mg_relay_unlink_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get ng_h1mg_relay_unlink_action;
+
+  /// No description provided for @ng_h1mg_relay_unlink_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink account?'**
+  String get ng_h1mg_relay_unlink_confirm_title;
+
+  /// No description provided for @ng_h1mg_relay_unlink_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {account} from {platform}? It will stop reaching this agent until linked again.'**
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform);
+
+  /// No description provided for @ng_h1mg_relay_unlinked_success.
+  ///
+  /// In en, this message translates to:
+  /// **'Account unlinked.'**
+  String get ng_h1mg_relay_unlinked_success;
+
+  /// No description provided for @ng_h1mg_relay_open_url_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open link in browser.'**
+  String get ng_h1mg_relay_open_url_failed;
+
+  /// No description provided for @ng_h1mg_relay_request_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t complete relay action.'**
+  String get ng_h1mg_relay_request_failed;
+
+  /// No description provided for @ng_h1cp_cloud_machines_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud machines'**
+  String get ng_h1cp_cloud_machines_title;
+
+  /// No description provided for @ng_h1cp_cloud_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get ng_h1cp_cloud_refresh;
+
+  /// No description provided for @ng_h1cp_cloud_no_accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Hermes in to Nous Portal to see your Cloud machines here.'**
+  String get ng_h1cp_cloud_no_accounts;
+
+  /// No description provided for @ng_h1cp_cloud_no_machines.
+  ///
+  /// In en, this message translates to:
+  /// **'No Cloud machines in this team yet.'**
+  String get ng_h1cp_cloud_no_machines;
+
+  /// No description provided for @ng_h1cp_cloud_scope_required.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in predates Hermes Cloud access. Sign in to Nous again to manage Cloud machines.'**
+  String get ng_h1cp_cloud_scope_required;
+
+  /// No description provided for @ng_h1cp_cloud_list_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh the machine list. Showing the last cached list.'**
+  String get ng_h1cp_cloud_list_stale;
+
+  /// No description provided for @ng_h1cp_cloud_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load Hermes Cloud machines.'**
+  String get ng_h1cp_cloud_load_failed;
+
+  /// No description provided for @ng_h1cp_cloud_status_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get ng_h1cp_cloud_status_running;
+
+  /// No description provided for @ng_h1cp_cloud_status_sleeping.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleeping'**
+  String get ng_h1cp_cloud_status_sleeping;
+
+  /// No description provided for @ng_h1cp_cloud_status_starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting'**
+  String get ng_h1cp_cloud_status_starting;
+
+  /// No description provided for @ng_h1cp_cloud_status_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get ng_h1cp_cloud_status_stopped;
+
+  /// No description provided for @ng_h1cp_cloud_status_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get ng_h1cp_cloud_status_error;
+
+  /// No description provided for @ng_h1cp_cloud_health_degraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Degraded'**
+  String get ng_h1cp_cloud_health_degraded;
+
+  /// No description provided for @ng_h1cp_cloud_health_unhealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhealthy'**
+  String get ng_h1cp_cloud_health_unhealthy;
+
+  /// No description provided for @ng_h1cp_cloud_this_device.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get ng_h1cp_cloud_this_device;
+
+  /// No description provided for @ng_h1cp_cloud_this_device_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway you are currently connected to.'**
+  String get ng_h1cp_cloud_this_device_desc;
+
+  /// No description provided for @ng_h1cp_cloud_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer in this team'**
+  String get ng_h1cp_cloud_missing;
+
+  /// No description provided for @ng_h1cp_cloud_disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get ng_h1cp_cloud_disconnected;
+
+  /// No description provided for @ng_h1cp_cloud_connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get ng_h1cp_cloud_connect;
+
+  /// No description provided for @ng_h1cp_cloud_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get ng_h1cp_cloud_start;
+
+  /// No description provided for @ng_h1cp_cloud_reconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get ng_h1cp_cloud_reconnect;
+
+  /// No description provided for @ng_h1cp_cloud_start_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Cloud machine?'**
+  String get ng_h1cp_cloud_start_confirm_title;
+
+  /// No description provided for @ng_h1cp_cloud_start_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting {name} wakes it on Hermes Cloud and uses your Nous Cloud balance while it runs.'**
+  String ng_h1cp_cloud_start_confirm_body(String name);
+
+  /// No description provided for @ng_h1cp_cloud_start_min_balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum required balance reported by the server: {amount}.'**
+  String ng_h1cp_cloud_start_min_balance(String amount);
+
+  /// No description provided for @ng_h1cp_cloud_started.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is running.'**
+  String ng_h1cp_cloud_started(String name);
+
+  /// No description provided for @ng_h1cp_cloud_starting_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is starting. Refresh shortly to connect once it is ready.'**
+  String ng_h1cp_cloud_starting_notice(String name);
+
+  /// No description provided for @ng_h1cp_cloud_connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved and authorised {name}.'**
+  String ng_h1cp_cloud_connected(String name);
+
+  /// No description provided for @ng_h1cp_cloud_reconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnected {name}.'**
+  String ng_h1cp_cloud_reconnected(String name);
+
+  /// No description provided for @ng_h1cp_cloud_err_insufficient_balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance is too low to start this machine. Add credits on Nous Portal and try again.'**
+  String get ng_h1cp_cloud_err_insufficient_balance;
+
+  /// No description provided for @ng_h1cp_cloud_err_insufficient_balance_min.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting this machine requires a balance of at least {amount}. Add credits on Nous Portal and try again.'**
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount);
+
+  /// No description provided for @ng_h1cp_cloud_err_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests to Hermes Cloud. Wait a moment and try again.'**
+  String get ng_h1cp_cloud_err_rate_limited;
+
+  /// No description provided for @ng_h1cp_cloud_err_rate_limited_wait.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes Cloud is rate-limiting requests. Try again in {seconds} s.'**
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds);
+
+  /// No description provided for @ng_h1cp_cloud_err_signin_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Nous Portal sign-in has expired. Sign in again on the gateway.'**
+  String get ng_h1cp_cloud_err_signin_required;
+
+  /// No description provided for @ng_h1cp_cloud_err_forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account does not have permission to perform this action on this machine.'**
+  String get ng_h1cp_cloud_err_forbidden;
+
+  /// No description provided for @ng_h1cp_cloud_err_not_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'This machine is not ready yet. Refresh the list and try again.'**
+  String get ng_h1cp_cloud_err_not_ready;
+
+  /// No description provided for @ng_h1cp_cloud_err_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'This machine is no longer in this team. Refresh the list.'**
+  String get ng_h1cp_cloud_err_not_found;
+
+  /// No description provided for @ng_h1cp_cloud_err_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'This machine is busy with another change. Try again shortly.'**
+  String get ng_h1cp_cloud_err_busy;
+
+  /// No description provided for @ng_h1cp_cloud_err_unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach Nous Portal. Check the gateway connection and try again.'**
+  String get ng_h1cp_cloud_err_unreachable;
+
+  /// No description provided for @ng_h1cp_billing_usage_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage'**
+  String get ng_h1cp_billing_usage_title;
+
+  /// No description provided for @ng_h1cp_billing_usage_plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get ng_h1cp_billing_usage_plan;
+
+  /// No description provided for @ng_h1cp_billing_usage_topup.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up'**
+  String get ng_h1cp_billing_usage_topup;
+
+  /// No description provided for @ng_h1cp_billing_usage_bar_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} remaining of {total} ({spent} spent)'**
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  );
+
+  /// No description provided for @ng_h1cp_billing_usage_pct_used.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% used'**
+  String ng_h1cp_billing_usage_pct_used(int pct);
+
+  /// No description provided for @ng_h1cp_billing_usage_total_spendable.
+  ///
+  /// In en, this message translates to:
+  /// **'Total spendable: {amount}'**
+  String ng_h1cp_billing_usage_total_spendable(String amount);
+
+  /// No description provided for @ng_h1cp_billing_usage_renews.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews {when}'**
+  String ng_h1cp_billing_usage_renews(String when);
+
+  /// No description provided for @ng_h1cp_billing_usage_load.
+  ///
+  /// In en, this message translates to:
+  /// **'Check usage'**
+  String get ng_h1cp_billing_usage_load;
+
+  /// No description provided for @ng_h1cp_billing_usage_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh usage'**
+  String get ng_h1cp_billing_usage_refresh;
+
+  /// No description provided for @ng_h1cp_billing_step_up_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve remote spending'**
+  String get ng_h1cp_billing_step_up_title;
+
+  /// No description provided for @ng_h1cp_billing_step_up_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'This action needs billing approval on Nous Portal before it can run.'**
+  String get ng_h1cp_billing_step_up_needed;
+
+  /// No description provided for @ng_h1cp_billing_step_up_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve in browser'**
+  String get ng_h1cp_billing_step_up_start;
+
+  /// No description provided for @ng_h1cp_billing_step_up_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for verification code from the gateway…'**
+  String get ng_h1cp_billing_step_up_waiting;
+
+  /// No description provided for @ng_h1cp_billing_step_up_enter_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Nous Portal and enter code {code} to approve billing access.'**
+  String ng_h1cp_billing_step_up_enter_code(String code);
+
+  /// No description provided for @ng_h1cp_billing_step_up_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open approval page'**
+  String get ng_h1cp_billing_step_up_open;
+
+  /// No description provided for @ng_h1cp_billing_step_up_copy_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get ng_h1cp_billing_step_up_copy_code;
+
+  /// No description provided for @ng_h1cp_billing_step_up_code_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code copied.'**
+  String get ng_h1cp_billing_step_up_code_copied;
+
+  /// No description provided for @ng_h1cp_billing_step_up_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel approval'**
+  String get ng_h1cp_billing_step_up_cancel;
+
+  /// No description provided for @ng_h1cp_billing_step_up_granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote spending approved. You can now retry your change.'**
+  String get ng_h1cp_billing_step_up_granted;
+
+  /// No description provided for @ng_h1cp_billing_step_up_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote spending approval was not granted. Make sure you are an admin and allow remote spending in Nous Portal.'**
+  String get ng_h1cp_billing_step_up_denied;
+
+  /// No description provided for @ng_h1cp_billing_step_up_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'The approval code expired before it was confirmed. Start approval again.'**
+  String get ng_h1cp_billing_step_up_expired;
+
+  /// No description provided for @ng_h1cp_billing_step_up_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote spending approval was cancelled.'**
+  String get ng_h1cp_billing_step_up_cancelled;
+
+  /// No description provided for @ng_h1cp_billing_step_up_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway does not support in-app billing approval. Manage billing on Nous Portal.'**
+  String get ng_h1cp_billing_step_up_unsupported;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'This upgrade charges your card immediately. Review the amount before confirming.'**
+  String get ng_h1cp_billing_upgrade_ready;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade plan now'**
+  String get ng_h1cp_billing_upgrade_action;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm plan upgrade'**
+  String get ng_h1cp_billing_upgrade_confirm_title;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_confirm_amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan} ({price}/month) and charge {amount} now to your card on file?'**
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  );
+
+  /// No description provided for @ng_h1cp_billing_upgrade_confirm_prorated.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan} ({price}/month) and charge the prorated amount now to your card on file?'**
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price);
+
+  /// No description provided for @ng_h1cp_billing_upgrade_confirm_amount_no_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan} and charge {amount} now to your card on file?'**
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  );
+
+  /// No description provided for @ng_h1cp_billing_upgrade_confirm_prorated_no_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan} and charge the prorated amount now to your card on file?'**
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan);
+
+  /// No description provided for @ng_h1cp_billing_upgrade_credits_delta.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly credits change: {delta}'**
+  String ng_h1cp_billing_upgrade_credits_delta(String delta);
+
+  /// No description provided for @ng_h1cp_billing_upgrade_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgraded to {plan}.'**
+  String ng_h1cp_billing_upgrade_done(String plan);
+
+  /// No description provided for @ng_h1cp_billing_upgrade_already.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on {plan}.'**
+  String ng_h1cp_billing_upgrade_already(String plan);
+
+  /// No description provided for @ng_h1cp_billing_upgrade_requires_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional payment confirmation is required in your browser to finish upgrading.'**
+  String get ng_h1cp_billing_upgrade_requires_action;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_open_recovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete confirmation in browser'**
+  String get ng_h1cp_billing_upgrade_open_recovery;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_payment_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The upgrade payment failed. Update your payment method on Nous Portal and try again.'**
+  String get ng_h1cp_billing_upgrade_payment_failed;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The upgrade status could not be confirmed. Refresh status before retrying so you are not charged twice.'**
+  String get ng_h1cp_billing_upgrade_unknown;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry same upgrade'**
+  String get ng_h1cp_billing_upgrade_retry;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_retry_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry the same upgrade request using the same idempotency key? This does not start a second upgrade.'**
+  String get ng_h1cp_billing_upgrade_retry_body;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway does not support in-app plan upgrades. Upgrade on Nous Portal.'**
+  String get ng_h1cp_billing_upgrade_unsupported;
+
+  /// No description provided for @ng_h1cp_billing_pending_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {plan} plan is set to cancel on {when}.'**
+  String ng_h1cp_billing_pending_cancel(String plan, String when);
+
+  /// No description provided for @ng_h1cp_billing_pending_downgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan is scheduled to switch to {plan} on {when}.'**
+  String ng_h1cp_billing_pending_downgrade(String plan, String when);
+
+  /// No description provided for @ng_h1cp_billing_resume_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume subscription'**
+  String get ng_h1cp_billing_resume_action;
+
+  /// No description provided for @ng_h1cp_billing_keep_plan_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current plan'**
+  String get ng_h1cp_billing_keep_plan_action;
+
+  /// No description provided for @ng_h1cp_billing_resume_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume subscription?'**
+  String get ng_h1cp_billing_resume_confirm_title;
+
+  /// No description provided for @ng_h1cp_billing_resume_confirm_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the scheduled change and keep {plan} ({price}/month) renewing automatically?'**
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price);
+
+  /// No description provided for @ng_h1cp_billing_resume_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the scheduled change and keep {plan} renewing automatically?'**
+  String ng_h1cp_billing_resume_confirm(String plan);
+
+  /// No description provided for @ng_h1cp_billing_resume_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription resumed. Your current plan remains active.'**
+  String get ng_h1cp_billing_resume_done;
+
+  /// No description provided for @ng_h1cp_billing_auth_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Nous Portal billing session has expired or been revoked. Reconnect on Nous Portal and refresh.'**
+  String get ng_h1cp_billing_auth_expired;
+
+  /// No description provided for @ng_h1cp_billing_open_portal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Nous Portal'**
+  String get ng_h1cp_billing_open_portal;
+
+  /// No description provided for @ng_h1cp_billing_recheck_status.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get ng_h1cp_billing_recheck_status;
+
+  /// No description provided for @ng_h1xm_peer_bots_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Bots on other gateways'**
+  String get ng_h1xm_peer_bots_section;
+
+  /// No description provided for @ng_h1xm_peer_bots_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a saved gateway to discover peer bots for this room. Your active chat connection stays untouched.'**
+  String get ng_h1xm_peer_bots_hint;
+
+  /// No description provided for @ng_h1xm_peer_gateway_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Peer gateway'**
+  String get ng_h1xm_peer_gateway_label;
+
+  /// No description provided for @ng_h1xm_peer_discover_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover peer bots'**
+  String get ng_h1xm_peer_discover_action;
+
+  /// No description provided for @ng_h1xm_peer_discovering.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking peer gateway capabilities…'**
+  String get ng_h1xm_peer_discovering;
+
+  /// No description provided for @ng_h1xm_peer_discover_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check {gateway}: {reason}'**
+  String ng_h1xm_peer_discover_failed(String gateway, String reason);
+
+  /// No description provided for @ng_h1xm_peer_no_bots.
+  ///
+  /// In en, this message translates to:
+  /// **'No bots found on {gateway}.'**
+  String ng_h1xm_peer_no_bots(String gateway);
+
+  /// No description provided for @ng_h1xm_peer_ready_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get ng_h1xm_peer_ready_badge;
+
+  /// No description provided for @ng_h1xm_peer_setup_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'{gateway} cannot lend this bot yet: {reason}'**
+  String ng_h1xm_peer_setup_needed(String gateway, String reason);
+
+  /// No description provided for @ng_h1xm_peer_setup_api_server.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on its API server (gateway.platforms.api_server) and restart Hermes there.'**
+  String get ng_h1xm_peer_setup_api_server;
+
+  /// No description provided for @ng_h1xm_peer_setup_run_storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Ensure Hermes can write durable run records on that computer and restart it.'**
+  String get ng_h1xm_peer_setup_run_storage;
+
+  /// No description provided for @ng_h1xm_peer_setup_room_key.
+  ///
+  /// In en, this message translates to:
+  /// **'Ensure Hermes can create its RoomLink grant key on that computer.'**
+  String get ng_h1xm_peer_setup_room_key;
+
+  /// No description provided for @ng_h1xm_peer_setup_approvals.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable manual or smart command approvals (approvals.mode) on that computer.'**
+  String get ng_h1xm_peer_setup_approvals;
+
+  /// No description provided for @ng_h1xm_peer_setup_address.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a reachable HTTPS or loopback gateway.room_link_url on that computer.'**
+  String get ng_h1xm_peer_setup_address;
+
+  /// No description provided for @ng_h1xm_peer_setup_background.
+  ///
+  /// In en, this message translates to:
+  /// **'Run a persistent gateway there (hermes gateway run or service).'**
+  String get ng_h1xm_peer_setup_background;
+
+  /// No description provided for @ng_h1xm_peer_setup_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Hermes on that computer and check again.'**
+  String get ng_h1xm_peer_setup_update;
+
+  /// No description provided for @ng_h1xm_peer_setup_generic.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Hermes there, enable its API server with gateway.room_link_url, and keep approvals on.'**
+  String get ng_h1xm_peer_setup_generic;
+
+  /// No description provided for @ng_h1xm_peer_grant_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorize cross-machine room grant?'**
+  String get ng_h1xm_peer_grant_confirm_title;
+
+  /// No description provided for @ng_h1xm_peer_grant_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint room-scoped RoomLink grants on the selected peer gateways and register them on {home}: {targets}'**
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets);
+
+  /// No description provided for @ng_h1xm_peer_grant_confirm_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorize & seat'**
+  String get ng_h1xm_peer_grant_confirm_action;
+
+  /// No description provided for @ng_h1xm_peer_created_unjoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Room created, but {names} did not finish joining yet. Use Rejoin in the room.'**
+  String ng_h1xm_peer_created_unjoined(String names);
+
+  /// No description provided for @ng_h1xm_room_authority_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Authority: {gateway} · epoch {epoch}'**
+  String ng_h1xm_room_authority_line(String gateway, String epoch);
+
+  /// No description provided for @ng_h1xm_peer_badge_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'connected'**
+  String get ng_h1xm_peer_badge_ready;
+
+  /// No description provided for @ng_h1xm_peer_badge_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'not joined'**
+  String get ng_h1xm_peer_badge_missing;
+
+  /// No description provided for @ng_h1xm_peer_badge_reauth.
+  ///
+  /// In en, this message translates to:
+  /// **'access expired'**
+  String get ng_h1xm_peer_badge_reauth;
+
+  /// No description provided for @ng_h1xm_peer_badge_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'offline'**
+  String get ng_h1xm_peer_badge_offline;
+
+  /// No description provided for @ng_h1xm_peer_join_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-machine members'**
+  String get ng_h1xm_peer_join_section;
+
+  /// No description provided for @ng_h1xm_peer_status_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not joined this room yet.'**
+  String ng_h1xm_peer_status_missing(String name);
+
+  /// No description provided for @ng_h1xm_peer_status_reauth.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s access expired. Select its gateway and confirm to issue a fresh room grant.'**
+  String ng_h1xm_peer_status_reauth(String name);
+
+  /// No description provided for @ng_h1xm_peer_status_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s gateway could not be reached. The next message will try again, or you can re-seat it.'**
+  String ng_h1xm_peer_status_offline(String name);
+
+  /// No description provided for @ng_h1xm_peer_rejoin_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin peer'**
+  String get ng_h1xm_peer_rejoin_action;
+
+  /// No description provided for @ng_h1xm_peer_rejoin_select_gateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Select saved gateway for {name}'**
+  String ng_h1xm_peer_rejoin_select_gateway(String name);
+
+  /// No description provided for @ng_h1xm_peer_rejoin_no_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and sign in to this member’s gateway first, then retry.'**
+  String get ng_h1xm_peer_rejoin_no_saved;
+
+  /// No description provided for @ng_h1xm_peer_rejoin_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not seat {name}: {reason}'**
+  String ng_h1xm_peer_rejoin_failed(String name, String reason);
+
+  /// No description provided for @ng_h1xm_peer_rejoin_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined the room.'**
+  String ng_h1xm_peer_rejoin_success(String name);
+
+  /// No description provided for @ng_h1xm_peer_start_without_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new room without {name}'**
+  String ng_h1xm_peer_start_without_action(String name);
+
+  /// No description provided for @ng_h1xm_peer_start_without_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new room without {name}?'**
+  String ng_h1xm_peer_start_without_confirm_title(String name);
+
+  /// No description provided for @ng_h1xm_peer_start_without_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a new room with the remaining members. The original room is disbanded only after every remaining peer joins and confirms stop and revocation. Earlier messages are not copied.'**
+  String get ng_h1xm_peer_start_without_confirm_body;
+
+  /// No description provided for @ng_h1xm_peer_start_without_confirm_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new room'**
+  String get ng_h1xm_peer_start_without_confirm_button;
+
+  /// No description provided for @ng_h1xm_peer_start_without_kept.
+  ///
+  /// In en, this message translates to:
+  /// **'New room created, but the original room was kept because some members could not finish migrating.'**
+  String get ng_h1xm_peer_start_without_kept;
+
+  /// No description provided for @ng_h1xm_room_authority_lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Room ownership changed'**
+  String get ng_h1xm_room_authority_lost;
+
+  /// No description provided for @ng_h1xm_room_authority_claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Room ownership claimed'**
+  String get ng_h1xm_room_authority_claimed;
+
+  /// No description provided for @ng_h1xm_bots_relay_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-gateway & deliveries'**
+  String get ng_h1xm_bots_relay_action;
+
+  /// No description provided for @ng_h1xm_relay_sheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-gateway & deliveries'**
+  String get ng_h1xm_relay_sheet_title;
+
+  /// No description provided for @ng_h1xm_waits_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on teammates'**
+  String get ng_h1xm_waits_title;
+
+  /// No description provided for @ng_h1xm_waits_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No unsettled teammate deliveries.'**
+  String get ng_h1xm_waits_empty;
+
+  /// No description provided for @ng_h1xm_waits_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get ng_h1xm_waits_queued;
+
+  /// No description provided for @ng_h1xm_waits_claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get ng_h1xm_waits_claimed;
+
+  /// No description provided for @ng_h1xm_waits_working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on it'**
+  String get ng_h1xm_waits_working;
+
+  /// No description provided for @ng_h1xm_waits_approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on you — approve or deny'**
+  String get ng_h1xm_waits_approval;
+
+  /// No description provided for @ng_h1xm_waits_clarify.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on you — answer its question'**
+  String get ng_h1xm_waits_clarify;
+
+  /// No description provided for @ng_h1xm_waits_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {reason}'**
+  String ng_h1xm_waits_failed(String reason);
+
+  /// No description provided for @ng_h1xm_waits_unknown_outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome unknown'**
+  String get ng_h1xm_waits_unknown_outcome;
+
+  /// No description provided for @ng_h1xm_waits_never_resent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here is ever resent automatically. An unknown outcome means the teammate may already have acted — open its chat before asking again.'**
+  String get ng_h1xm_waits_never_resent;
+
+  /// No description provided for @ng_h1xm_waits_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh — showing the last known state.'**
+  String get ng_h1xm_waits_stale;
+
+  /// No description provided for @ng_h1xm_waits_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get ng_h1xm_waits_open;
+
+  /// No description provided for @ng_h1xm_waits_dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get ng_h1xm_waits_dismiss;
+
+  /// No description provided for @ng_h1xm_waits_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway does not expose teammate delivery status.'**
+  String get ng_h1xm_waits_unsupported;
+
+  /// No description provided for @ng_h1xm_dm_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-gateway bot DM'**
+  String get ng_h1xm_dm_section;
+
+  /// No description provided for @ng_h1xm_dm_target_bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Target bot'**
+  String get ng_h1xm_dm_target_bot;
+
+  /// No description provided for @ng_h1xm_dm_message_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get ng_h1xm_dm_message_label;
+
+  /// No description provided for @ng_h1xm_dm_message_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a direct message from @{sender} to a bot on the selected peer gateway'**
+  String ng_h1xm_dm_message_hint(String sender);
+
+  /// No description provided for @ng_h1xm_dm_send_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Send cross-gateway DM'**
+  String get ng_h1xm_dm_send_action;
+
+  /// No description provided for @ng_h1xm_dm_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Send cross-gateway bot DM?'**
+  String get ng_h1xm_dm_confirm_title;
+
+  /// No description provided for @ng_h1xm_dm_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver this message from @{sender} ({home}) to @{target} on {peer}?'**
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  );
+
+  /// No description provided for @ng_h1xm_dm_settled.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered to @{target}: {reply}'**
+  String ng_h1xm_dm_settled(String target, String reply);
+
+  /// No description provided for @ng_h1xm_dm_in_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted on @{target} ({status}). Check its chat for the reply.'**
+  String ng_h1xm_dm_in_progress(String target, String status);
+
+  /// No description provided for @ng_h1xm_dm_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery to @{target} failed: {reason}'**
+  String ng_h1xm_dm_failed(String target, String reason);
+
+  /// No description provided for @ng_h1xm_dm_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery outcome to @{target} is unknown. Do not resend automatically — check the target bot’s chat first.'**
+  String ng_h1xm_dm_unknown(String target);
+
+  /// No description provided for @ng_h1xm_relay_ops_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Peer roster & outbox relay'**
+  String get ng_h1xm_relay_ops_section;
+
+  /// No description provided for @ng_h1xm_relay_sync_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync peer rosters'**
+  String get ng_h1xm_relay_sync_action;
+
+  /// No description provided for @ng_h1xm_relay_sync_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync agent rosters across gateways?'**
+  String get ng_h1xm_relay_sync_confirm_title;
+
+  /// No description provided for @ng_h1xm_relay_sync_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Share agent handles and titles between {home} and {peer} so bots can address each other across gateways?'**
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer);
+
+  /// No description provided for @ng_h1xm_relay_sync_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {homeCount} local and {peerCount} peer agents.'**
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount);
+
+  /// No description provided for @ng_h1xm_relay_drain_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay pending outbox'**
+  String get ng_h1xm_relay_drain_action;
+
+  /// No description provided for @ng_h1xm_relay_outbox_pending_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbox mail pending'**
+  String get ng_h1xm_relay_outbox_pending_badge;
+
+  /// No description provided for @ng_h1xm_relay_drain_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending cross-gateway envelopes in outbox.'**
+  String get ng_h1xm_relay_drain_empty;
+
+  /// No description provided for @ng_h1xm_relay_drain_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed {count} outbox envelopes.'**
+  String ng_h1xm_relay_drain_summary(String count);
+
+  /// No description provided for @ng_h1xm_relay_no_peers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another signed-in gateway connection to use cross-gateway rooms and bot relay.'**
+  String get ng_h1xm_relay_no_peers;
+
+  /// No description provided for @ng_h1xm_peer_changed_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved peer connections changed. Select and confirm the refreshed peer again.'**
+  String get ng_h1xm_peer_changed_refresh;
+
+  /// No description provided for @ng_h1xm_relay_sync_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairwise roster sync is disabled because gateways replace the entire remote roster on sync, which would drop other peers.'**
+  String get ng_h1xm_relay_sync_unavailable;
+
+  /// No description provided for @ng_h1mg_room_migration_title_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Migration in progress'**
+  String get ng_h1mg_room_migration_title_pending;
+
+  /// No description provided for @ng_h1mg_room_migration_title_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to finish migration'**
+  String get ng_h1mg_room_migration_title_ready;
+
+  /// No description provided for @ng_h1mg_room_migration_title_uncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming migration completion'**
+  String get ng_h1mg_room_migration_title_uncertain;
+
+  /// No description provided for @ng_h1mg_room_migration_title_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Migration needs attention'**
+  String get ng_h1mg_room_migration_title_blocked;
+
+  /// No description provided for @ng_h1mg_room_migration_original_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Original room: {room} ({status})'**
+  String ng_h1mg_room_migration_original_line(String room, String status);
+
+  /// No description provided for @ng_h1mg_room_migration_status_active.
+  ///
+  /// In en, this message translates to:
+  /// **'active · rev {revision}'**
+  String ng_h1mg_room_migration_status_active(String revision);
+
+  /// No description provided for @ng_h1mg_room_migration_status_disbanded.
+  ///
+  /// In en, this message translates to:
+  /// **'disbanded'**
+  String get ng_h1mg_room_migration_status_disbanded;
+
+  /// No description provided for @ng_h1mg_room_migration_status_drifted.
+  ///
+  /// In en, this message translates to:
+  /// **'changed on server'**
+  String get ng_h1mg_room_migration_status_drifted;
+
+  /// No description provided for @ng_h1mg_room_migration_status_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'status unverified'**
+  String get ng_h1mg_room_migration_status_unknown;
+
+  /// No description provided for @ng_h1mg_room_migration_waiting_peers.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin all retained peer bots ({peers}) before finishing migration. Rejoining alone does not end the original room.'**
+  String ng_h1mg_room_migration_waiting_peers(String peers);
+
+  /// No description provided for @ng_h1mg_room_migration_missing_members.
+  ///
+  /// In en, this message translates to:
+  /// **'This replacement room no longer includes all retained peer bots ({peers}). The original room was kept.'**
+  String ng_h1mg_room_migration_missing_members(String peers);
+
+  /// No description provided for @ng_h1mg_room_migration_ready_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'All retained peer bots are connected. Review and finish migration when you are ready to end the original room.'**
+  String get ng_h1mg_room_migration_ready_hint;
+
+  /// No description provided for @ng_h1mg_room_migration_finish_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish migration'**
+  String get ng_h1mg_room_migration_finish_action;
+
+  /// No description provided for @ng_h1mg_room_migration_retry_finish_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry finish migration'**
+  String get ng_h1mg_room_migration_retry_finish_action;
+
+  /// No description provided for @ng_h1mg_room_migration_recheck_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Check original room'**
+  String get ng_h1mg_room_migration_recheck_action;
+
+  /// No description provided for @ng_h1mg_room_migration_open_original_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Open original room'**
+  String get ng_h1mg_room_migration_open_original_action;
+
+  /// No description provided for @ng_h1mg_room_migration_abandon_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss migration'**
+  String get ng_h1mg_room_migration_abandon_action;
+
+  /// No description provided for @ng_h1mg_room_migration_finish_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish migration and end original room?'**
+  String get ng_h1mg_room_migration_finish_confirm_title;
+
+  /// No description provided for @ng_h1mg_room_migration_finish_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement room {replacement} has all retained peers connected. Ending original room {original} will stop its work, revoke peer access, and permanently disband it.'**
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  );
+
+  /// No description provided for @ng_h1mg_room_migration_finish_confirm_button.
+  ///
+  /// In en, this message translates to:
+  /// **'End original room'**
+  String get ng_h1mg_room_migration_finish_confirm_button;
+
+  /// No description provided for @ng_h1mg_room_migration_abandon_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss migration tracking?'**
+  String get ng_h1mg_room_migration_abandon_confirm_title;
+
+  /// No description provided for @ng_h1mg_room_migration_abandon_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Original room {original} will not be ended and remains untouched on the server. Clear this migration prompt from this device?'**
+  String ng_h1mg_room_migration_abandon_confirm_body(String original);
+
+  /// No description provided for @ng_h1mg_room_migration_abandon_confirm_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get ng_h1mg_room_migration_abandon_confirm_button;
+
+  /// No description provided for @ng_h1mg_room_migration_completed_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Migration finished — original room {original} was ended.'**
+  String ng_h1mg_room_migration_completed_banner(String original);
+
+  /// No description provided for @ng_h1mg_room_migration_source_drifted.
+  ///
+  /// In en, this message translates to:
+  /// **'Original room {original} changed since migration started ({detail}). Migration was aborted safely so the changed room is not ended. Open the original room to review it or dismiss this notice.'**
+  String ng_h1mg_room_migration_source_drifted(String original, String detail);
+
+  /// No description provided for @ng_h1mg_room_migration_source_already_disbanded.
+  ///
+  /// In en, this message translates to:
+  /// **'Original room {original} is already disbanded. No further action is needed on it.'**
+  String ng_h1mg_room_migration_source_already_disbanded(String original);
+
+  /// No description provided for @ng_h1mg_room_migration_uncertain_disband.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm whether {original} finished ending. Retry to check the original room status safely before acting again.'**
+  String ng_h1mg_room_migration_uncertain_disband(String original);
+
+  /// No description provided for @ng_h1mg_room_migration_drift_authority.
+  ///
+  /// In en, this message translates to:
+  /// **'authority gateway changed'**
+  String get ng_h1mg_room_migration_drift_authority;
+
+  /// No description provided for @ng_h1mg_room_migration_drift_epoch.
+  ///
+  /// In en, this message translates to:
+  /// **'authority epoch changed'**
+  String get ng_h1mg_room_migration_drift_epoch;
+
+  /// No description provided for @ng_h1mg_room_migration_drift_revision.
+  ///
+  /// In en, this message translates to:
+  /// **'revision changed'**
+  String get ng_h1mg_room_migration_drift_revision;
+
+  /// No description provided for @ng_h1mg_room_migration_drift_members.
+  ///
+  /// In en, this message translates to:
+  /// **'membership changed'**
+  String get ng_h1mg_room_migration_drift_members;
+
+  /// No description provided for @ng_h1mg_room_migration_disband_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not end original room {original}: {reason}. The original room is still kept; retry when ready.'**
+  String ng_h1mg_room_migration_disband_refused(String original, String reason);
+
+  /// No description provided for @ng_h1mg_room_migration_owner_switched.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection or account changed. Reopen the room under the owning account to manage migration.'**
+  String get ng_h1mg_room_migration_owner_switched;
+
+  /// No description provided for @ng_h1mg_room_migration_replacement_disbanded.
+  ///
+  /// In en, this message translates to:
+  /// **'This replacement room was disbanded, so the migration cannot be finished from here.'**
+  String get ng_h1mg_room_migration_replacement_disbanded;
+
+  /// No description provided for @ng_h1mg_room_migration_original_probe_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify original room {original}: {reason}. Retry to check status.'**
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  );
+
+  /// No description provided for @ng_h1mg_room_migration_outgoing_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'A replacement room ({replacement}) was started for this room (removing {removed}).'**
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  );
+
+  /// No description provided for @ng_h1mg_room_migration_open_replacement_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Open replacement'**
+  String get ng_h1mg_room_migration_open_replacement_action;
+
+  /// No description provided for @ng_h1mg_room_migration_storage_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save room migration state on this device. Retry when device storage is available.'**
+  String get ng_h1mg_room_migration_storage_failed;
+
+  /// No description provided for @ng_h1mg_room_migration_identity_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify this connection\'s client certificate or credential identity for room migration.'**
+  String get ng_h1mg_room_migration_identity_unavailable;
+
+  /// No description provided for @ng_cacheui_warm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache warm · {time}'**
+  String ng_cacheui_warm(String time);
+
+  /// No description provided for @ng_cacheui_cold.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cold'**
+  String get ng_cacheui_cold;
+
+  /// No description provided for @ng_cacheui_warm_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt cache warm, {time} remaining'**
+  String ng_cacheui_warm_semantics(String time);
+
+  /// No description provided for @ng_cacheui_cold_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt cache cold'**
+  String get ng_cacheui_cold_semantics;
+
+  /// No description provided for @ng_cacheui_setting_status_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt cache status'**
+  String get ng_cacheui_setting_status_title;
+
+  /// No description provided for @ng_cacheui_setting_status_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show whether the prompt cache is warm or cold above the context meter'**
+  String get ng_cacheui_setting_status_subtitle;
+
+  /// No description provided for @ng_cacheui_setting_animate_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Animate cache icon'**
+  String get ng_cacheui_setting_animate_title;
+
+  /// No description provided for @ng_cacheui_setting_animate_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play subtle flame and snowflake motion on the cache icon'**
+  String get ng_cacheui_setting_animate_subtitle;
+
+  /// No description provided for @ng_cacheui_setting_animate_disabled_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Prompt cache status to animate the icon'**
+  String get ng_cacheui_setting_animate_disabled_hint;
+
+  /// No description provided for @ng_discover_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get ng_discover_title;
+
+  /// No description provided for @ng_discover_more_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse and install plugins, tools and skills'**
+  String get ng_discover_more_subtitle;
+
+  /// No description provided for @ng_discover_skills_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get ng_discover_skills_tab;
+
+  /// No description provided for @ng_discover_plugins_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins'**
+  String get ng_discover_plugins_tab;
+
+  /// No description provided for @ng_discover_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ng_discover_filter_all;
+
+  /// No description provided for @ng_discover_filter_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get ng_discover_filter_available;
+
+  /// No description provided for @ng_discover_filter_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get ng_discover_filter_installed;
+
+  /// No description provided for @ng_discover_search_skills_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search skills'**
+  String get ng_discover_search_skills_hint;
+
+  /// No description provided for @ng_discover_search_plugins_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search plugins'**
+  String get ng_discover_search_plugins_hint;
+
+  /// No description provided for @ng_discover_source_filter_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get ng_discover_source_filter_label;
+
+  /// No description provided for @ng_discover_source_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All sources'**
+  String get ng_discover_source_all;
+
+  /// No description provided for @ng_discover_tier_filter_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier'**
+  String get ng_discover_tier_filter_label;
+
+  /// No description provided for @ng_discover_tier_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All tiers'**
+  String get ng_discover_tier_all;
+
+  /// No description provided for @ng_discover_category_filter_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get ng_discover_category_filter_label;
+
+  /// No description provided for @ng_discover_category_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get ng_discover_category_all;
+
+  /// No description provided for @ng_discover_status_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get ng_discover_status_installed;
+
+  /// No description provided for @ng_discover_status_enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get ng_discover_status_enabled;
+
+  /// No description provided for @ng_discover_status_disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get ng_discover_status_disabled;
+
+  /// No description provided for @ng_discover_status_needs_setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs setup'**
+  String get ng_discover_status_needs_setup;
+
+  /// No description provided for @ng_discover_status_restart_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart required'**
+  String get ng_discover_status_restart_required;
+
+  /// No description provided for @ng_discover_status_update_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get ng_discover_status_update_available;
+
+  /// No description provided for @ng_discover_badge_featured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get ng_discover_badge_featured;
+
+  /// No description provided for @ng_discover_source_gateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway catalog'**
+  String get ng_discover_source_gateway;
+
+  /// No description provided for @ng_discover_source_public_feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Hermes catalog'**
+  String get ng_discover_source_public_feed;
+
+  /// No description provided for @ng_discover_check_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check updates'**
+  String get ng_discover_check_updates;
+
+  /// No description provided for @ng_discover_checking_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking updates…'**
+  String get ng_discover_checking_updates;
+
+  /// No description provided for @ng_discover_no_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is up to date.'**
+  String get ng_discover_no_updates;
+
+  /// No description provided for @ng_discover_updates_found.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 update available} other{{count} updates available}}'**
+  String ng_discover_updates_found(int count);
+
+  /// No description provided for @ng_discover_update_check_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check failed: {error}'**
+  String ng_discover_update_check_failed(String error);
+
+  /// No description provided for @ng_discover_update_check_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The check could not finish. Check the connection and try again.'**
+  String get ng_discover_update_check_unavailable;
+
+  /// No description provided for @ng_discover_update_check_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Some installed plugins could not be checked. Try again later.'**
+  String get ng_discover_update_check_partial;
+
+  /// No description provided for @ng_discover_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get ng_discover_empty_title;
+
+  /// No description provided for @ng_discover_empty_filtered.
+  ///
+  /// In en, this message translates to:
+  /// **'No items match your current search or filters.'**
+  String get ng_discover_empty_filtered;
+
+  /// No description provided for @ng_discover_clear_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get ng_discover_clear_filters;
+
+  /// No description provided for @ng_discover_error_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load catalog'**
+  String get ng_discover_error_title;
+
+  /// No description provided for @ng_discover_permission_denied_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied'**
+  String get ng_discover_permission_denied_title;
+
+  /// No description provided for @ng_discover_permission_denied_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway denied access to the catalog. Check your account permissions and retry.'**
+  String get ng_discover_permission_denied_body;
+
+  /// No description provided for @ng_discover_unsupported_skills.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway does not support the skills discovery hub. Installed skills remain available.'**
+  String get ng_discover_unsupported_skills;
+
+  /// No description provided for @ng_discover_unsupported_plugins.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither this gateway nor the official plugin feed could be loaded ({detail}). You can still install from a verified Git repository or manage installed plugins below.'**
+  String ng_discover_unsupported_plugins(String detail);
+
+  /// No description provided for @ng_discover_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get ng_discover_retry;
+
+  /// No description provided for @ng_discover_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get ng_discover_refresh;
+
+  /// No description provided for @ng_discover_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get ng_discover_details;
+
+  /// No description provided for @ng_discover_install.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get ng_discover_install;
+
+  /// No description provided for @ng_discover_installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get ng_discover_installing;
+
+  /// No description provided for @ng_discover_enable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get ng_discover_enable;
+
+  /// No description provided for @ng_discover_disable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get ng_discover_disable;
+
+  /// No description provided for @ng_discover_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get ng_discover_update;
+
+  /// No description provided for @ng_discover_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get ng_discover_remove;
+
+  /// No description provided for @ng_discover_install_from_git.
+  ///
+  /// In en, this message translates to:
+  /// **'Install from Git'**
+  String get ng_discover_install_from_git;
+
+  /// No description provided for @ng_discover_git_source_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository or owner/repo'**
+  String get ng_discover_git_source_label;
+
+  /// No description provided for @ng_discover_git_source_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://github.com/owner/repo or owner/repo#subdir'**
+  String get ng_discover_git_source_hint;
+
+  /// No description provided for @ng_discover_git_ref_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned commit SHA (optional 40-char hex)'**
+  String get ng_discover_git_ref_label;
+
+  /// No description provided for @ng_discover_git_ref_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to resolve the exact commit first. Branch names are not allowed.'**
+  String get ng_discover_git_ref_hint;
+
+  /// No description provided for @ng_discover_git_ref_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit ref must be a full 40-character hex SHA. Branch names are not allowed.'**
+  String get ng_discover_git_ref_invalid;
+
+  /// No description provided for @ng_discover_inspect_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect source'**
+  String get ng_discover_inspect_action;
+
+  /// No description provided for @ng_discover_inspecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspecting source…'**
+  String get ng_discover_inspecting;
+
+  /// No description provided for @ng_discover_insecure_scheme_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'This URL uses an unencrypted or local scheme. Prefer https:// or git@.'**
+  String get ng_discover_insecure_scheme_warning;
+
+  /// No description provided for @ng_discover_detail_origin.
+  ///
+  /// In en, this message translates to:
+  /// **'Source origin'**
+  String get ng_discover_detail_origin;
+
+  /// No description provided for @ng_discover_detail_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get ng_discover_detail_version;
+
+  /// No description provided for @ng_discover_detail_commit_ref.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned commit'**
+  String get ng_discover_detail_commit_ref;
+
+  /// No description provided for @ng_discover_detail_installed_ref.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed commit'**
+  String get ng_discover_detail_installed_ref;
+
+  /// No description provided for @ng_discover_detail_platforms.
+  ///
+  /// In en, this message translates to:
+  /// **'Platforms'**
+  String get ng_discover_detail_platforms;
+
+  /// No description provided for @ng_discover_detail_requires_hermes.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires Hermes'**
+  String get ng_discover_detail_requires_hermes;
+
+  /// No description provided for @ng_discover_detail_permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Capabilities & permissions'**
+  String get ng_discover_detail_permissions;
+
+  /// No description provided for @ng_discover_detail_setup_env.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup required (environment variables)'**
+  String get ng_discover_detail_setup_env;
+
+  /// No description provided for @ng_discover_detail_known_issues.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup & known caveats'**
+  String get ng_discover_detail_known_issues;
+
+  /// No description provided for @ng_discover_detail_instructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill instructions (read-only preview)'**
+  String get ng_discover_detail_instructions;
+
+  /// No description provided for @ng_discover_detail_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files ({count})'**
+  String ng_discover_detail_files(int count);
+
+  /// No description provided for @ng_discover_detail_docs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open documentation'**
+  String get ng_discover_detail_docs;
+
+  /// No description provided for @ng_discover_detail_components.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected components'**
+  String get ng_discover_detail_components;
+
+  /// No description provided for @ng_discover_detail_component_agent.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent plugin'**
+  String get ng_discover_detail_component_agent;
+
+  /// No description provided for @ng_discover_detail_component_desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop UI half (not run on mobile)'**
+  String get ng_discover_detail_component_desktop;
+
+  /// No description provided for @ng_discover_plugin_code_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins run code on the gateway host and may require a manual gateway restart to activate.'**
+  String get ng_discover_plugin_code_warning;
+
+  /// No description provided for @ng_discover_not_running_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed does not mean active until enabled and any required gateway restart completes.'**
+  String get ng_discover_not_running_note;
+
+  /// No description provided for @ng_discover_confirm_install_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name}?'**
+  String ng_discover_confirm_install_title(String name);
+
+  /// No description provided for @ng_discover_confirm_install_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Target gateway: {target}\nSource: {source}'**
+  String ng_discover_confirm_install_body(String target, String source);
+
+  /// No description provided for @ng_discover_confirm_install_commit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned commit: {sha}'**
+  String ng_discover_confirm_install_commit(String sha);
+
+  /// No description provided for @ng_discover_confirm_remove_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String ng_discover_confirm_remove_title(String name);
+
+  /// No description provided for @ng_discover_confirm_remove_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove {name} from {target}. Installed files and configuration for this item on the gateway may be deleted or disabled.'**
+  String ng_discover_confirm_remove_body(String name, String target);
+
+  /// No description provided for @ng_discover_install_outcome_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Install outcome unknown (connection lost or timed out). Refresh inventory first before trying again.'**
+  String get ng_discover_install_outcome_unknown;
+
+  /// No description provided for @ng_discover_install_spawned.
+  ///
+  /// In en, this message translates to:
+  /// **'Install started on {target}. Refresh to confirm completion.'**
+  String ng_discover_install_spawned(String target);
+
+  /// No description provided for @ng_discover_install_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} installed on {target}.'**
+  String ng_discover_install_success(String name, String target);
+
+  /// No description provided for @ng_discover_restart_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway restart required to activate changes. Restart the gateway manually from Host operations when ready.'**
+  String get ng_discover_restart_banner;
+
+  /// No description provided for @ng_discover_setup_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup needed for {name}: configure {items}.'**
+  String ng_discover_setup_banner(String name, String items);
+
+  /// No description provided for @ng_discover_removed_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked from catalog: {reason}'**
+  String ng_discover_removed_blocked(String reason);
+
+  /// No description provided for @ng_discover_owner_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected gateway or account changed. Pending details were closed.'**
+  String get ng_discover_owner_changed;
+
+  /// No description provided for @ng_discover_skill_scan_caution_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Security caution for {name}'**
+  String ng_discover_skill_scan_caution_title(String name);
+
+  /// No description provided for @ng_discover_skill_scan_caution_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Target gateway: {target}\nFindings: {findings}\n\nInstall anyway?'**
+  String ng_discover_skill_scan_caution_body(String target, String findings);
+
+  /// No description provided for @ng_discover_pending_install.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending…'**
+  String get ng_discover_pending_install;
+
+  /// No description provided for @ng_discover_outcome_unknown_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome unknown'**
+  String get ng_discover_outcome_unknown_button;
+
+  /// No description provided for @ng_discover_install_spawned_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Install running on {target}. Refresh to check completion.'**
+  String ng_discover_install_spawned_pending(String target);
+
+  /// No description provided for @ng_discover_install_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Install failed: {detail}'**
+  String ng_discover_install_failed(String detail);
+
+  /// No description provided for @ng_discover_skill_caution_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Caution install is unavailable via this gateway (remote install passes --yes without --force).\n\nReview findings and run manually on the gateway host if trusted:\n{command}'**
+  String ng_discover_skill_caution_unavailable(String command);
+
+  /// No description provided for @ng_discover_disable_still_running.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} disabled in config; active handlers keep running until you manually restart the gateway.'**
+  String ng_discover_disable_still_running(String name);
+
+  /// No description provided for @ng_discover_disabled_still_running_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled in config; active handlers remain running until manual gateway restart.'**
+  String get ng_discover_disabled_still_running_note;
+
+  /// No description provided for @ng_discover_missing_deps_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on disk, but missing dependencies require a manual gateway restart: {deps}'**
+  String ng_discover_missing_deps_banner(String name, String deps);
+
+  /// No description provided for @ng_discover_update_restart_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} updated on disk. Manually restart the gateway when ready to activate it.'**
+  String ng_discover_update_restart_banner(String name);
+
+  /// No description provided for @ng_discover_source_drifted.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog source for {name} changed before dispatch. Refresh and confirm the updated source.'**
+  String ng_discover_source_drifted(String name);
+
+  /// No description provided for @ng_discover_notice_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse public directories?'**
+  String get ng_discover_notice_title;
+
+  /// No description provided for @ng_discover_notice_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover contacts hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, and GitHub or listed HTTPS media hosts for artwork and demo videos. Only your search query is sent — never your credentials, cookies, chats or device ID.'**
+  String get ng_discover_notice_body;
+
+  /// No description provided for @ng_discover_notice_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get ng_discover_notice_continue;
+
+  /// No description provided for @ng_discover_notice_not_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get ng_discover_notice_not_now;
+
+  /// No description provided for @ng_discover_installs_go_to.
+  ///
+  /// In en, this message translates to:
+  /// **'Installs go to {target}'**
+  String ng_discover_installs_go_to(String target);
+
+  /// No description provided for @ng_discover_switch_target.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get ng_discover_switch_target;
+
+  /// No description provided for @ng_discover_disconnected_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to Hermes. You can browse, but installing is unavailable.'**
+  String get ng_discover_disconnected_banner;
+
+  /// No description provided for @ng_discover_disconnected_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Hermes to install'**
+  String get ng_discover_disconnected_reason;
+
+  /// No description provided for @ng_discover_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search plugins, tools and skills'**
+  String get ng_discover_search_hint;
+
+  /// No description provided for @ng_discover_kind_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ng_discover_kind_all;
+
+  /// No description provided for @ng_discover_kind_plugins.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins'**
+  String get ng_discover_kind_plugins;
+
+  /// No description provided for @ng_discover_kind_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get ng_discover_kind_tools;
+
+  /// No description provided for @ng_discover_kind_skills.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get ng_discover_kind_skills;
+
+  /// No description provided for @ng_discover_kind_plugin_singular.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin'**
+  String get ng_discover_kind_plugin_singular;
+
+  /// No description provided for @ng_discover_kind_tool_singular.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool'**
+  String get ng_discover_kind_tool_singular;
+
+  /// No description provided for @ng_discover_kind_skill_singular.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill'**
+  String get ng_discover_kind_skill_singular;
+
+  /// No description provided for @ng_discover_cat_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser'**
+  String get ng_discover_cat_browser;
+
+  /// No description provided for @ng_discover_cat_writing.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing'**
+  String get ng_discover_cat_writing;
+
+  /// No description provided for @ng_discover_cat_design.
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get ng_discover_cat_design;
+
+  /// No description provided for @ng_discover_cat_coding.
+  ///
+  /// In en, this message translates to:
+  /// **'Coding'**
+  String get ng_discover_cat_coding;
+
+  /// No description provided for @ng_discover_cat_research.
+  ///
+  /// In en, this message translates to:
+  /// **'Research'**
+  String get ng_discover_cat_research;
+
+  /// No description provided for @ng_discover_cat_data.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get ng_discover_cat_data;
+
+  /// No description provided for @ng_discover_cat_productivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity'**
+  String get ng_discover_cat_productivity;
+
+  /// No description provided for @ng_discover_cat_media.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get ng_discover_cat_media;
+
+  /// No description provided for @ng_discover_cat_voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get ng_discover_cat_voice;
+
+  /// No description provided for @ng_discover_cat_memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get ng_discover_cat_memory;
+
+  /// No description provided for @ng_discover_cat_automation.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation'**
+  String get ng_discover_cat_automation;
+
+  /// No description provided for @ng_discover_cat_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Models'**
+  String get ng_discover_cat_models;
+
+  /// No description provided for @ng_discover_cat_messaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging'**
+  String get ng_discover_cat_messaging;
+
+  /// No description provided for @ng_discover_cat_desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get ng_discover_cat_desktop;
+
+  /// No description provided for @ng_discover_section_for_you.
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get ng_discover_section_for_you;
+
+  /// No description provided for @ng_discover_section_popular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get ng_discover_section_popular;
+
+  /// No description provided for @ng_discover_section_official_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Official and verified'**
+  String get ng_discover_section_official_verified;
+
+  /// No description provided for @ng_discover_section_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get ng_discover_section_new;
+
+  /// No description provided for @ng_discover_section_new_catalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'New since your last visit'**
+  String get ng_discover_section_new_catalogue;
+
+  /// No description provided for @ng_discover_section_browse_sh.
+  ///
+  /// In en, this message translates to:
+  /// **'Site skills (browse.sh)'**
+  String get ng_discover_section_browse_sh;
+
+  /// No description provided for @ng_discover_section_hub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes Skills Hub'**
+  String get ng_discover_section_hub;
+
+  /// No description provided for @ng_discover_section_search_results.
+  ///
+  /// In en, this message translates to:
+  /// **'Search results'**
+  String get ng_discover_section_search_results;
+
+  /// No description provided for @ng_discover_tier_official.
+  ///
+  /// In en, this message translates to:
+  /// **'Official'**
+  String get ng_discover_tier_official;
+
+  /// No description provided for @ng_discover_tier_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get ng_discover_tier_verified;
+
+  /// No description provided for @ng_discover_tier_community.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get ng_discover_tier_community;
+
+  /// No description provided for @ng_discover_tier_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified'**
+  String get ng_discover_tier_unknown;
+
+  /// No description provided for @ng_discover_tier_official_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintained by Nous Research and pinned to a reviewed commit.'**
+  String get ng_discover_tier_official_desc;
+
+  /// No description provided for @ng_discover_tier_verified_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed by Nous Research or verified by its directory.'**
+  String get ng_discover_tier_verified_desc;
+
+  /// No description provided for @ng_discover_tier_community_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Published by the community. Hermes scans it before installing.'**
+  String get ng_discover_tier_community_desc;
+
+  /// No description provided for @ng_discover_tier_unknown_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust level was not reported by the directory. Hermes scans it before installing.'**
+  String get ng_discover_tier_unknown_desc;
+
+  /// No description provided for @ng_discover_dir_hermes_catalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes Catalogue'**
+  String get ng_discover_dir_hermes_catalogue;
+
+  /// No description provided for @ng_discover_dir_clawhub.
+  ///
+  /// In en, this message translates to:
+  /// **'ClawHub'**
+  String get ng_discover_dir_clawhub;
+
+  /// No description provided for @ng_discover_dir_browse_sh.
+  ///
+  /// In en, this message translates to:
+  /// **'browse.sh'**
+  String get ng_discover_dir_browse_sh;
+
+  /// No description provided for @ng_discover_dir_hermes_hub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes Hub'**
+  String get ng_discover_dir_hermes_hub;
+
+  /// No description provided for @ng_discover_stat_downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} downloads'**
+  String ng_discover_stat_downloads(String count);
+
+  /// No description provided for @ng_discover_stat_installs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} installs'**
+  String ng_discover_stat_installs(String count);
+
+  /// No description provided for @ng_discover_stat_stars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stars'**
+  String ng_discover_stat_stars(String count);
+
+  /// No description provided for @ng_discover_stale_cache.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline copy'**
+  String get ng_discover_stale_cache;
+
+  /// No description provided for @ng_discover_section_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this directory.'**
+  String get ng_discover_section_error;
+
+  /// No description provided for @ng_discover_no_results.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching plugins, tools or skills.'**
+  String get ng_discover_no_results;
+
+  /// No description provided for @ng_discover_by_maintainer.
+  ///
+  /// In en, this message translates to:
+  /// **'By {maintainer}'**
+  String ng_discover_by_maintainer(String maintainer);
+
+  /// No description provided for @ng_discover_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String ng_discover_version(String version);
+
+  /// No description provided for @ng_discover_what_it_adds.
+  ///
+  /// In en, this message translates to:
+  /// **'What it adds'**
+  String get ng_discover_what_it_adds;
+
+  /// No description provided for @ng_discover_adds_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get ng_discover_adds_tools;
+
+  /// No description provided for @ng_discover_adds_hooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Hooks'**
+  String get ng_discover_adds_hooks;
+
+  /// No description provided for @ng_discover_adds_middleware.
+  ///
+  /// In en, this message translates to:
+  /// **'Middleware'**
+  String get ng_discover_adds_middleware;
+
+  /// No description provided for @ng_discover_requires_env.
+  ///
+  /// In en, this message translates to:
+  /// **'Required environment variables'**
+  String get ng_discover_requires_env;
+
+  /// No description provided for @ng_discover_known_issues.
+  ///
+  /// In en, this message translates to:
+  /// **'Known issues'**
+  String get ng_discover_known_issues;
+
+  /// No description provided for @ng_discover_screenshots.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshots'**
+  String get ng_discover_screenshots;
+
+  /// No description provided for @ng_discover_demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo'**
+  String get ng_discover_demo;
+
+  /// No description provided for @ng_discover_play_demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Play demo'**
+  String get ng_discover_play_demo;
+
+  /// No description provided for @ng_discover_open_external_video.
+  ///
+  /// In en, this message translates to:
+  /// **'Open video externally'**
+  String get ng_discover_open_external_video;
+
+  /// No description provided for @ng_discover_open_docs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open documentation'**
+  String get ng_discover_open_docs;
+
+  /// No description provided for @ng_discover_skill_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'SKILL.md preview'**
+  String get ng_discover_skill_preview;
+
+  /// No description provided for @ng_discover_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get ng_discover_installed;
+
+  /// No description provided for @ng_discover_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name}?'**
+  String ng_discover_confirm_title(String name);
+
+  /// No description provided for @ng_discover_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name} from {directory} ({tier}) onto {target}.'**
+  String ng_discover_confirm_body(
+    String name,
+    String directory,
+    String tier,
+    String target,
+  );
+
+  /// No description provided for @ng_discover_community_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reviewed by Nous; Hermes scans it before installing.'**
+  String get ng_discover_community_warning;
+
+  /// No description provided for @ng_discover_install_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation refused'**
+  String get ng_discover_install_refused;
+
+  /// No description provided for @ng_discover_scan_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by security scan'**
+  String get ng_discover_scan_blocked;
+
+  /// No description provided for @ng_discover_consent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional capabilities required'**
+  String get ng_discover_consent_title;
+
+  /// No description provided for @ng_discover_consent_accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and install'**
+  String get ng_discover_consent_accept;
+
+  /// No description provided for @ng_discover_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get ng_discover_close;
+
+  /// No description provided for @ng_discover_setting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover public directories'**
+  String get ng_discover_setting_title;
+
+  /// No description provided for @ng_discover_setting_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Discover to contact hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, and GitHub/media hosts. Turning this off immediately halts external directory requests.'**
+  String get ng_discover_setting_subtitle;
+
+  /// No description provided for @ng_gap_verbose_in_tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count}'**
+  String ng_gap_verbose_in_tokens(String count);
+
+  /// No description provided for @ng_gap_verbose_out_tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'out {count}'**
+  String ng_gap_verbose_out_tokens(String count);
+
+  /// No description provided for @ng_gap_verbose_tools_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tool} other{{count} tools}}'**
+  String ng_gap_verbose_tools_count(int count);
+
+  /// No description provided for @ng_gap_clarify_images_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Image attachments require an active gateway session.'**
+  String get ng_gap_clarify_images_unsupported;
+
+  /// No description provided for @ng_gap_clarify_image_upload_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload image. Remove it or try again.'**
+  String get ng_gap_clarify_image_upload_failed;
+
+  /// No description provided for @ng_gap_clarify_request_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'This question is no longer active.'**
+  String get ng_gap_clarify_request_expired;
+
+  /// No description provided for @ng_gap_clarify_picker_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the active image selection before opening another.'**
+  String get ng_gap_clarify_picker_busy;
+
+  /// No description provided for @ng_free_models_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Free models'**
+  String get ng_free_models_title;
+
+  /// No description provided for @ng_free_models_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor free models on your providers and allocations'**
+  String get ng_free_models_subtitle;
+
+  /// No description provided for @ng_free_models_notify_new_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New free models'**
+  String get ng_free_models_notify_new_title;
+
+  /// No description provided for @ng_free_models_notify_new_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when a new free model appears on your configured providers'**
+  String get ng_free_models_notify_new_hint;
+
+  /// No description provided for @ng_free_models_notify_unavailable_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned free model unavailable'**
+  String get ng_free_models_notify_unavailable_title;
+
+  /// No description provided for @ng_free_models_notify_unavailable_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when an allocated free model is removed or becomes paid'**
+  String get ng_free_models_notify_unavailable_hint;
+
+  /// No description provided for @ng_free_models_consent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct provider catalog checks'**
+  String get ng_free_models_consent_title;
+
+  /// No description provided for @ng_free_models_consent_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Ares sends unauthenticated GET requests only to public provider model catalogs. No chat messages, queries, API keys, gateway tokens, or cookies are sent.'**
+  String get ng_free_models_consent_body;
+
+  /// No description provided for @ng_free_models_consent_accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue & load catalogs'**
+  String get ng_free_models_consent_accept;
+
+  /// No description provided for @ng_free_models_consent_enable.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow & enable'**
+  String get ng_free_models_consent_enable;
+
+  /// No description provided for @ng_free_models_automotive_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Free model catalog browsing and background polling are unavailable in Parked Automotive mode.'**
+  String get ng_free_models_automotive_blocked;
+
+  /// No description provided for @ng_free_models_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh catalogs'**
+  String get ng_free_models_refresh;
+
+  /// No description provided for @ng_free_models_last_checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check: {time}'**
+  String ng_free_models_last_checked(String time);
+
+  /// No description provided for @ng_free_models_never_checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get ng_free_models_never_checked;
+
+  /// No description provided for @ng_free_models_checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking catalogs…'**
+  String get ng_free_models_checking;
+
+  /// No description provided for @ng_free_models_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale'**
+  String get ng_free_models_stale;
+
+  /// No description provided for @ng_free_models_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search models, IDs, or providers'**
+  String get ng_free_models_search_hint;
+
+  /// No description provided for @ng_free_models_filter_all_providers.
+  ///
+  /// In en, this message translates to:
+  /// **'All providers'**
+  String get ng_free_models_filter_all_providers;
+
+  /// No description provided for @ng_free_models_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All available'**
+  String get ng_free_models_filter_all;
+
+  /// No description provided for @ng_free_models_filter_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get ng_free_models_filter_new;
+
+  /// No description provided for @ng_free_models_filter_assigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get ng_free_models_filter_assigned;
+
+  /// No description provided for @ng_free_models_filter_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get ng_free_models_filter_removed;
+
+  /// No description provided for @ng_free_models_filter_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer free'**
+  String get ng_free_models_filter_paid;
+
+  /// No description provided for @ng_free_models_providers_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured providers'**
+  String get ng_free_models_providers_heading;
+
+  /// No description provided for @ng_free_models_no_providers.
+  ///
+  /// In en, this message translates to:
+  /// **'No configured providers found on this gateway profile.'**
+  String get ng_free_models_no_providers;
+
+  /// No description provided for @ng_free_models_unsupported_pricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported pricing catalog'**
+  String get ng_free_models_unsupported_pricing;
+
+  /// No description provided for @ng_free_models_provider_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed — showing last valid snapshot'**
+  String get ng_free_models_provider_error;
+
+  /// No description provided for @ng_free_models_assigned_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocated free models'**
+  String get ng_free_models_assigned_heading;
+
+  /// No description provided for @ng_free_models_available_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Available free models'**
+  String get ng_free_models_available_heading;
+
+  /// No description provided for @ng_free_models_empty_models.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching free models found.'**
+  String get ng_free_models_empty_models;
+
+  /// No description provided for @ng_free_models_status_free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get ng_free_models_status_free;
+
+  /// No description provided for @ng_free_models_status_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New free'**
+  String get ng_free_models_status_new;
+
+  /// No description provided for @ng_free_models_status_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get ng_free_models_status_removed;
+
+  /// No description provided for @ng_free_models_status_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer free'**
+  String get ng_free_models_status_paid;
+
+  /// No description provided for @ng_free_models_status_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate-limited'**
+  String get ng_free_models_status_rate_limited;
+
+  /// No description provided for @ng_free_models_status_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown price'**
+  String get ng_free_models_status_unknown;
+
+  /// No description provided for @ng_free_models_context_tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} context'**
+  String ng_free_models_context_tokens(String count);
+
+  /// No description provided for @ng_free_models_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get ng_free_models_tools;
+
+  /// No description provided for @ng_free_models_reasoning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasoning'**
+  String get ng_free_models_reasoning;
+
+  /// No description provided for @ng_free_models_allocations_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Ares allocations'**
+  String get ng_free_models_allocations_heading;
+
+  /// No description provided for @ng_free_models_coverage_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial inventory: {reasons}'**
+  String ng_free_models_coverage_partial(String reasons);
+
+  /// No description provided for @ng_free_models_open_pricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Open provider pricing'**
+  String get ng_free_models_open_pricing;
+
+  /// No description provided for @ng_free_models_open_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Model Management'**
+  String get ng_free_models_open_models;
+
+  /// No description provided for @ng_free_models_open_agents.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Agents'**
+  String get ng_free_models_open_agents;
+
+  /// No description provided for @ng_free_models_open_providers.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Providers'**
+  String get ng_free_models_open_providers;
+
+  /// No description provided for @ng_free_models_master_off_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Device notifications are turned off in Settings → Notifications.'**
+  String get ng_free_models_master_off_hint;
+
+  /// No description provided for @ng_free_models_open_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get ng_free_models_open_settings;
+
+  /// No description provided for @ng_free_models_permission_denied_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission is denied by the OS.'**
+  String get ng_free_models_permission_denied_hint;
+
+  /// No description provided for @ng_free_models_grant_permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get ng_free_models_grant_permission;
+
+  /// No description provided for @ng_free_models_schedule_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks run about every 60 minutes (OS best-effort; paused by force-stop or system battery limits) and on app resume if stale. Public catalog limits do not guarantee account quota.'**
+  String get ng_free_models_schedule_note;
+
+  /// No description provided for @ng_free_models_batch_new_title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new free models on {provider}'**
+  String ng_free_models_batch_new_title(String count, String provider);
+
+  /// No description provided for @ng_free_models_single_new_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New free model on {provider}'**
+  String ng_free_models_single_new_title(String provider);
+
+  /// No description provided for @ng_free_models_removed_alert_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned free model removed'**
+  String get ng_free_models_removed_alert_title;
+
+  /// No description provided for @ng_free_models_paid_alert_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned free model is now paid'**
+  String get ng_free_models_paid_alert_title;
+
+  /// No description provided for @ng_free_models_alert_affected.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} ({provider}) — used by: {targets}'**
+  String ng_free_models_alert_affected(
+    String model,
+    String provider,
+    String targets,
+  );
+
+  /// No description provided for @ng_free_models_tap_wrong_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to that gateway and profile to view this alert.'**
+  String get ng_free_models_tap_wrong_account;
+
+  /// No description provided for @ng_free_models_alias_mapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Alias {alias} → {canonical}'**
+  String ng_free_models_alias_mapping(String alias, String canonical);
+
+  /// No description provided for @ng_free_models_open_monitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse free models'**
+  String get ng_free_models_open_monitor;
 }
 
 class _AppLocalizationsDelegate

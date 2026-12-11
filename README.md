@@ -157,20 +157,24 @@ Emulator captures of production-signed **4.0.0-rc.7** (version code 30432). Each
 
 ## Current release
 
-**5.0.5** (base build **5005**) is the target release in preparation for Android, iOS, iPadOS, macOS and Windows. 5.0.5 adds an always-on live context meter near the composer in Classic and NextGen—showing live context-window usage as a percentage with theme-aware colour bands, tap-to-open category breakdown and bounded observational polling—and updates the optional mobile-push server companion (installed separately on your Hermes host) for older supported FastAPI versions and quiet SQLite contention handling. 5.0.4 lets you switch logged-in Hermes server profiles directly in Classic and NextGen via a **Server profile** picker from one connection and login on Dashboard-backed single-login hosts that list profiles, isolating per-profile drafts, pins, projects, unread state and turn recovery while preserving running turns and notification origins. 5.0.3 keeps dictated text when speech recognition ends and offers Continue so you can add more before sending. 5.0.2 keeps unsent text as a draft, including in a new chat. 5.0.1 added a What's new screen after each update and fixed the left-edge back swipe on Android. The 5.0 line adds the parallel workspace, terminals and the Hermes CLI, the gateway fleet, remote profiles, Bots and Kanban, GPT-Live voice, session history and rewind, Model picker settings and native Windows notifications. Linux is planned for a later release.
+**5.3.0** (base build **6041**) is prepared for Android, iPhone, iPad,
+Mac and Windows. It brings live room conversations, public activity, a pinned
+composer, incremental room history, a room-agent @ picker, Agent Browser tools,
+Discover skills/plugins and a searchable workspace. See the
+[cumulative notes and platform limits](docs/releases/5.3.0.md).
 
-The stores are the easiest way to install and update. Once `v5.0.5` is published, its GitHub release carries direct downloads (until then, the latest published stable release is [5.0.4](https://github.com/rusty4444/ares/releases/tag/v5.0.4)):
-
-| Download | For | Notes |
-| --- | --- | --- |
-| [ARM64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.5/app-arm64-v8a-release.apk) | Most Android phones and tablets | Version code `50052` |
-| [ARMv7 APK](https://github.com/rusty4444/ares/releases/download/v5.0.5/app-armeabi-v7a-release.apk) | Older 32-bit Android devices | Version code `50051` |
-| [x86_64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.5/app-x86_64-release.apk) | x86_64 Android devices and emulators | Version code `50053` |
-| [Windows installer](https://github.com/rusty4444/ares/releases/download/v5.0.5/Ares-5.0.5-windows-x64-setup.exe) | Windows 10 (1809) or 11, x64 | Installs for the current user, no admin rights. Unsigned, so SmartScreen asks before it runs. Same files as the Store build. |
-| [macOS DMG](https://github.com/rusty4444/ares/releases/download/v5.0.5/Ares-5.0.5-macOS.dmg) | macOS 13.0 or later, Apple silicon | Signed with Developer ID and notarised by Apple. |
-| [iOS IPA](https://github.com/rusty4444/ares/releases/download/v5.0.5/Ares-5.0.5-iOS-unsigned.ipa) | iPhone and iPad, iOS 15.0 or later | Unsigned, for sideloading with AltStore or Sideloadly, which sign it with your own Apple ID. Most people should use the App Store. |
-
-[Release and checksums](https://github.com/rusty4444/ares/releases/tag/v5.0.5) · [5.0.5 release notes](docs/releases/5.0.5.md) · [Full changelog](CHANGELOG.md)
+This source preparation does not establish store submission, approval or live
+availability. Use the stores above or the [published releases page](https://github.com/rusty4444/ares/releases)
+for downloads that actually exist. Official Android ABI splits from base `6041`
+have installed codes `60411`/`60412`/`60413`, above test candidate `60407`.
+Do not use an unsplit installed code `6041` to update a parity test build.
+The default full-native GitHub ARM64 artifact reserves **60414**, with the
+standard `app-arm64-v8a-release.apk` name; remote-only ARM64 **60412** is
+separately named `app-arm64-v8a-remote-release.apk`. Tag CI creates a draft,
+not a public remote-only release. [Full-artifact publication gates](docs/releases/5.3-full-github-publication.md)
+require exact-source, signer, runtime and checksum verification before explicit
+manual finalisation; this is not a claim that an artifact has been published.
+Windows package identity is `5.3.0.0`; Linux remains a later distribution target.
 
 The Android package `com.hermesagent.hermes_android` and its signing key are unchanged since Hermes Android, so every update installs over the existing app. Do not uninstall or clear app data first.
 
@@ -393,6 +397,22 @@ sanitized implementation and validation record.
 NextGen adapts [Kyllene](https://github.com/Giton22/kyllene) by Giton22 (MIT).
 See [4.0.0 release notes](docs/releases/4.0.0.md).
 
+## What's new in v5.3.0
+
+- **Room conversations:** live agent replies and public activity, a pinned composer,
+  incremental older history and a cursor-aware room-agent @ picker; safer Send recovery.
+- **Browser tools:** in-app Agent Browser annotations and chat pins, host-browser
+  live view and local zoom, with capability and privacy checks.
+- **Discover and administration:** skills/plugins catalogues, update checks,
+  MCP management, messaging and Cloud controls where the host supports them.
+- **Workspace:** searchable More/settings, grouped agents, transcript timeline and
+  references, session housekeeping, prompt-cache status and streaming voice.
+- **Retained capabilities:** model wheel, free/on-device models, embedded Tailscale
+  setup and phone-use features retain their platform, build and permission limits.
+  Keyboard, maths, clarification attachments and recovery also improve.
+
+See [5.3.0 release notes](docs/releases/5.3.0.md).
+
 ## What's new in v5.2.4
 
 - **Questions stay on screen.** A question or approval from an agent now shows
@@ -412,16 +432,6 @@ See [5.2.4 release notes](docs/releases/5.2.4.md).
   instead of two.
 
 See [5.2.3 release notes](docs/releases/5.2.3.md).
-
-## What's new in v5.2.2
-
-- **Fallback models per agent.** New agent and Edit profile list each agent's
-  own fallback models, tried in order when its model is unavailable. Add them
-  on the model wheel, reorder or remove them.
-- **Fixes.** The Rooms tab loads rooms again, and the Clone from profile label
-  is no longer hidden in New agent.
-
-See [5.2.2 release notes](docs/releases/5.2.2.md).
 
 ## Features
 

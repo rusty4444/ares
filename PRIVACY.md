@@ -1,6 +1,6 @@
 # Ares privacy policy
 
-**Effective: 27 November 2026**
+**Effective: 12 December 2026 (Ares 5.3)**
 
 Ares (formerly Hermes Android) is a free, open-source client for a Hermes Agent server chosen by you or your organisation across Android, iOS, macOS, Windows and Linux. The app developer does not operate your server and does not receive your chats by default.
 
@@ -36,24 +36,51 @@ Depending on how your Hermes gateway is configured, Ares supports:
 
 The app developer does not operate those third-party speech or live-voice providers. Their own privacy policies and retention practices apply to data you send through them.
 
-## Embedded Tailscale transport foundation
+## Embedded Tailscale on Android
 
-Ares 5.1 supports an opt-in embedded Tailscale Android build. Standard builds
-do not package the native library or permit enabling the control. In an enabled
-build, each user-configured connection uses an in-process userspace Tailscale
-node rather than Android `VpnService`; only that Hermes `SavedConnection` host
-and port is eligible. External links,
-browser sign-in, WebRTC/live voice, radio, and unrelated services would not be
-routed through it.
+Ares 5.3 Android builds include embedded Tailscale by default, including Google
+Play. Packaging the library does not register a device or enable a connection:
+you choose to set up a Tailnet connection and supply an auth key. This embedded
+transport is not available on iOS, macOS, Windows or Linux in this release.
 
-The native shim disables Tailscale log uploads before startup and is built to
-omit the log uploader. A Tailscale auth key would be held only in platform
-secure storage, cleared after successful registration, and excluded from
-connection maps, logs, and configuration exports. Node keys would remain in
-app-private no-backup storage. Registering a node necessarily contacts your
-chosen Tailscale/Headscale control service and tailnet peers or relays; their
-own privacy and retention policies apply. Forgetting a node would log it out
-and erase its Ares-held opt-in and auth-key settings.
+The node runs inside Ares, one selected connection at a time, using a userspace
+network stack and an authenticated device-local loopback proxy. It does not
+use Android `VpnService`, create a system VPN, or route other apps' traffic.
+Ares restricts its proxy requests to the selected Hermes connection's host and
+port. External links, browser sign-in, WebRTC/live voice, radio and unrelated
+services do not use this transport. The node is closed when Ares is paused,
+hidden or detached and may resume with the selected connection; this is not an
+always-on background VPN.
+
+Registration sends your auth key to the selected control service: Tailscale by
+default, or a custom control URL such as a Headscale server you configure.
+The service and tailnet administrators can process device/node identifiers,
+public keys, hostname (default `ares-android`), client/OS information and
+network reachability metadata, including public IP addresses. Peers, discovery
+services and relays can receive connection metadata needed to establish and
+carry traffic. A custom Headscale control server does not by itself guarantee
+that all discovery or relay infrastructure is self-hosted. Review your control
+operator's policies and configuration; Tailscale's service policy is at
+<https://tailscale.com/privacy-policy/>.
+
+Tailnet traffic is encrypted between Tailscale nodes. This does not mean your
+Hermes server, a subnet router or an onward model/voice provider cannot read the
+content it receives. HTTPS and the destination you configure still matter;
+Ares also permits user-selected HTTP gateway and control URLs. Do not treat
+all Ares traffic or all control configurations as end-to-end encrypted.
+
+Ares disables Tailscale client log uploads before startup and builds the native
+library without the log uploader. This does not disable control-service,
+peer, relay or administrator logging, or eliminate operational metadata.
+The auth key is stored in platform secure storage for registration; successful
+setup clears the stored registration key, and the native server drops its
+AuthKey reference after registration. Failed setup can retain the stored key
+for retry until you clear it or disable the connection. Auth keys are not
+included in connection exports or status. Node state/keys remain in Android
+app-private no-backup storage for reuse. Forget node attempts control-plane
+logout and clears Ares-held settings/key on success; a failed logout is shown
+for retry. Uninstalling is not a guarantee of deleting control-service records:
+you or your administrator may also need to revoke keys/remove the device there.
 
 ## Distribution and update services
 
@@ -74,6 +101,17 @@ Ares contains no advertising SDK and no developer-operated analytics service. It
 ## AI output reports
 
 The **Report AI output** action opens a new public GitHub issue in your browser. Ares does not automatically attach the reply, chat history, credentials or attachment paths. You choose what to submit. Remove sensitive material before posting. Where possible, report safety concerns without publishing personal data.
+
+## Discover directories
+
+When you open **Discover** and accept its one-time notice (`nextgen_discover_notice_accepted`, which you can also toggle or reset in **Settings → Security & Privacy**), Ares fetches public plugin, tool and skill listings over HTTPS from:
+
+- `hermes-agent.nousresearch.com` and `nousresearch.github.io` for the official Hermes plugin catalogue (`plugin-catalog.json` and the `plugins.json` fallback when a connected gateway does not expose `/api/dashboard/plugins/catalog`);
+- `clawhub.ai` for community skills;
+- `browse.sh` for site-specific browser skills; and
+- GitHub (`raw.githubusercontent.com` and `github.com`) or HTTPS media hosts listed by those directories to display artwork, screenshots and user-initiated demo videos.
+
+Only ordinary connection metadata (`User-Agent: Ares`, your IP address and, when searching, your search query) is sent to those public directories. Ares never sends Hermes credentials, bearer tokens, custom gateway headers, client certificates, cookies, session identifiers, chat contents or device identifiers to them. Until you accept the notice—or after you decline or turn it off in Settings—Ares makes no requests to any public directory, public fallback feed, artwork URL or video host. Requests to your already-connected Hermes gateway (`/api/skills`, `/api/skills/hub/*`, `/api/dashboard/plugins/catalog`, `plugins.manage`) go only to your chosen Hermes server or Local Hermes instance. Installing an item sends the install request only to your connected Hermes server or Local Hermes instance.
 
 ## External links and user-selected services
 

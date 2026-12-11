@@ -806,11 +806,6 @@ void _directives(String text, List<_Hit> into) {
 }
 
 const _alertTypes = {'note', 'tip', 'important', 'warning', 'caution'};
-final _displayMath = RegExp(r'\$\$([^$]+)\$\$');
-final _inlineMath = RegExp(r'(?<!\$)\$([^$\n]+)\$(?!\$)');
-
-bool _mathLike(String body) =>
-    body.contains(r'\') || body.contains('^') || body.contains('_');
 
 List<String> _cells(String line) {
   final body = line.trim();
@@ -995,27 +990,11 @@ void _details(String text, List<_Hit> into) {
 List<TranscriptPiece> _piecesFromProse(String text, {bool tablesOnly = false}) {
   if (text.isEmpty) return const [];
   final matches = <_Hit>[];
-  void take(RegExp pattern, Object? Function(RegExpMatch match) build) {
-    for (final match in pattern.allMatches(text)) {
-      final value = build(match);
-      if (value != null) {
-        matches.add(_Hit(match.start, match.end, value));
-      }
-    }
-  }
 
   if (!tablesOnly) {
     if (text.contains('<details')) _details(text, matches);
     _directives(text, matches);
     _alerts(text, matches);
-    take(_displayMath, (match) {
-      final body = match.group(1)!.trim();
-      return _mathLike(body) ? MathPiece(body, display: true) : null;
-    });
-    take(_inlineMath, (match) {
-      final body = match.group(1)!.trim();
-      return _mathLike(body) ? MathPiece(body, display: false) : null;
-    });
   }
   final lines = text.split('\n');
   var offset = 0;

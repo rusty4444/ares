@@ -8,17 +8,28 @@ import 'dart:math' show Random, max;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:uuid/uuid.dart';
 
+import '../../core/composer/agent_mentions.dart';
+
+import '../../core/agent_browser/agent_browser_controller.dart';
+import '../../core/agent_browser/agent_browser_platform.dart';
+import '../../core/agent_browser/agent_browser_url.dart';
 import '../../core/models/attachment_draft.dart';
 import '../../core/models/background_report.dart';
 import '../../core/models/legacy_lcm_summary.dart';
+import '../../core/models/session_timeline.dart';
 import '../../core/models/slash_command.dart';
 import '../../core/render/catalog_install.dart';
 import '../../core/render/setup_beat.dart';
 import '../../core/services/attachment_draft_service.dart';
 import '../../core/services/chat_kanban_dock.dart';
+import '../../core/services/clarify_attachment_owner.dart';
 import '../../core/services/completion_cue_player.dart';
+import '../../core/services/gateway_handshake.dart';
+import '../../core/services/live_change_refresher.dart';
 import '../../core/services/remote_workspace.dart';
 import '../../core/services/system_sleep_gate.dart';
 import '../../core/services/composer_draft_store.dart';
@@ -44,6 +55,7 @@ import 'session_control.dart';
 import 'slash_exec.dart';
 import 'phone_tool_requests.dart';
 import '../nextgen_l10n.dart';
+import '../nextgen_preferences.dart';
 
 /// The gateway outcome for a per-chat model pick.
 sealed class NgModelSwitchResult {
@@ -89,6 +101,20 @@ class NgTool {
   DateTime? startedAt;
   DateTime? finishedAt;
 
+  /// Durable `messages.id` of the stored `role == 'tool'` row behind [output].
+  int? rowId;
+
+  /// True when the stored output arrived as a preview or was slimmed locally
+  /// and can be fetched in full via `GET /api/sessions/{id}/messages/{rowId}`.
+  bool truncated;
+  int? contentBytes;
+  int? contentChars;
+
+  /// True once the full, untruncated output was fetched on demand.
+  bool fullLoaded;
+  bool loadingFull;
+  String? fullLoadError;
+
   NgTool({
     required this.id,
     required this.name,
@@ -101,6 +127,13 @@ class NgTool {
     this.failed = false,
     this.startedAt,
     this.finishedAt,
+    this.rowId,
+    this.truncated = false,
+    this.contentBytes,
+    this.contentChars,
+    this.fullLoaded = false,
+    this.loadingFull = false,
+    this.fullLoadError,
   });
 }
 
@@ -229,6 +262,14 @@ class NgUserItem extends NgItem {
   /// visit, until history covers it.
   final int? rowId;
 
+  /// True when the stored prompt was truncated and can be fetched in full.
+  bool truncated;
+  int? contentBytes;
+  int? contentChars;
+  bool fullLoaded;
+  bool loadingFull;
+  String? fullLoadError;
+
   NgUserItem(
     super.key,
     this.text, {
@@ -243,6 +284,12 @@ class NgUserItem extends NgItem {
     this.composerImageText,
     this.sentText,
     this.promptParams = const {},
+    this.truncated = false,
+    this.contentBytes,
+    this.contentChars,
+    this.fullLoaded = false,
+    this.loadingFull = false,
+    this.fullLoadError,
   });
 }
 
@@ -300,9 +347,38 @@ class NgAssistantItem extends NgItem {
   int? inputTokens;
   int? outputTokens;
 
+  /// Durable `messages.id` when an aggregated assistant row arrived truncated.
+  int? truncatedRowId;
+  String? _truncatedSegment;
+  bool truncated = false;
+  int? contentBytes;
+  int? contentChars;
+  bool fullLoaded = false;
+  bool loadingFull = false;
+  String? fullLoadError;
+
   NgAssistantItem(super.key, {this.open = true, this.time});
 
   bool get isEmpty => text.isEmpty && reasoning.isEmpty && tools.isEmpty;
+}
+
+/// One human prompt entry in the unified conversation timeline (server-backed
+/// when `/api/sessions/{id}/timeline` is available, otherwise derived from
+/// currently loaded [NgUserItem]s).
+class NgTimelinePrompt {
+  final String? itemKey;
+  final int? rowId;
+  final String preview;
+  final double? timestamp;
+
+  const NgTimelinePrompt({
+    this.itemKey,
+    this.rowId,
+    required this.preview,
+    this.timestamp,
+  });
+
+  bool get isLoaded => itemKey != null;
 }
 
 class NgNoticeItem extends NgItem {
@@ -440,6 +516,25 @@ class NgCommandOutcome {
       result == NgCommandResult.failed ||
       result == NgCommandResult.deliveryUnknown ||
       result == NgCommandResult.unsupported;
+}
+
+/// Outcome of [NgChatController.undoLastTurn].
+enum NgUndoStatus { undone, nothing, busy, unsupported, failed }
+
+class NgUndoOutcome {
+  const NgUndoOutcome(
+    this.status, {
+    this.removed = 0,
+    this.prefillText,
+    this.rollbackHint,
+    this.message,
+  });
+
+  final NgUndoStatus status;
+  final int removed;
+  final String? prefillText;
+  final String? rollbackHint;
+  final String? message;
 }
 
 enum NgRequestKind { approval, clarify, secret, saveLogin, setupBeat }
@@ -699,6 +794,29 @@ class NgUsage {
     return rounded >= 0 ? rounded : null;
   }
 
+  /// Complete readings clear an omitted deadline. A partial tick can move
+  /// just the deadline without replacing any of the token or context figures.
+  static DateTime? cacheDeadline(
+    Map<Object?, Object?> payload,
+    DateTime? previous,
+  ) {
+    final nested = payload['usage'];
+    final reading = nested is Map ? nested : payload;
+    final key = nested is Map ? 'cache_warm_until' : 'prompt_cache_warm_until';
+    if (!reading.containsKey(key) &&
+        reading[nested is Map ? 'calls' : 'api_calls'] == null) {
+      return previous;
+    }
+    final seconds = reading[key];
+    if (seconds is! num || !seconds.isFinite || seconds.abs() > 8640000000000) {
+      return null;
+    }
+    return DateTime.fromMillisecondsSinceEpoch(
+      (seconds * 1000).round(),
+      isUtc: true,
+    );
+  }
+
   static NgUsage? parse(Object? raw) {
     if (raw is! Map) return null;
     final cost = raw['estimated_cost_usd'] ?? raw['cost_usd'] ?? raw['cost'];
@@ -734,7 +852,8 @@ class NgUsage {
   }
 }
 
-class NgChatController extends ChangeNotifier implements NgTrackedChat {
+class NgChatController extends ChangeNotifier
+    implements NgTrackedChat, NgReplayCursorProvider {
   NgChatController(
     this.gateway, {
     String? sessionId,
@@ -761,6 +880,137 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     _subs.add(gateway.withdrawnRequests.listen(forgetRequest));
     SystemSleepGate.instance.addListener(_onSleepGate);
     gateway.registerChat(this);
+    _unregisterPreviewHandler = gateway.registerPreviewRequestHandler(
+      _handlePreviewRequest,
+    );
+  }
+
+  /// What Hermes last did with the browser on its own computer during this
+  /// turn; null when it has not used it. Drives the Host browser bar.
+  String? hostBrowserUse;
+
+  /// Whether the Host browser bar belongs above the composer: Hermes used
+  /// its browser this turn, the setting is on and the server can show it.
+  bool get showsHostBrowserBar =>
+      hostBrowserUse != null &&
+      nextGenHostBrowserInChat.value &&
+      gateway.hostBrowserAvailable == true;
+
+  /// The Hermes tools that drive the host's own browser. `browser_exec` and
+  /// `browser_vault` belong to a different browser.
+  static bool isHostBrowserTool(String name) =>
+      name.startsWith('browser_') &&
+      name != 'browser_exec' &&
+      name != 'browser_vault';
+
+  void _noteHostBrowserUse(String name, String detail) {
+    if (!isHostBrowserTool(name)) return;
+    hostBrowserUse = detail.trim();
+    if (!nextGenHostBrowserInChat.value) return;
+    if (gateway.hostBrowserAvailable == true) return;
+    unawaited(
+      gateway.probeHostBrowser().then((ok) {
+        if (ok && !_disposed) _changedNow();
+      }),
+    );
+  }
+
+  /// Per-chat live Agent Browser controller (one page per chat).
+  late final AgentBrowserController agentBrowser = AgentBrowserController();
+  void Function()? _unregisterPreviewHandler;
+
+  /// One-time per-chat consent prompt when Hermes calls `preview.open` while
+  /// the Agent Browser setting is switched OFF.
+  ({String url, String label})? agentBrowserConsentPrompt;
+  bool _agentBrowserConsentDeclined = false;
+
+  /// Small in-chat notice when Hermes calls `preview.open` on Linux (no
+  /// embedded WebView engine), offering "Open in system browser".
+  ({String url, String label})? agentBrowserUnsupportedNotice;
+
+  /// User tapped "Turn on Agent browser" on the one-time consent card: enables
+  /// the device setting and opens the requested URL.
+  Future<void> acceptAgentBrowserConsent([SharedPreferences? prefs]) async {
+    final pending = agentBrowserConsentPrompt;
+    agentBrowserConsentPrompt = null;
+    await AgentBrowserPlatform.instance.setEnabled(true, prefs);
+    if (_disposed) return;
+    if (pending != null) {
+      unawaited(agentBrowser.openUrl(pending.url, label: pending.label));
+    }
+    _changedNow();
+  }
+
+  /// User tapped "Not now" on the one-time consent card.
+  void declineAgentBrowserConsent() {
+    _agentBrowserConsentDeclined = true;
+    agentBrowserConsentPrompt = null;
+    _changedNow();
+  }
+
+  void dismissAgentBrowserUnsupportedNotice() {
+    if (agentBrowserUnsupportedNotice == null) return;
+    agentBrowserUnsupportedNotice = null;
+    _changedNow();
+  }
+
+  bool _handlePreviewRequest(
+    GatewayServerRequest req, {
+    required bool fallbackOnly,
+  }) {
+    if (_disposed || !draftOwnerCurrent) return false;
+    final sid = req.params['session_id']?.toString();
+    final rt = runtimeId;
+    if (sid == null || sid.isEmpty || rt == null || sid != rt) return false;
+
+    if (!fallbackOnly) {
+      if (!agentBrowser.isOpen) return false;
+      unawaited(_executeAgentBrowserRequest(req, expectedRuntimeId: rt));
+      return true;
+    }
+
+    final platform = AgentBrowserPlatform.instance;
+    if (!platform.isSupportedPlatform) {
+      final err = AgentBrowserController.unsupportedError(
+        isLinux: platform.isLinux,
+      );
+      if (req.respond({'value': jsonEncode(err)})) {
+        gateway.forgetPreviewRequest(req.id);
+      }
+      return true;
+    }
+    if (!AgentBrowserPlatform.enabledNotifier.value) {
+      final err = AgentBrowserController.disabledError();
+      if (req.respond({'value': jsonEncode(err)})) {
+        gateway.forgetPreviewRequest(req.id);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> _executeAgentBrowserRequest(
+    GatewayServerRequest req, {
+    required String expectedRuntimeId,
+  }) async {
+    bool isStillValid() =>
+        !_disposed &&
+        draftOwnerCurrent &&
+        runtimeId == expectedRuntimeId &&
+        gateway.isPreviewRequestOpen(req);
+
+    if (!isStillValid()) return;
+    final result = req.method == 'preview.read'
+        ? await agentBrowser.handleRead(req.params, isStillValid: isStillValid)
+        : await agentBrowser.handleAct(
+            req.params,
+            replayed: req.replayed,
+            isStillValid: isStillValid,
+          );
+    if (result == null || !isStillValid()) return;
+    if (req.respond({'value': jsonEncode(result)})) {
+      gateway.forgetPreviewRequest(req.id);
+    }
   }
 
   /// The computer slept or the session locked with this turn running: the
@@ -898,6 +1148,375 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   /// all-known page cannot occur from growth alone. Reset with the window.
   int _olderShift = 0;
 
+  /// Server-backed prompt index from `GET /api/sessions/{id}/timeline`.
+  /// Empty on older gateways lacking the route, where [timelinePrompts] falls
+  /// back to loaded [NgUserItem]s unchanged.
+  final List<SessionTimelineEntry> _serverTimeline = [];
+  bool? _serverTimelineSupported;
+  bool loadingTimeline = false;
+  bool hasMoreTimeline = false;
+  int? _timelineNextCursor;
+  int? timelineTotal;
+
+  /// True when [items] currently holds a bounded historical window loaded via
+  /// `GET /api/sessions/{id}/messages/around` that stops before the live tail.
+  bool viewingHistoryWindow = false;
+  bool hasNewerHistory = false;
+  int _historyWindowOffset = 0;
+  int? jumpingToRowId;
+
+  /// Whether this gateway supports `GET /api/sessions/{id}/timeline`.
+  /// Null until probed, false once a missing-route status is observed.
+  bool? get serverTimelineSupported =>
+      gateway.api.timelineSupported ? _serverTimelineSupported : false;
+
+  /// Whether "Show all" full-message fetches are available on this gateway.
+  bool get fullMessageSupported =>
+      storedId != null && gateway.api.fullMessageSupported;
+
+  static String _timelinePreviewText(String text) {
+    final collapsed = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (collapsed.length <= 120) return collapsed;
+    return '${collapsed.substring(0, 119).trimRight()}…';
+  }
+
+  /// Unified chronological prompt index combining server timeline metadata
+  /// (including compacted or unloaded prompts) with currently loaded prompts.
+  /// On gateways without `/timeline`, returns only loaded prompts unchanged.
+  List<NgTimelinePrompt> get timelinePrompts {
+    final loadedUsers = [
+      for (final item in items)
+        if (item is NgUserItem &&
+            (item.text.trim().isNotEmpty || item.files.isNotEmpty))
+          item,
+    ];
+    if (_serverTimeline.isEmpty) {
+      return [
+        for (final u in loadedUsers)
+          NgTimelinePrompt(
+            itemKey: u.key,
+            rowId: u.rowId,
+            preview: _timelinePreviewText(
+              u.text.trim().isNotEmpty ? u.text : u.files.join(', '),
+            ),
+            timestamp: u.time == null
+                ? null
+                : u.time!.millisecondsSinceEpoch / 1000,
+          ),
+      ];
+    }
+    final loadedByRowId = <int, NgUserItem>{
+      for (final u in loadedUsers)
+        if (u.rowId != null) u.rowId!: u,
+    };
+    final seenRowIds = <int>{};
+    final merged = <NgTimelinePrompt>[];
+    for (final entry in _serverTimeline) {
+      seenRowIds.add(entry.rowId);
+      final loaded = loadedByRowId[entry.rowId];
+      merged.add(
+        NgTimelinePrompt(
+          itemKey: loaded?.key,
+          rowId: entry.rowId,
+          preview: entry.preview,
+          timestamp: entry.timestamp,
+        ),
+      );
+    }
+    // Preserve live prompts sent during this visit before the next refresh.
+    if (!viewingHistoryWindow) {
+      for (final u in loadedUsers) {
+        if (u.rowId != null && seenRowIds.contains(u.rowId)) continue;
+        merged.add(
+          NgTimelinePrompt(
+            itemKey: u.key,
+            rowId: u.rowId,
+            preview: _timelinePreviewText(
+              u.text.trim().isNotEmpty ? u.text : u.files.join(', '),
+            ),
+            timestamp: u.time == null
+                ? null
+                : u.time!.millisecondsSinceEpoch / 1000,
+          ),
+        );
+      }
+    }
+    return merged;
+  }
+
+  /// Fetches (or pages forward) the server-backed prompt timeline via
+  /// `GET /api/sessions/{id}/timeline`. Silently falls back to the in-memory
+  /// timeline on older gateways lacking the route.
+  Future<void> loadTimeline({bool more = false}) async {
+    final id = storedId;
+    if (id == null || _disposed || loadingTimeline) return;
+    if (!gateway.api.timelineSupported) {
+      _serverTimelineSupported = false;
+      return;
+    }
+    final afterRowId = more ? _timelineNextCursor : 0;
+    if (more && (!hasMoreTimeline || afterRowId == null)) return;
+    loadingTimeline = true;
+    _changed();
+    try {
+      final page = await gateway.api.getSessionTimeline(
+        id,
+        limit: ngTimelinePageLimit,
+        afterRowId: afterRowId ?? 0,
+      );
+      if (_disposed || storedId != id) return;
+      if (page == null) {
+        if (!gateway.api.timelineSupported) {
+          _serverTimelineSupported = false;
+        }
+        return;
+      }
+      _serverTimelineSupported = true;
+      if (!more) {
+        _serverTimeline
+          ..clear()
+          ..addAll(page.entries);
+      } else {
+        final byId = <int, SessionTimelineEntry>{
+          for (final e in _serverTimeline) e.rowId: e,
+        };
+        for (final e in page.entries) {
+          byId[e.rowId] = e;
+        }
+        _serverTimeline
+          ..clear()
+          ..addAll(byId.values);
+      }
+      hasMoreTimeline = page.hasMore;
+      _timelineNextCursor = page.nextCursor;
+      timelineTotal = page.total;
+    } catch (_) {
+      // Timeline is supplementary; never disrupt chat on transient failures.
+    } finally {
+      loadingTimeline = false;
+      if (!_disposed) _changed();
+    }
+  }
+
+  /// Jumps to a prompt from [timelinePrompts]. Returns the loaded [NgItem.key]
+  /// when ready to scroll to it, loading a bounded page around [prompt.rowId]
+  /// via `GET /api/sessions/{id}/messages/around` if it is not in memory.
+  Future<String?> jumpToTimelinePrompt(NgTimelinePrompt prompt) async {
+    if (prompt.itemKey != null &&
+        items.any((item) => item.key == prompt.itemKey)) {
+      return prompt.itemKey;
+    }
+    final rowId = prompt.rowId;
+    if (rowId != null) {
+      for (final item in items) {
+        if (item is NgUserItem && item.rowId == rowId) {
+          return item.key;
+        }
+      }
+    }
+    final id = storedId;
+    if (id == null ||
+        rowId == null ||
+        rowId < 1 ||
+        _disposed ||
+        !gateway.api.messagesAroundSupported) {
+      return null;
+    }
+    jumpingToRowId = rowId;
+    _changed();
+    try {
+      final body = await gateway.api.getMessagesAroundBytes(
+        id,
+        rowId: rowId,
+        limit: ngMessagesAroundLimit,
+        toolPreviewChars: ngToolOutputPreviewChars,
+      );
+      if (body == null || _disposed || storedId != id) return null;
+      final page = await ngDecodeMessagesAround(body);
+      if (_disposed || storedId != id || page.messages.isEmpty) return null;
+      kanban.observeHistoryRows(page.messages);
+      final built = _itemsFrom(page.messages);
+      if (built.isEmpty) return null;
+      hasOlder = page.hasOlder;
+      hasNewerHistory = page.hasNewer;
+      viewingHistoryWindow = page.hasNewer;
+      _historyWindowOffset = page.offset;
+      _olderShift = 0;
+      _rowIds
+        ..clear()
+        ..addAll(page.messages.map((r) => r['id']?.toString()));
+      items
+        ..clear()
+        ..addAll(built);
+      _changedNow();
+      for (final item in items) {
+        if (item is NgUserItem && item.rowId == rowId) return item.key;
+      }
+      final firstPrompt = items.whereType<NgUserItem>().firstOrNull;
+      return firstPrompt?.key ?? items.first.key;
+    } catch (_) {
+      return null;
+    } finally {
+      if (jumpingToRowId == rowId) jumpingToRowId = null;
+      if (!_disposed) _changed();
+    }
+  }
+
+  /// Leaves a jumped historical window and reloads the live transcript tail.
+  Future<void> returnToLatest() async {
+    final wasHistorical = viewingHistoryWindow || hasNewerHistory;
+    viewingHistoryWindow = false;
+    hasNewerHistory = false;
+    _historyWindowOffset = 0;
+    if (!wasHistorical) return;
+    await reloadTranscript();
+  }
+
+  /// Fetches the full, untruncated tool output for [tool] via
+  /// `GET /api/sessions/{id}/messages/{message_id}` ("Show all").
+  Future<bool> fetchFullToolOutput(NgTool tool) async {
+    final id = storedId;
+    final rowId = tool.rowId;
+    if (id == null ||
+        rowId == null ||
+        rowId < 1 ||
+        tool.loadingFull ||
+        _disposed ||
+        !gateway.api.fullMessageSupported) {
+      return false;
+    }
+    tool.loadingFull = true;
+    tool.fullLoadError = null;
+    _changed();
+    try {
+      final res = await gateway.api.getSessionMessage(id, rowId);
+      if (_disposed || storedId != id) return false;
+      if (res == null) {
+        tool.loadingFull = false;
+        if (!gateway.api.fullMessageSupported) {
+          tool.fullLoadError = null;
+        } else {
+          tool.fullLoadError = ngL.ng_h1tt_full_message_failed;
+        }
+        _changed();
+        return false;
+      }
+      final fullText = _plain(
+        res.message['display_content'] ?? res.message['content'],
+      );
+      tool.output = fullText;
+      tool.summary = _firstLine(fullText);
+      tool.truncated = false;
+      tool.fullLoaded = true;
+      tool.loadingFull = false;
+      tool.fullLoadError = null;
+      _changed();
+      return true;
+    } catch (_) {
+      tool.loadingFull = false;
+      tool.fullLoadError = ngL.ng_h1tt_full_message_failed;
+      if (!_disposed) _changed();
+      return false;
+    }
+  }
+
+  /// Fetches the full, untruncated text for a truncated user prompt.
+  Future<bool> fetchFullUserMessage(NgUserItem item) async {
+    final id = storedId;
+    final rowId = item.rowId;
+    if (id == null ||
+        rowId == null ||
+        rowId < 1 ||
+        item.loadingFull ||
+        _disposed ||
+        !gateway.api.fullMessageSupported) {
+      return false;
+    }
+    item.loadingFull = true;
+    item.fullLoadError = null;
+    _changed();
+    try {
+      final res = await gateway.api.getSessionMessage(id, rowId);
+      if (_disposed || storedId != id) return false;
+      if (res == null) {
+        item.loadingFull = false;
+        item.fullLoadError = gateway.api.fullMessageSupported
+            ? ngL.ng_h1tt_full_message_failed
+            : null;
+        _changed();
+        return false;
+      }
+      final rawText = _plain(
+        res.message['display_content'] ?? res.message['content'],
+      );
+      final (body, _) = splitFileRefs(rawText);
+      item.text = body;
+      item.truncated = false;
+      item.fullLoaded = true;
+      item.loadingFull = false;
+      item.fullLoadError = null;
+      _changed();
+      return true;
+    } catch (_) {
+      item.loadingFull = false;
+      item.fullLoadError = ngL.ng_h1tt_full_message_failed;
+      if (!_disposed) _changed();
+      return false;
+    }
+  }
+
+  /// Fetches the full, untruncated text for a truncated assistant reply.
+  Future<bool> fetchFullAssistantMessage(NgAssistantItem item) async {
+    final id = storedId;
+    final rowId = item.truncatedRowId;
+    if (id == null ||
+        rowId == null ||
+        rowId < 1 ||
+        item.loadingFull ||
+        _disposed ||
+        !gateway.api.fullMessageSupported) {
+      return false;
+    }
+    item.loadingFull = true;
+    item.fullLoadError = null;
+    _changed();
+    try {
+      final res = await gateway.api.getSessionMessage(id, rowId);
+      if (_disposed || storedId != id) return false;
+      if (res == null) {
+        item.loadingFull = false;
+        item.fullLoadError = gateway.api.fullMessageSupported
+            ? ngL.ng_h1tt_full_message_failed
+            : null;
+        _changed();
+        return false;
+      }
+      final fullText = _plain(
+        res.message['display_content'] ?? res.message['content'],
+      );
+      final segment = item._truncatedSegment;
+      if (segment != null &&
+          segment.isNotEmpty &&
+          item.text.contains(segment)) {
+        item.text = item.text.replaceFirst(segment, fullText);
+      } else {
+        item.text = fullText;
+      }
+      item._truncatedSegment = null;
+      item.truncated = false;
+      item.fullLoaded = true;
+      item.loadingFull = false;
+      item.fullLoadError = null;
+      _changed();
+      return true;
+    } catch (_) {
+      item.loadingFull = false;
+      item.fullLoadError = ngL.ng_h1tt_full_message_failed;
+      if (!_disposed) _changed();
+      return false;
+    }
+  }
+
   Future<List<Map<String, dynamic>>> _fetchRows(
     String id, {
     required int limit,
@@ -958,6 +1577,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   /// What the route actually sends. Empty until session.info stamps it.
   String? reasoningEffortWire;
   NgUsage? usage;
+  DateTime? promptCacheWarmUntil;
   DateTime? turnStartedAt;
 
   /// The agent's plan, shown above the composer (Kyllene's task list).
@@ -1018,12 +1638,47 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
 
   bool _controlUnsupported = false;
 
+  /// True once the session owner has reported `queue_held` in a snapshot or
+  /// `session.info` fanout (`canonical_sessions.py:170-172`). Pre-1.0 owners
+  /// omit it and must never be sent `hold_queue` on `session.interrupt`.
+  bool ownerSupportsQueueHold = false;
+
+  /// True while the session owner is holding its server-side FIFO queue after
+  /// a person's Stop (`session.interrupt hold_queue`).
+  bool serverQueueHeld = false;
+
+  /// Count of server-queued rows reported by the latest snapshot/fanout.
+  int serverQueuedCount = 0;
+
+  bool resumingHeldQueue = false;
+
+  /// True once a gateway answered `session.undo` (or canonical rewind) with
+  /// `-32601`; hides the Undo control cleanly with no error noise.
+  bool undoUnsupported = false;
+
+  bool undoing = false;
+
+  /// Whether an explicit Undo last turn control should be offered right now.
+  bool get canUndo =>
+      !gateway.isDisposed &&
+      !running &&
+      !undoing &&
+      !undoUnsupported &&
+      (storedId != null || runtimeId != null) &&
+      items.any((item) => item is NgUserItem);
+
+  /// Retained canonical rewind mutation for `/undo` so a retry after a lost
+  /// reply re-presents the original `request_id` and `target_message_id`
+  /// rather than deriving a second turn to undo (`canonical-protocol.ts:328`).
+  Map<String, dynamic>? _retainedUndoMutation;
+
   void Function(String storedId)? onCreated;
   void Function()? onTurnFinished;
 
   final List<StreamSubscription<dynamic>> _subs = [];
   int _seq = 0;
   bool _disposed = false;
+  bool get isDisposed => _disposed;
   bool _attaching = false;
   Completer<void>? _attachCompleter;
   int? _revision;
@@ -1079,6 +1734,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       loadingHistory = false;
       _changed();
     }
+    unawaited(loadTimeline());
     await _attach();
   }
 
@@ -1135,8 +1791,8 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       );
       final wasRunning = running;
       running = result['running'] == true;
+      _restoreTurnClock(result);
       if (running && !wasRunning) {
-        turnStartedAt ??= DateTime.now();
         _captureGitTurnBaseline();
       }
       _withInfo(result['info']);
@@ -1171,6 +1827,38 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   void _withAuthority(Map<String, dynamic> raw) {
     _adoptRevision(raw['revision']);
     _adoptExecutionGeneration(raw['execution_generation']);
+    _adoptQueueState(raw);
+  }
+
+  /// Mirrors `queue_held` and server-queued row count from canonical
+  /// `session.resume`/`session.create` snapshots and `session.info` fanouts
+  /// (`gateway/session_authority.py:577`, `gateway/session_controls.py:830`).
+  void _adoptQueueState(Object? raw) {
+    if (raw is! Map) return;
+    final info = raw['info'];
+    final heldRaw = raw.containsKey('queue_held')
+        ? raw['queue_held']
+        : info is Map && info.containsKey('queue_held')
+        ? info['queue_held']
+        : null;
+    if (heldRaw is bool) {
+      ownerSupportsQueueHold = true;
+      serverQueueHeld = heldRaw;
+    }
+    final pending =
+        raw['pending'] ??
+        raw['pending_submissions'] ??
+        (info is Map ? info['pending_submissions'] : null);
+    if (pending is List) {
+      var queuedRows = 0;
+      for (final row in pending) {
+        if (row is Map && row['status'] == 'queued') queuedRows++;
+      }
+      serverQueuedCount = queuedRows;
+      if (queuedRows == 0 && heldRaw == null) {
+        serverQueueHeld = false;
+      }
+    }
   }
 
   void _adoptRevision(Object? value, {bool authoritative = false}) {
@@ -1189,6 +1877,11 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         _clearModelConfirmation();
       }
     }
+    final retainedUndo = _retainedUndoMutation;
+    final undoExpected = _authorityInt(retainedUndo?['expected_revision']);
+    if (retainedUndo != null && undoExpected != null && undoExpected < next) {
+      _retainedUndoMutation = null;
+    }
   }
 
   void _adoptExecutionGeneration(Object? value) {
@@ -1200,6 +1893,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   }
 
   static String _clean(Object e) => switch (e) {
+    AgentMentionResolutionException() => ngL.check_the_connection_and_try_again,
     // The transport's own refusals, in the user's language.
     JsonRpcError(reason: rewindTargetUnsavedReason) =>
       ngL.rewind_target_unsaved,
@@ -1224,6 +1918,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
 
   void _withInfo(Object? raw) {
     if (raw is! Map) return;
+    if (running && raw['running'] == true) _restoreTurnClock(raw);
     final m = raw['model']?.toString();
     if (m != null && m.isNotEmpty) model = m;
     final p = raw['provider']?.toString();
@@ -1241,6 +1936,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     final t = raw['title']?.toString();
     if (t != null && t.trim().isNotEmpty) title = t;
     usage = NgUsage.parse(raw['usage']) ?? usage;
+    promptCacheWarmUntil = NgUsage.cacheDeadline(raw, promptCacheWarmUntil);
     // Context compression moves the chat to a continuation session and the
     // gateway says so here (`stored_session_id`). Cards made from then on
     // carry the new id, cards made before keep the old one: the dock counts
@@ -1249,6 +1945,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (stored is String && stored.trim().isNotEmpty) {
       kanban.setChat(primaryId: storedId, aliases: [stored]);
     }
+    _adoptQueueState(raw);
   }
 
   // ── History ─────────────────────────────────────────────────────────
@@ -1281,10 +1978,17 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   }
 
   static DateTime? _time(Object? ts) {
-    if (ts is num && ts > 0) {
+    if (ts is num && ts > 0 && ts <= 8640000000000) {
       return DateTime.fromMillisecondsSinceEpoch((ts * 1000).round());
     }
     return null;
+  }
+
+  /// A resumed turn may have started before this screen was opened.
+  void _restoreTurnClock(Map<Object?, Object?> snapshot) {
+    turnStartedAt = running
+        ? _time(snapshot['turn_started_at']) ?? turnStartedAt ?? DateTime.now()
+        : null;
   }
 
   /// A runtime notice: a centred line when short, else a collapsed card.
@@ -1323,6 +2027,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (_disposed) return;
     _setRows(messages, ngHistoryPage);
     _changedNow();
+    unawaited(loadTimeline());
   }
 
   @visibleForTesting
@@ -1338,6 +2043,9 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     final full = page.length >= limit;
     final rows = full ? ngFromFirstTurn(page) : page;
     hasOlder = full;
+    viewingHistoryWindow = false;
+    hasNewerHistory = false;
+    _historyWindowOffset = 0;
     _olderShift = 0;
     _rowIds
       ..clear()
@@ -1345,6 +2053,72 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     items
       ..clear()
       ..addAll(_itemsFrom(rows));
+  }
+
+  int? _previousTimelineRowId(int anchorRowId) {
+    final idx = _serverTimeline.indexWhere((e) => e.rowId == anchorRowId);
+    if (idx > 0) return _serverTimeline[idx - 1].rowId;
+    if (idx == 0) return null;
+    int? best;
+    for (final entry in _serverTimeline) {
+      if (entry.rowId < anchorRowId) best = entry.rowId;
+    }
+    return best;
+  }
+
+  Future<void> _loadOlderFromHistoryWindow(String id) async {
+    final anchor = items
+        .whereType<NgUserItem>()
+        .map((u) => u.rowId)
+        .whereType<int>()
+        .firstOrNull;
+    if (anchor == null) {
+      hasOlder = false;
+      return;
+    }
+    final prevRowId = _previousTimelineRowId(anchor);
+    if (prevRowId == null) {
+      if (!hasMoreTimeline) hasOlder = false;
+      return;
+    }
+    final body = await gateway.api.getMessagesAroundBytes(
+      id,
+      rowId: prevRowId,
+      limit: ngMessagesAroundLimit,
+      toolPreviewChars: ngToolOutputPreviewChars,
+    );
+    if (body == null || _disposed || storedId != id || !viewingHistoryWindow) {
+      return;
+    }
+    final prevPage = await ngDecodeMessagesAround(body);
+    if (_disposed || storedId != id || !viewingHistoryWindow) return;
+    kanban.observeHistoryRows(prevPage.messages);
+    final prevEnd =
+        prevPage.offset + max(prevPage.messages.length, prevPage.returned);
+    if (prevEnd >= _historyWindowOffset) {
+      final known = _rowIds.whereType<String>().toSet();
+      final unknown = prevPage.messages
+          .where((r) => r['id'] == null || !known.contains('${r['id']}'))
+          .toList();
+      _historyWindowOffset = prevPage.offset;
+      hasOlder = prevPage.hasOlder;
+      if (unknown.isNotEmpty) {
+        _rowIds.insertAll(0, unknown.map((r) => r['id']?.toString()));
+        items.insertAll(0, _itemsFrom(unknown));
+      }
+    } else {
+      // A turn longer than the page limit sits between the two pages; show
+      // the older bounded page cleanly instead of splicing across a gap.
+      _historyWindowOffset = prevPage.offset;
+      hasOlder = prevPage.hasOlder;
+      hasNewerHistory = true;
+      _rowIds
+        ..clear()
+        ..addAll(prevPage.messages.map((r) => r['id']?.toString()));
+      items
+        ..clear()
+        ..addAll(_itemsFrom(prevPage.messages));
+    }
   }
 
   /// Loads the page of rows before the oldest one shown, as Kyllene does
@@ -1355,6 +2129,10 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     loadingOlder = true;
     _changed();
     try {
+      if (viewingHistoryWindow) {
+        await _loadOlderFromHistoryWindow(id);
+        return;
+      }
       final offset = _rowIds.length + _olderShift;
       final guardLength = _rowIds.length;
       final guardShift = _olderShift;
@@ -1521,17 +2299,29 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         if (text.startsWith('[System:')) continue;
         reply?.open = false;
         reply = null;
-        final (body, files) = splitFileRefs(text);
-        final rawId = m['id'];
+        final publicText = publicAgentMentionText(text);
+        final (body, files) = splitFileRefs(publicText);
+        final rawId = m['id'] ?? m['row_id'];
+        final rowId = rawId is int && rawId > 0 ? rawId : null;
+        final isTruncated =
+            rowId != null &&
+            (m['content_truncated'] == true ||
+                m['truncated'] == true ||
+                m['ng_content_truncated'] == true);
+        final rawBytes = m['content_bytes'];
+        final rawChars = m['content_chars'];
         items.add(
           NgUserItem(
             _key('u'),
             body,
-            rowId: rawId is int && rawId > 0 ? rawId : null,
+            rowId: rowId,
             time: _time(m['timestamp']),
             steered: displayKind == 'steer',
             files: files,
-            fileReferenceText: text,
+            fileReferenceText: publicText,
+            truncated: isTruncated,
+            contentBytes: rawBytes is num ? rawBytes.toInt() : null,
+            contentChars: rawChars is num ? rawChars.toInt() : null,
           ),
         );
       } else if (role == 'assistant') {
@@ -1549,6 +2339,20 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         }
         if (text.trim().isNotEmpty) {
           reply.text = reply.text.isEmpty ? text : '${reply.text}\n\n$text';
+          final rawId = m['id'] ?? m['row_id'];
+          final rowId = rawId is int && rawId > 0 ? rawId : null;
+          if (rowId != null &&
+              (m['content_truncated'] == true ||
+                  m['truncated'] == true ||
+                  m['ng_content_truncated'] == true)) {
+            final rawBytes = m['content_bytes'];
+            final rawChars = m['content_chars'];
+            reply.truncatedRowId = rowId;
+            reply._truncatedSegment = text;
+            reply.truncated = true;
+            reply.contentBytes = rawBytes is num ? rawBytes.toInt() : null;
+            reply.contentChars = rawChars is num ? rawChars.toInt() : null;
+          }
         }
         reply.time = _time(m['timestamp']) ?? reply.time;
         final calls = m['tool_calls'];
@@ -1583,9 +2387,23 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         final id = m['tool_call_id']?.toString();
         final tool = id == null ? null : toolsById[id];
         if (tool != null) {
+          final rawId = m['id'] ?? m['row_id'];
+          final rowId = rawId is int && rawId > 0 ? rawId : null;
+          final isTruncated =
+              rowId != null &&
+              (m['content_truncated'] == true ||
+                  m['truncated'] == true ||
+                  m['ng_content_truncated'] == true ||
+                  text.length > ngStoredToolChars);
+          final rawBytes = m['content_bytes'];
+          final rawChars = m['content_chars'];
+          tool.rowId = rowId;
           tool.output = ngCapStored(text);
           tool.summary = _firstLine(text);
           tool.finishedAt = _time(m['timestamp']);
+          tool.truncated = isTruncated;
+          tool.contentBytes = rawBytes is num ? rawBytes.toInt() : null;
+          tool.contentChars = rawChars is num ? rawChars.toInt() : null;
         }
       }
     }
@@ -1615,9 +2433,47 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
 
   bool _isMine(StreamEvent event) {
     final id = event.sessionId;
-    if (id == null) return false;
-    return id == runtimeId || id == storedId;
+    if (id != null) {
+      if (id == runtimeId || id == storedId) return true;
+    }
+    if (event.type == 'approval.cancelled') {
+      final cancelled = ApprovalCancelledEvent.fromEvent(event);
+      if (cancelled == null) return false;
+      if (runtimeId != null &&
+          cancelled.sessionId.isNotEmpty &&
+          cancelled.sessionId == runtimeId) {
+        return true;
+      }
+      if (storedId != null &&
+          ((cancelled.storedSessionId.isNotEmpty &&
+                  cancelled.storedSessionId == storedId) ||
+              (cancelled.sessionId.isNotEmpty &&
+                  cancelled.sessionId == storedId))) {
+        return true;
+      }
+      return false;
+    }
+    if (event.type == 'session.reclaimed') {
+      final reclaimed = SessionReclaimedEvent.fromEvent(event);
+      if (reclaimed == null) return false;
+      // Only unbind when our live runtime is the exact runtime reclaimed,
+      // never a newly resumed successor for the same stored chat.
+      return runtimeId != null &&
+          reclaimed.sessionId.isNotEmpty &&
+          reclaimed.sessionId == runtimeId;
+    }
+    return false;
   }
+
+  /// True while the gateway is hydrating deferred resume history
+  /// (`session.resume_progress` with `status: "loading"`).
+  bool resumeHydrating = false;
+
+  /// Current `session.resume_progress` phase when [resumeHydrating] is true.
+  String? resumeHydrationPhase;
+
+  bool _hydratingResumeRows = false;
+  bool _rebindingReclaimed = false;
 
   // ── Catch-up (Kyllene's ChatSession.catchUp) ──────────────────────────
 
@@ -1669,6 +2525,31 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   static String? _frameEpoch(StreamEvent event) {
     final epoch = event.envelope['replay_epoch'];
     return epoch is String && epoch.isNotEmpty ? epoch : null;
+  }
+
+  @override
+  HelloReplayCursor? get helloReplayCursor {
+    final rt = runtimeId;
+    if (_disposed || rt == null || rt.isEmpty) return null;
+    final cursor = _cursor;
+    if (cursor != null) {
+      return HelloReplayCursor(
+        sessionId: rt,
+        lastSeen: cursor.sequence,
+        epoch: cursor.epoch,
+        profile: gateway.profile,
+      );
+    }
+    final lastSeq = _lastSeq;
+    if (lastSeq != null) {
+      return HelloReplayCursor(
+        sessionId: rt,
+        lastSeen: lastSeq,
+        epoch: _seqEpoch,
+        profile: gateway.profile,
+      );
+    }
+    return null;
   }
 
   /// Takes a canonical snapshot's watermark as the cursor: frames it covers
@@ -1847,26 +2728,54 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (rt != null && gateway.sessionAuthority) {
       final cursor = _cursor;
       if (cursor != null) {
-        try {
-          final known = gateway.openRequestIdsFor([rt, storedId]);
-          final reply = await gateway.call('session.events.since', {
-            'session_id': rt,
-            'replay_epoch': cursor.epoch,
-            'last_sequence': cursor.sequence,
-          });
-          missed = ngParseCanonicalReplay(
-            reply,
-            rt,
-            cursor.epoch,
-            cursor.sequence,
-          );
-          gateway.reconcileOpenRequests(
-            reply['open_requests'],
-            known: known,
-            listsPrompts: false,
-          );
-        } catch (_) {
-          missed = null; // replay unavailable, or the link went again
+        // Folded `client.hello` windows belong to the reconnect that produced
+        // them; a later foreground resume on the same socket discards any
+        // leftover window and reads live `session.events.since` instead.
+        final folded = gateway.takeFoldedReplay(rt);
+        if (!foreground && folded != null) {
+          final epochMismatch =
+              folded.replayEpoch.isNotEmpty &&
+              folded.replayEpoch != cursor.epoch;
+          if (folded.error == 'not_found' ||
+              folded.snapshotRequired ||
+              epochMismatch) {
+            // Mirror Desktop's json-rpc-gateway.ts:964,1065,1198: drop a gone
+            // or epoch-mismatched cursor so future reconnects stop presenting
+            // it, and never apply a replay window across an epoch boundary.
+            _dropCursor(true);
+            missed = null;
+          } else if (folded.error != null || folded.truncated) {
+            missed = null;
+          } else {
+            missed = ngParseCanonicalReplay(
+              folded.raw,
+              rt,
+              cursor.epoch,
+              cursor.sequence,
+            );
+          }
+        } else {
+          try {
+            final known = gateway.openRequestIdsFor([rt, storedId]);
+            final reply = await gateway.call('session.events.since', {
+              'session_id': rt,
+              'replay_epoch': cursor.epoch,
+              'last_sequence': cursor.sequence,
+            });
+            missed = ngParseCanonicalReplay(
+              reply,
+              rt,
+              cursor.epoch,
+              cursor.sequence,
+            );
+            gateway.reconcileOpenRequests(
+              reply['open_requests'],
+              known: known,
+              listsPrompts: false,
+            );
+          } catch (_) {
+            missed = null; // replay unavailable, or the link went again
+          }
         }
       }
     } else if (rt != null) {
@@ -1969,6 +2878,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       _withAuthority(snapshot);
       runtimeId = snapshot['session_id']?.toString() ?? runtimeId;
       running = snapshot['running'] == true;
+      _restoreTurnClock(snapshot);
       _withInfo(snapshot['info']);
       if (canonical) {
         _acceptSnapshot(snapshot);
@@ -2045,6 +2955,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       case 'message.start':
         // A new turn hasn't planned yet; the last plan is from before.
         final starting = !running;
+        if (starting) hostBrowserUse = null;
         todosLive = todosLive && running;
         running = true;
         _replyGap = false;
@@ -2053,19 +2964,21 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
           turnStartedAt ??= DateTime.now();
           _captureGitTurnBaseline();
         }
-        for (final item in items.whereType<NgUserItem>()) {
-          item.pending = false;
+        if (!viewingHistoryWindow) {
+          for (final item in items.whereType<NgUserItem>()) {
+            item.pending = false;
+          }
+          _openReply();
         }
-        _openReply();
       case 'message.delta':
         final chunk = s('text');
         if (chunk != null && chunk.isNotEmpty) {
-          _openReply().text += chunk;
+          if (!viewingHistoryWindow) _openReply().text += chunk;
           running = true;
           thinkingFrame = null;
         }
       case 'message.interim':
-        if (p['already_streamed'] != true) {
+        if (p['already_streamed'] != true && !viewingHistoryWindow) {
           final chunk = s('text');
           if (chunk != null && chunk.isNotEmpty) {
             _openReply().text += '$chunk\n\n';
@@ -2073,25 +2986,33 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         }
       case 'reasoning.delta' || 'reasoning.available':
         final chunk = s('text');
-        if (chunk != null) _openReply().reasoning += chunk;
+        if (chunk != null && !viewingHistoryWindow) {
+          _openReply().reasoning += chunk;
+        }
       case 'thinking.delta':
         final frame = s('text')?.trim();
         if (frame != null && frame.isNotEmpty) thinkingFrame = frame;
       case 'tool.start':
         final id = s('tool_id');
         if (id == null) return;
-        final reply = _openReply();
-        reply.tools.removeWhere((t) => t.id == id);
-        reply.tools.add(
-          NgTool(
-            id: id,
-            name: s('name') ?? 'tool',
-            detail: s('context') ?? s('preview') ?? ngArgsPreview(p['args']),
-            running: true,
-            input: ngCapStored(ngBoundedToolJson(s('args_text'), p['args'])),
-            startedAt: DateTime.now(),
-          ),
-        );
+        final toolName = s('name') ?? 'tool';
+        final toolDetail =
+            s('context') ?? s('preview') ?? ngArgsPreview(p['args']);
+        if (!viewingHistoryWindow) {
+          final reply = _openReply();
+          reply.tools.removeWhere((t) => t.id == id);
+          reply.tools.add(
+            NgTool(
+              id: id,
+              name: toolName,
+              detail: toolDetail,
+              running: true,
+              input: ngCapStored(ngBoundedToolJson(s('args_text'), p['args'])),
+              startedAt: DateTime.now(),
+            ),
+          );
+        }
+        _noteHostBrowserUse(toolName, toolDetail ?? '');
         running = true;
         thinkingFrame = null;
       case 'tool.generating':
@@ -2100,6 +3021,15 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       case 'tool.complete':
         final id = s('tool_id');
         if (id == null) return;
+        final result = p['result'];
+        if (viewingHistoryWindow) {
+          kanban.observeToolCall(
+            name: s('name') ?? 'tool',
+            args: p['args'],
+            result: result ?? s('result_text'),
+          );
+          break;
+        }
         NgTool? tool;
         for (final item in items.reversed) {
           if (item is NgAssistantItem) {
@@ -2119,7 +3049,6 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         tool.summary = s('summary') ?? tool.summary;
         final d = p['duration_s'];
         tool.durationSeconds = d is num ? d.toDouble() : tool.durationSeconds;
-        final result = p['result'];
         tool.output = ngCapStored(
           ngBoundedToolJson(
                 s('result_text'),
@@ -2139,6 +3068,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         final text = s('text');
         status = text == null || text.trim().isEmpty ? null : text;
       case 'session.usage':
+        promptCacheWarmUntil = NgUsage.cacheDeadline(p, promptCacheWarmUntil);
         usage = NgUsage.parse(p['usage']) ?? usage;
       case 'todo.updated':
         _withTodos(NgTodoList.parse(p));
@@ -2218,18 +3148,21 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         _finishTurn(failed: true);
       case 'message.complete' || 'turn.end':
         final live = running;
-        final reply = _openReply();
-        final text = s('text');
-        if (text != null &&
-            (reply.text.isEmpty || _replyGap && text.trim().isNotEmpty)) {
-          reply.text = text;
+        if (!viewingHistoryWindow) {
+          final reply = _openReply();
+          final text = s('text');
+          if (text != null &&
+              (reply.text.isEmpty || _replyGap && text.trim().isNotEmpty)) {
+            reply.text = text;
+          }
+          final u = NgUsage.parse(p['usage']);
+          if (u != null) {
+            reply.inputTokens = u.input;
+            reply.outputTokens = u.output;
+          }
+          reply.time = DateTime.now();
         }
-        final u = NgUsage.parse(p['usage']);
-        if (u != null) {
-          reply.inputTokens = u.input;
-          reply.outputTokens = u.output;
-        }
-        reply.time = DateTime.now();
+        promptCacheWarmUntil = NgUsage.cacheDeadline(p, promptCacheWarmUntil);
         final outcome = s('status');
         lastTurnFailed = outcome == 'error';
         lastTurnInterrupted = outcome == 'interrupted';
@@ -2241,7 +3174,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
             '${gateway.connection.id}|${storedId ?? runtimeId}',
           );
         }
-        unawaited(_adoptPersistedIds());
+        if (!viewingHistoryWindow) unawaited(_adoptPersistedIds());
       case 'turn.error':
         error = s('message') ?? ngL.ng_the_turn_failed;
         lastTurnFailed = true;
@@ -2253,6 +3186,79 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         if (id != null) {
           gateway.forgetRequest(id);
           if (request?.request.id == id) request = null;
+        }
+      case 'approval.cancelled':
+        final cancelled = ApprovalCancelledEvent.fromEvent(event);
+        final current = request;
+        if (cancelled != null &&
+            current != null &&
+            current.kind == NgRequestKind.approval &&
+            current.request.method == 'approval') {
+          final reqId = current.request.id;
+          final queueId = current.request.params['request_id']
+              ?.toString()
+              .trim();
+          final matches =
+              cancelled.requestIds.isEmpty ||
+              cancelled.requestIds.contains(reqId) ||
+              (queueId != null && cancelled.requestIds.contains(queueId));
+          if (matches) {
+            gateway.forgetRequest(reqId);
+            request = null;
+            gateway.noteChatActivityChanged();
+          }
+        }
+      case 'session.reclaimed':
+        final reclaimed = SessionReclaimedEvent.fromEvent(event);
+        if (reclaimed != null &&
+            runtimeId != null &&
+            reclaimed.sessionId == runtimeId) {
+          // Mirror Desktop's lifecycle.ts:197-239: drop the dead runtime and
+          // any prompt bound to it while keeping the visible transcript intact,
+          // then quietly re-bind from the stored session if connected.
+          runtimeId = null;
+          _executionGeneration = null;
+          _dropCursor(gateway.sessionAuthority);
+          _seqEpoch = null;
+          running = false;
+          resumeHydrating = false;
+          resumeHydrationPhase = null;
+          if (request != null) {
+            gateway.forgetRequest(request!.request.id);
+            request = null;
+          }
+          gateway.noteChatActivityChanged();
+          if (storedId != null && !_attaching && gateway.state.isConnected) {
+            unawaited(_rebindAfterReclaim());
+          }
+        }
+      case 'session.resume_progress':
+        final progress = SessionResumeProgressEvent.fromEvent(event);
+        if (progress == null) return;
+        switch (progress.status) {
+          case ResumePhaseStatus.loading:
+            resumeHydrating = true;
+            resumeHydrationPhase = progress.phase;
+          case ResumePhaseStatus.complete:
+            resumeHydrating = false;
+            resumeHydrationPhase = null;
+            final expected = progress.messageCount;
+            if (storedId != null &&
+                progress.phase == 'history' &&
+                expected != null &&
+                expected > _rowIds.length) {
+              unawaited(_hydrateAfterResumeComplete());
+            }
+          case ResumePhaseStatus.failed:
+            resumeHydrating = false;
+            resumeHydrationPhase = null;
+            error = progress.message ?? ngL.ng_h1ev_restore_history_failed;
+            // The gateway discards the failed live session entry
+            // (`session_registry.py:641`); drop the dead runtime binding.
+            runtimeId = null;
+            _executionGeneration = null;
+            _dropCursor(gateway.sessionAuthority);
+            running = false;
         }
       case 'btw.complete' || 'background.complete':
         // Desktop's dispatcher: the answer to /btw or /background arrives
@@ -2273,6 +3279,48 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         );
         if (identical(next, catalog)) return;
         catalog = next;
+      case 'preview.open':
+        final platform = AgentBrowserPlatform.instance;
+        if (platform.isParkedBuild) return;
+        final rawUrl = s('url') ?? '';
+        final label = (s('label') ?? '').trim();
+        final validated = AgentBrowserUrl.validate(rawUrl);
+        if (validated.uri == null) {
+          final msg = validated.error ?? 'Ares can only open web pages.';
+          _addNotice(msg);
+          break;
+        }
+        final targetUrl = validated.uri!.toString();
+        if (!platform.isSupportedPlatform) {
+          agentBrowserUnsupportedNotice = (url: targetUrl, label: label);
+          break;
+        }
+        if (!AgentBrowserPlatform.enabledNotifier.value) {
+          if (!_agentBrowserConsentDeclined) {
+            agentBrowserConsentPrompt = (url: targetUrl, label: label);
+          }
+          break;
+        }
+        agentBrowserConsentPrompt = null;
+        agentBrowserUnsupportedNotice = null;
+        unawaited(agentBrowser.openUrl(targetUrl, label: label));
+      case 'preview.close':
+        final closeUrl = s('url') ?? '';
+        if (agentBrowserConsentPrompt != null &&
+            AgentBrowserUrl.matchesCloseTarget(
+              closeUrl,
+              agentBrowserConsentPrompt!.url,
+            )) {
+          agentBrowserConsentPrompt = null;
+        }
+        if (agentBrowserUnsupportedNotice != null &&
+            AgentBrowserUrl.matchesCloseTarget(
+              closeUrl,
+              agentBrowserUnsupportedNotice!.url,
+            )) {
+          agentBrowserUnsupportedNotice = null;
+        }
+        agentBrowser.close(url: closeUrl);
       default:
         return;
     }
@@ -2283,8 +3331,13 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
           'error' ||
           'turn.error' ||
           'request.cancel' ||
+          'approval.cancelled' ||
+          'session.reclaimed' ||
+          'session.resume_progress' ||
           'connection.request' ||
           'connection.update' ||
+          'preview.open' ||
+          'preview.close' ||
           'message.start' ||
           'session.updated' ||
           'session.info' ||
@@ -2295,6 +3348,43 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         _changedNow();
       default:
         _changed();
+    }
+  }
+
+  /// Re-attaches a chat whose live runtime was reclaimed (`session.reclaimed`)
+  /// without discarding its rendered transcript or navigating away.
+  Future<void> _rebindAfterReclaim() async {
+    if (_disposed || _rebindingReclaimed || storedId == null) return;
+    _rebindingReclaimed = true;
+    try {
+      await _attach();
+    } catch (_) {
+      // Next interaction or reconnect will attach on demand.
+    } finally {
+      _rebindingReclaimed = false;
+    }
+  }
+
+  /// Fetches the hydrated transcript once `session.resume_progress` reports
+  /// `phase: "history", status: "complete"` with more rows than currently held.
+  Future<void> _hydrateAfterResumeComplete() async {
+    final id = storedId;
+    if (_disposed || _hydratingResumeRows || id == null) return;
+    _hydratingResumeRows = true;
+    try {
+      final limit = max(ngHistoryPage, _rowIds.length).clamp(1, 500);
+      final rows = await _fetchRows(id, limit: limit);
+      if (_disposed || storedId != id || rows.isEmpty) return;
+      final keepQueued = List.of(queued);
+      _setRows(rows, limit);
+      queued
+        ..clear()
+        ..addAll(keepQueued);
+      _changedNow();
+    } catch (_) {
+      // Keep the current transcript intact if the refresh fails.
+    } finally {
+      _hydratingResumeRows = false;
     }
   }
 
@@ -2884,6 +3974,9 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     }
   }
 
+  // Freeze identification with logical intent, including an uncertain retry.
+  final _mentionPrompts = <String, (String, String)>{};
+
   /// Sends [text] (and any [attachments]) as a new prompt. Returns whether
   /// the gateway accepted it; on failure the attachments stay with the
   /// message so Retry can send them again. A command's send/skill directive
@@ -2926,6 +4019,10 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (composerImageText != null &&
         (composerImageText.trim() != trimmed || shown.isNotEmpty)) {
       return false;
+    }
+    if (viewingHistoryWindow) {
+      await returnToLatest();
+      if (_disposed) return false;
     }
     final effectiveSubmissionId = submissionId ?? const Uuid().v4();
     final NgUserItem? item = hidden
@@ -3003,12 +4100,42 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
             await _upload(draft, queued, wireImages, checkOwner);
         if (ref != null) refs.add(ref);
       }
+      // Desktop's ordinary-chat middleware identifies agents for message_agent.
+      // Resolve only this gateway's fresh roster; never fan out the user's draft.
+      final retainedMention = _mentionPrompts[effectiveSubmissionId];
+      if (retainedMention != null && retainedMention.$1 != trimmed) {
+        throw const AgentMentionResolutionException();
+      }
+      var identified = retainedMention?.$2 ?? trimmed;
+      if (adopted == null &&
+          retainedMention == null &&
+          !hidden &&
+          fleetTarget == null &&
+          agentMentionTokens(
+            trimmed,
+          ).any((token) => !token.handle.contains(':')) &&
+          !trimmed.startsWith('/')) {
+        try {
+          final roster = await gateway.call('profiles.list', const {
+            'include_sessions': false,
+          });
+          identified = identifyAgentMentions(
+            trimmed,
+            roster,
+            activeProfile: gateway.profile,
+          );
+        } catch (_) {
+          throw const AgentMentionResolutionException();
+        }
+        checkOwner();
+        _mentionPrompts[effectiveSubmissionId] = (trimmed, identified);
+      }
       // Like Desktop and Kyllene: the file references first, then the text.
       final prompt =
           adopted?.entry.prompt ??
           [
             refs.join('\n'),
-            trimmed,
+            identified,
           ].where((part) => part.trim().isNotEmpty).join('\n\n');
       checkOwner();
       final attempt =
@@ -3031,6 +4158,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       final wireSubmissionId = item?.submissionId ?? effectiveSubmissionId;
       final explicitImages = adopted?.entry.wireImages ?? wireImages;
       _clearRetainedModelMutation();
+      _retainedUndoMutation = null;
       mayHaveSubmitted = true;
       final result = fleetTarget != null
           ? await fleetTarget.submitFleetText(prompt, wireSubmissionId)
@@ -3191,13 +4319,340 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       return;
     }
     try {
+      final holdQueue = canonical && parkLocalQueue && ownerSupportsQueueHold;
       await gateway.call('session.interrupt', {
         'session_id': id,
         if (canonical) 'execution_generation': generation,
+        if (holdQueue) 'hold_queue': true,
       });
     } catch (e) {
       error = ngL.ng_couldn_t_stop(_controlFailure(e));
       _changed();
+    }
+  }
+
+  /// Releases queued input held on the session owner after a Stop
+  /// (`prompt.resume_queue`, `canonical_sessions.py:399-401`).
+  ///
+  /// On a refusal the held state stays true so the Resume button remains
+  /// available to retry (`discard-lost-prompt.ts:33-34`). On `-32601` (older
+  /// gateway) hides the control quietly with no error noise.
+  Future<bool> resumeHeldQueue() async {
+    final id = runtimeId ?? storedId;
+    if (_disposed || resumingHeldQueue || id == null) return false;
+    resumingHeldQueue = true;
+    error = null;
+    _changedNow();
+    try {
+      final handle = await gateway.call('prompt.resume_queue', {
+        'session_id': id,
+      });
+      if (_disposed) return false;
+      _withAuthority(handle);
+      serverQueueHeld = false;
+      return true;
+    } on JsonRpcError catch (e) {
+      if (_disposed) return false;
+      if (ngIsMethodNotFound(e)) {
+        ownerSupportsQueueHold = false;
+        serverQueueHeld = false;
+        return false;
+      }
+      error = _controlFailure(e);
+      return false;
+    } catch (e) {
+      if (_disposed) return false;
+      error = _clean(e);
+      return false;
+    } finally {
+      if (!_disposed) {
+        resumingHeldQueue = false;
+        _changedNow();
+      }
+    }
+  }
+
+  static const _compactionMarkers = [
+    '[CONTEXT COMPACTION',
+    '[CONTEXT SUMMARY]:',
+    '[END OF PRIOR CONTEXT',
+  ];
+
+  static bool _isHumanUserTurn(Map<dynamic, dynamic> row) {
+    if (row['role'] != 'user') return false;
+    final displayKind = row['display_kind']?.toString() ?? '';
+    if (displayKind.isNotEmpty && displayKind != 'steer') return false;
+    final rowId = _authorityInt(row['row_id'] ?? row['id']);
+    if (rowId == null || rowId <= 0) return false;
+    if (row['archived'] == true) return false;
+    final content = row['content'];
+    if (content is String &&
+        _compactionMarkers.any((marker) => content.contains(marker))) {
+      return false;
+    }
+    return true;
+  }
+
+  static String _extractUndoText(Object? content) {
+    if (content is String) return content;
+    if (content is List) {
+      final buf = StringBuffer();
+      for (final part in content) {
+        if (part is String) {
+          buf.write(part);
+        } else if (part is Map) {
+          final type = part['type']?.toString();
+          final text = part['text'];
+          if ((type == 'text' ||
+                  type == 'input_text' ||
+                  type == 'output_text') &&
+              text is String) {
+            buf.write(text);
+          }
+        }
+      }
+      return buf.toString();
+    }
+    return '';
+  }
+
+  /// Drops the last [turnsBack] user turn(s) and everything after them.
+  ///
+  /// - On a canonical session authority (`gateway.sessionAuthority == true`),
+  ///   mirrors Desktop's `/undo` (`slash-session-commands.ts`): reads the
+  ///   authoritative snapshot (`session.resume`), derives the target durable
+  ///   `row_id`, and sends a revision- and generation-fenced `session.mutate`
+  ///   (`operation: 'rewind'`), retaining the derived request across lost
+  ///   replies.
+  /// - On a legacy gateway, sends `session.undo` (`contracts/sessions.py:450`)
+  ///   and hides cleanly on `-32601`.
+  Future<NgUndoOutcome> undoLastTurn({int turnsBack = 1}) async {
+    if (turnsBack < 1) {
+      return NgUndoOutcome(
+        NgUndoStatus.failed,
+        message: ngL.ng_h1se_undo_usage,
+      );
+    }
+    if (_disposed || undoing) {
+      return const NgUndoOutcome(NgUndoStatus.nothing);
+    }
+    if (running) {
+      return NgUndoOutcome(
+        NgUndoStatus.busy,
+        message: ngL.ng_h1se_undo_busy_running,
+      );
+    }
+    undoing = true;
+    error = null;
+    _changedNow();
+    try {
+      if (gateway.sessionAuthority) {
+        return await _undoCanonical(turnsBack: turnsBack);
+      }
+      return await _undoLegacy();
+    } finally {
+      if (!_disposed) {
+        undoing = false;
+        _changedNow();
+      }
+    }
+  }
+
+  Future<NgUndoOutcome> _undoCanonical({required int turnsBack}) async {
+    final id = storedId ?? runtimeId;
+    if (id == null) return const NgUndoOutcome(NgUndoStatus.nothing);
+
+    Map<String, dynamic> params;
+    String fallbackText = '';
+    final retained = _retainedUndoMutation;
+    if (retained != null && retained['session_id'] == id) {
+      // Replay the retained derived rewind verbatim after a lost reply so we
+      // never derive and undo a second turn.
+      params = retained;
+    } else {
+      final snapshot = await gateway.call('session.resume', {'session_id': id});
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      _withAuthority(snapshot);
+      runtimeId = snapshot['session_id']?.toString() ?? runtimeId;
+      final rawMessages = snapshot['messages'];
+      final turns = <Map<dynamic, dynamic>>[
+        if (rawMessages is List)
+          for (final row in rawMessages)
+            if (row is Map && _isHumanUserTurn(row)) row,
+      ];
+      if (turns.length < turnsBack) {
+        return const NgUndoOutcome(NgUndoStatus.nothing);
+      }
+      final target = turns[turns.length - turnsBack];
+      final targetRowId = _authorityInt(target['row_id'] ?? target['id']);
+      if (targetRowId == null || targetRowId <= 0) {
+        return const NgUndoOutcome(NgUndoStatus.nothing);
+      }
+      fallbackText = _extractUndoText(target['content']).trim();
+      final rev = _revision;
+      final gen = _executionGeneration;
+      if (rev == null || gen == null) {
+        return NgUndoOutcome(
+          NgUndoStatus.failed,
+          message: rev == null
+              ? ngL.ng_wire_revision_unavailable
+              : ngL.ng_wire_generation_unavailable,
+        );
+      }
+      params = <String, dynamic>{
+        'session_id': id,
+        'request_id': const Uuid().v4(),
+        'expected_revision': rev,
+        'expected_generation': gen,
+        'operation': 'rewind',
+        'payload': <String, dynamic>{'target_message_id': targetRowId},
+      };
+      _retainedUndoMutation = params;
+    }
+
+    try {
+      final receipt = await gateway.call('session.mutate', params);
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      _retainedUndoMutation = null;
+      _withAuthority(receipt);
+      final removed =
+          _authorityInt(receipt['rewound_count'] ?? receipt['removed']) ?? 0;
+      if (receipt['status'] == 'nothing' || removed <= 0) {
+        return const NgUndoOutcome(NgUndoStatus.nothing);
+      }
+      final targetMsg = receipt['target_message'];
+      final receiptText = targetMsg is Map
+          ? _extractUndoText(targetMsg['content']).trim()
+          : '';
+      final prefill = receiptText.isNotEmpty ? receiptText : fallbackText;
+
+      _dropLocalTrailingUserTurns(turnsBack);
+      await _reloadShownHistory();
+
+      String? rollbackHint;
+      final timestamp = targetMsg is Map ? targetMsg['timestamp'] : null;
+      final targetId = targetMsg is Map ? targetMsg['id'] : null;
+      if (timestamp is num && !_disposed) {
+        try {
+          final listed = await gateway.call('rollback.list', {
+            'session_id': id,
+            'undo_since': timestamp,
+            if (targetId is int) 'undo_message_id': targetId,
+          });
+          final hint = listed['undo_hint'];
+          if (hint is Map && hint['text'] is String) {
+            final text = (hint['text'] as String).trim();
+            if (text.isNotEmpty) rollbackHint = text;
+          }
+        } catch (_) {
+          // Advisory only: older owners refuse `undo_since`.
+        }
+      }
+      return NgUndoOutcome(
+        NgUndoStatus.undone,
+        removed: removed,
+        prefillText: prefill.isEmpty ? null : prefill,
+        rollbackHint: rollbackHint,
+      );
+    } on JsonRpcError catch (e) {
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      if (ngIsMethodNotFound(e)) {
+        _retainedUndoMutation = null;
+        undoUnsupported = true;
+        return const NgUndoOutcome(NgUndoStatus.unsupported);
+      }
+      final reason = e.reason ?? e.data['reason']?.toString();
+      if (reason != null && reason.isNotEmpty) {
+        // Any typed refusal wrote nothing: forget the retained rewind and adopt
+        // any fresh fences the owner named.
+        _retainedUndoMutation = null;
+        _withAuthority(e.data);
+      }
+      if (reason == 'session_busy') {
+        final compressing = e.data['field'] == 'compression';
+        return NgUndoOutcome(
+          NgUndoStatus.busy,
+          message: compressing
+              ? ngL.ng_h1se_undo_busy_compressing
+              : ngL.ng_h1se_undo_busy_running,
+        );
+      }
+      return NgUndoOutcome(NgUndoStatus.failed, message: _clean(e));
+    } catch (e) {
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      // Ambiguous transport failure: keep `_retainedUndoMutation` so a retry
+      // replays the same `request_id`.
+      return NgUndoOutcome(NgUndoStatus.failed, message: _clean(e));
+    }
+  }
+
+  Future<NgUndoOutcome> _undoLegacy() async {
+    final String runtime;
+    try {
+      runtime = await _ensureCommandSession();
+    } catch (e) {
+      return NgUndoOutcome(NgUndoStatus.failed, message: _clean(e));
+    }
+    if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+    final lastUser = items.whereType<NgUserItem>().lastOrNull;
+    final lastText = (lastUser?.sentText ?? lastUser?.text ?? '').trim();
+    try {
+      // `SessionUndoParams` / `SessionUndoResult` (`contracts/sessions.py:450-462`).
+      final result = await gateway.call('session.undo', {
+        'session_id': runtime,
+        'intent': 'undo',
+      });
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      final removed = _authorityInt(result['removed']) ?? 0;
+      if (removed <= 0) {
+        return const NgUndoOutcome(NgUndoStatus.nothing);
+      }
+      String? rollbackHint;
+      final hint = result['undo_hint'];
+      if (hint is Map && hint['text'] is String) {
+        final text = (hint['text'] as String).trim();
+        if (text.isNotEmpty) rollbackHint = text;
+      }
+      _dropLocalTrailingUserTurns(1);
+      await _reloadShownHistory();
+      return NgUndoOutcome(
+        NgUndoStatus.undone,
+        removed: removed,
+        prefillText: lastText.isEmpty ? null : lastText,
+        rollbackHint: rollbackHint,
+      );
+    } on JsonRpcError catch (e) {
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      if (ngIsMethodNotFound(e)) {
+        undoUnsupported = true;
+        return const NgUndoOutcome(NgUndoStatus.unsupported);
+      }
+      if (e.code == 4009) {
+        return NgUndoOutcome(
+          NgUndoStatus.busy,
+          message: e.message.trim().isNotEmpty
+              ? e.message.trim()
+              : ngL.ng_h1se_undo_busy_running,
+        );
+      }
+      return NgUndoOutcome(NgUndoStatus.failed, message: _clean(e));
+    } catch (e) {
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      return NgUndoOutcome(NgUndoStatus.failed, message: _clean(e));
+    }
+  }
+
+  void _dropLocalTrailingUserTurns(int turnsBack) {
+    var remaining = turnsBack;
+    for (var i = items.length - 1; i >= 0; i--) {
+      if (items[i] is NgUserItem) {
+        remaining--;
+        if (remaining == 0) {
+          items.removeRange(i, items.length);
+          _changedNow();
+          return;
+        }
+      }
     }
   }
 
@@ -3780,12 +5235,65 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   bool _answer(Map<String, dynamic> result) {
     final current = request;
     if (current == null) return false;
-    final ok = current.request.raw.respond(result);
+    var ok = current.request.raw.respond(result);
+    if (!ok &&
+        gateway.socket?.isConnected == true &&
+        !gateway.isRequestAnswerUnsupported) {
+      // Fallback for an open request whose original frame/socket was missed:
+      // proxy the response via `request.answer` (`prompt_voice.py:301`).
+      unawaited(
+        gateway.answerOpenRequest(id: current.request.id, result: result),
+      );
+      ok = true;
+    }
     gateway.forgetRequest(current.request.id);
     request = null;
     gateway.noteChatActivityChanged();
     _changed();
     return ok;
+  }
+
+  final Set<String> _acknowledgedApprovals = <String>{};
+  static const int _maxAcknowledgedApprovals = 128;
+
+  /// Sends `approval.received` (`prompt_voice.py:328`) once [visible] is
+  /// actually rendered on screen in the foreground, deduplicated per socket
+  /// epoch and approval request id. Local phone-use approvals and older
+  /// gateways (`-32601`) are skipped cleanly with no error noise.
+  Future<bool> acknowledgeApprovalVisible(NgInputRequest visible) async {
+    if (_disposed ||
+        !identical(request, visible) ||
+        visible.kind != NgRequestKind.approval ||
+        visible.request.method != 'approval' ||
+        PhoneToolRequestBroker.handles(visible.request) ||
+        gateway.isApprovalReceivedUnsupported) {
+      return false;
+    }
+    final sid = (visible.request.sessionId?.trim().isNotEmpty == true)
+        ? visible.request.sessionId!.trim()
+        : (runtimeId?.trim() ?? '');
+    final queueId = visible.request.params['request_id']?.toString().trim();
+    final reqId = (queueId != null && queueId.isNotEmpty)
+        ? queueId
+        : visible.request.id.trim();
+    if (sid.isEmpty || reqId.isEmpty) return false;
+    final epoch = gateway.socket?.socketEpoch ?? 0;
+    final key = '$epoch|$reqId';
+    if (!_acknowledgedApprovals.add(key)) return false;
+    while (_acknowledgedApprovals.length > _maxAcknowledgedApprovals) {
+      _acknowledgedApprovals.remove(_acknowledgedApprovals.first);
+    }
+    final ack = await gateway.acknowledgeApprovalReceived(
+      sessionId: sid,
+      requestId: reqId,
+    );
+    if (!ack &&
+        !_disposed &&
+        !gateway.isApprovalReceivedUnsupported &&
+        gateway.socket?.isConnected != true) {
+      _acknowledgedApprovals.remove(key);
+    }
+    return ack;
   }
 
   bool answerApproval(String choice, {NgInputRequest? expected}) {
@@ -3930,6 +5438,67 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   }
 
   bool cancelClarify() => _answer(const {});
+
+  String? clarifyAttachmentSessionId(NgInputRequest target) {
+    final explicit = target.request.sessionId?.trim();
+    if (explicit != null && explicit.isNotEmpty) return explicit;
+    final runtime = runtimeId?.trim();
+    if (runtime != null && runtime.isNotEmpty) return runtime;
+    return null;
+  }
+
+  bool canAttachToClarify(NgInputRequest target) {
+    if (_disposed || !draftOwnerCurrent) return false;
+    if (target.kind != NgRequestKind.clarify) return false;
+    if (!identical(request, target)) return false;
+    if (!identical(
+      gateway.openRequests[target.request.id]?.raw,
+      target.request.raw,
+    )) {
+      return false;
+    }
+    if (!gateway.canAttachFileNow) return false;
+    return clarifyAttachmentSessionId(target) != null;
+  }
+
+  Future<AttachmentUploadReceipt> attachToClarify({
+    required NgInputRequest target,
+    required AttachmentDraft draft,
+    required String dataUrl,
+  }) async {
+    if (!canAttachToClarify(target)) {
+      throw StateError(ngL.ng_gap_clarify_request_expired);
+    }
+    final sessionId = clarifyAttachmentSessionId(target)!;
+    final result = await gateway.callGuarded(
+      'file.attach',
+      {
+        'session_id': sessionId,
+        'name': draft.name,
+        'path': '',
+        'data_url': dataUrl,
+      },
+      timeout: const Duration(minutes: 2),
+      maySend: () => canAttachToClarify(target),
+    );
+    if (!canAttachToClarify(target)) {
+      throw StateError(ngL.ng_gap_clarify_request_expired);
+    }
+    final refText = result['ref_text']?.toString() ?? '';
+    final path = result['path']?.toString() ?? '';
+    if (result['attached'] != true ||
+        refText.trim().isEmpty ||
+        path.trim().isEmpty) {
+      throw StateError(ngL.ng_release_attachment_not_attached(draft.name));
+    }
+    final attachment = RemoteFileAttachment(
+      name: result['name']?.toString() ?? draft.name,
+      path: path,
+      refText: refText,
+      uploaded: result['uploaded'] == true,
+    );
+    return AttachmentUploadReceipt(refText: clarifyImageReference(attachment));
+  }
 
   bool answerValue(String value) => _answer({'value': value});
 
@@ -4254,6 +5823,9 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   @override
   void dispose() {
     _disposed = true;
+    _unregisterPreviewHandler?.call();
+    _unregisterPreviewHandler = null;
+    agentBrowser.dispose();
     gateway.unregisterChat(this);
     SystemSleepGate.instance.removeListener(_onSleepGate);
     SystemSleepGate.instance.releaseReconcile(this);
@@ -4337,7 +5909,13 @@ List<StreamEvent>? ngParseCanonicalReplay(
   if (reply['snapshot_required'] != false || reply['truncated'] != false) {
     return null;
   }
-  final replyEpoch = reply['replay_epoch'] ?? reply['epoch'];
+  final rawReplayEpoch = reply['replay_epoch'];
+  final rawLegacyEpoch = reply['epoch'];
+  final replyEpoch = rawReplayEpoch is String && rawReplayEpoch.isNotEmpty
+      ? rawReplayEpoch
+      : rawLegacyEpoch is String && rawLegacyEpoch.isNotEmpty
+      ? rawLegacyEpoch
+      : null;
   if (replyEpoch != epoch) return null;
   final latest = reply['last_sequence'] ?? reply['latest_seq'];
   final events = reply['events'];

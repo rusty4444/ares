@@ -8,6 +8,7 @@ import '../presentation/space_fill.dart';
 import '../theme/hermes_theme.dart';
 import '../composer/context_status.dart';
 import 'generation_speed.dart';
+import 'prompt_cache_status.dart';
 
 /// The context gauge: a pill-shaped track the height of the thinking-effort
 /// slider, filled to [value] with the same drifting starfield, in the
@@ -233,6 +234,10 @@ class ComposerContextStatus extends StatefulWidget {
     this.sessionSinceMs,
     this.nowMs,
     this.compact = false,
+    this.cacheStatus,
+    this.promptCacheWarmUntil,
+    this.cacheNow = DateTime.now,
+    this.meterDetail,
     this.showMenu = true,
     this.maxHeight = double.infinity,
   });
@@ -247,6 +252,10 @@ class ComposerContextStatus extends StatefulWidget {
   final int? nowMs;
   final ValueChanged<StatusBarLayout> onLayout;
   final bool compact;
+  final Widget? cacheStatus;
+  final DateTime? promptCacheWarmUntil;
+  final DateTime Function() cacheNow;
+  final Widget? meterDetail;
   final bool showMenu;
   final double maxHeight;
 
@@ -521,10 +530,19 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
     final expanded =
         _expanded ??
         (widget.layout.visible('context-usage') && !widget.compact);
+    final above =
+        widget.cacheStatus ??
+        (widget.promptCacheWarmUntil != null
+            ? PromptCacheStatus(
+                until: widget.promptCacheWarmUntil,
+                now: widget.cacheNow,
+              )
+            : null);
     final bar = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ?above,
         MergeSemantics(
           child: Semantics(
             button: true,
@@ -605,6 +623,7 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
             ),
           ),
         ),
+        ?widget.meterDetail,
         if (chips.isNotEmpty || widget.showMenu)
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,

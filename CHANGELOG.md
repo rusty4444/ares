@@ -21,6 +21,29 @@ Publication correction: tag v4.0.6 has no published APK assets; its release
 workflow failed the identity gate because the tag preceded the version bump.
 The paging change it names (#284) first ships in the published 4.0.7 APKs.
 
+## [5.3.0] - 2026-12-12
+
+Prepared release `5.3.0+6041` for Android, iOS, iPadOS, macOS and Windows;
+Linux source support is retained, not a new store publication. Android split
+codes `60411`–`60413` upgrade the delivered parity test code `60407`.
+Details and platform limits: [docs/releases/5.3.0.md](docs/releases/5.3.0.md).
+
+### Added and improved
+- **Room conversations:** live agent replies and public activity, a pinned composer,
+  incremental older history and a cursor-aware room-agent @ picker; safer Send recovery.
+- **Browser tools:** in-app Agent Browser annotations and chat pins, host-browser
+  live view and local zoom, with capability and privacy checks.
+- **Discover and administration:** skills/plugins catalogues, update checks,
+  MCP management, messaging and Cloud controls where the host supports them.
+- **Workspace:** searchable More/settings, grouped agents, transcript timeline and
+  references, session housekeeping, prompt-cache status and streaming voice.
+- **Retained capabilities:** model wheel, free/on-device models, embedded Tailscale
+  setup and phone-use features retain their platform, build and permission limits.
+  Keyboard, maths, clarification attachments and recovery also improve.
+
+These notes cover the cumulative feature source since 5.2.4, including all
+5.3.0 testing candidates. Preparation does not mean submitted, approved or live.
+
 ## [5.2.4] - 2026-12-10
 
 Release `5.2.4+6031` for Android, iOS, macOS, Windows and Linux. Details:

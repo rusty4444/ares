@@ -41,6 +41,7 @@ part 'profile_dashboard_transport.dart';
 part 'host_dashboard_transport.dart';
 part 'host_terminal_socket.dart';
 part 'kanban_dashboard_transport.dart';
+part 'browser_view_dashboard_transport.dart';
 part 'genui_dashboard_transport.dart';
 
 /// The API server answered `session_not_found` for this exact stored id.
@@ -420,6 +421,85 @@ class ConnectionManager {
     );
   }
 
+  // Only this manager can commit/discard IDs it staged. No SavedConnection
+  // metadata is published before native enrollment and gateway authentication.
+  final Map<String, GatewayUrl> _tailnetBootstraps = {};
+
+  Future<SavedConnection> stageTailnetBootstrap(
+    GatewayUrl url,
+    TailnetConnectionSettings settings, {
+    required String authKey,
+    required bool Function() isCurrent,
+  }) async {
+    if (!settings.enabled || !isCurrent()) {
+      throw StateError('Bootstrap expired');
+    }
+    final id = 'tailnet-${_uuid.v4()}';
+    final connection = SavedConnection(
+      id: id,
+      label: url.host,
+      host: url.host,
+      port: url.port,
+      apiKey: '',
+      useHttps: url.isHttps,
+      singleLogin: true,
+      signInMethod: 'none',
+      desktopGatewayUrl: url.value,
+      dashboardPortOverride: url.port,
+      dashboardPrefix: url.pathPrefix.isEmpty ? null : url.pathPrefix,
+      tailnetEnabled: true,
+    );
+    await _withSavedListTransaction([], () async {
+      if (!isCurrent() ||
+          getConnections().any(
+            (c) =>
+                GatewayUrl.tryParse(
+                  c.desktopGatewayUrl ?? c.baseUrl,
+                )?.canonical ==
+                url.canonical,
+          )) {
+        throw StateError('Gateway already exists or bootstrap expired');
+      }
+      _tailnetBootstraps[id] = url;
+      try {
+        await _tailnetSettings.write(id, settings, authKey: authKey);
+        if (!isCurrent()) throw StateError('Bootstrap expired');
+      } catch (_) {
+        _tailnetBootstraps.remove(id);
+        await _tailnetSettings.clear(id);
+        rethrow;
+      }
+    });
+    return connection;
+  }
+
+  bool tailnetBootstrapCommitted(String id) =>
+      !_tailnetBootstraps.containsKey(id) &&
+      getConnections().any((c) => c.id == id);
+
+  Future<void> clearTailnetBootstrapKey(String id) =>
+      _withSavedListTransaction([], () async {
+        if (!_tailnetBootstraps.containsKey(id)) {
+          throw StateError('Bootstrap expired');
+        }
+        final stored = await _tailnetSettings.read(id);
+        await _tailnetSettings.write(id, stored.settings, clearAuthKey: true);
+        if (!_tailnetBootstraps.containsKey(id)) {
+          await _tailnetSettings.clear(id);
+          throw StateError('Bootstrap expired');
+        }
+      });
+
+  Future<void> discardTailnetBootstrap(String id) async {
+    // Revoke before waiting behind a held commit/secure write.
+    if (_tailnetBootstraps.remove(id) == null) return;
+    await _withSavedListTransaction([], () async {
+      if (!getConnections().any((c) => c.id == id)) {
+        await _tailnetSettings.clear(id);
+      }
+    });
+  }
+
   Future<TailnetStoredSettings> readTailnetSettings(String connectionId) =>
       _tailnetSettings.read(connectionId);
 
@@ -691,6 +771,8 @@ class ConnectionManager {
     Map<String, String> customHeaders = const <String, String>{},
     bool clearDeploymentToken = false,
     bool clearCustomHeaders = false,
+    String? tailnetBootstrapId,
+    bool Function()? isCurrent,
   }) async {
     if (signInMethod == SavedConnection.localDeviceSignInMethod) {
       throw ArgumentError(
@@ -708,6 +790,35 @@ class ConnectionManager {
             GatewayUrl.tryParse(c.desktopGatewayUrl ?? '')?.canonical ==
                 url.canonical,
       );
+      bool currentOwner() =>
+          (isCurrent?.call() ?? true) &&
+          (tailnetBootstrapId == null ||
+              (_tailnetBootstraps[tailnetBootstrapId]?.canonical ==
+                      url.canonical &&
+                  !getConnections().any(
+                    (c) =>
+                        c.id != tailnetBootstrapId &&
+                        GatewayUrl.tryParse(
+                              c.desktopGatewayUrl ?? c.baseUrl,
+                            )?.canonical ==
+                            url.canonical,
+                  ) &&
+                  TailnetRuntime.instance.service?.activeConnectionId ==
+                      tailnetBootstrapId));
+      if (!currentOwner() ||
+          (tailnetBootstrapId != null && existingIndex >= 0)) {
+        throw StateError('Bootstrap expired or gateway already exists');
+      }
+      if (tailnetBootstrapId != null) {
+        final settings = await _tailnetSettings.read(tailnetBootstrapId);
+        final service = TailnetRuntime.instance.service;
+        if (!settings.settings.enabled ||
+            settings.hasAuthKey ||
+            service?.activeConnectionId != tailnetBootstrapId ||
+            !currentOwner()) {
+          throw StateError('Bootstrap transport is not ready');
+        }
+      }
       final cleanProfile = profile?.trim();
       final user = username?.trim();
       final pass = password?.trim();
@@ -728,7 +839,12 @@ class ConnectionManager {
                       ? current[existingIndex].deploymentToken
                       : null));
       final base = SavedConnection(
-        id: existingIndex >= 0 ? current[existingIndex].id : _uuid.v4(),
+        id: existingIndex >= 0
+            ? current[existingIndex].id
+            : tailnetBootstrapId ?? _uuid.v4(),
+        tailnetEnabled:
+            tailnetBootstrapId != null ||
+            (existingIndex >= 0 && current[existingIndex].tailnetEnabled),
         label: (label?.trim().isNotEmpty ?? false)
             ? label!.trim()
             : existingIndex >= 0
@@ -771,6 +887,12 @@ class ConnectionManager {
                       ? current[existingIndex].fleetKind
                       : null),
       );
+      if (base.tailnetEnabled &&
+          TailnetRuntime.unsupportedReason(base) != null) {
+        throw StateError(
+          'Sign-in is incompatible with the Tailscale transport',
+        );
+      }
       final previousCredentials = existingIndex >= 0
           ? _ConnectionCredentials.fromConnection(current[existingIndex])
           : const _ConnectionCredentials(apiKey: '', dashboardPassword: null);
@@ -785,8 +907,16 @@ class ConnectionManager {
         nextCredentials: _ConnectionCredentials.fromConnection(base),
         connections: current,
         previousConnections: previousConnections,
+        isCurrent: isCurrent == null && tailnetBootstrapId == null
+            ? null
+            : currentOwner,
+        onCommitted: tailnetBootstrapId == null
+            ? null
+            : () {
+                _tailnetBootstraps.remove(tailnetBootstrapId);
+              },
       );
-      saved = base;
+      saved = _rebindSavedSnapshot(base);
     });
     return saved;
   }
@@ -854,7 +984,7 @@ class ConnectionManager {
         previousConnections: previousConnections,
         isCurrent: isCurrent,
       );
-      saved = next;
+      saved = _rebindSavedSnapshot(next);
     });
     return saved;
   }
@@ -1220,6 +1350,32 @@ class ConnectionManager {
     }
   });
 
+  static SavedConnection _rebindSavedSnapshot(SavedConnection c) =>
+      SavedConnection(
+        id: c.id,
+        label: c.label,
+        host: c.host,
+        port: c.port,
+        apiKey: c.apiKey,
+        useHttps: c.useHttps,
+        gatewayPrefix: c.gatewayPrefix,
+        dashboardPrefix: c.dashboardPrefix,
+        dashboardProxied: c.dashboardProxied,
+        desktopGatewayUrl: c.desktopGatewayUrl,
+        dashboardPortOverride: c.dashboardPortOverride,
+        dashboardUsername: c.dashboardUsername,
+        dashboardPassword: c.dashboardPassword,
+        gatewayProfile: c.gatewayProfile,
+        clientCertificate: c.clientCertificate,
+        singleLogin: c.singleLogin,
+        signInMethod: c.signInMethod,
+        fleetKind: c.fleetKind,
+        fleetReconnect: c.fleetReconnect,
+        tailnetEnabled: c.tailnetEnabled,
+        customHeaders: c.customHeaders,
+        deploymentToken: c.deploymentToken,
+      );
+
   Future<T> _withSavedListTransaction<T>(
     Iterable<String> pendingIds,
     Future<T> Function() action,
@@ -1387,6 +1543,7 @@ class ConnectionManager {
     bool Function()? isCurrent,
     Future<void> Function()? clearExtra,
     Future<void> Function()? restoreExtra,
+    void Function()? onCommitted,
   }) async {
     await _withConnectionMutation([connectionId], () async {
       var metadataAttempted = false;
@@ -1409,6 +1566,9 @@ class ConnectionManager {
         metadataAttempted = true;
         await _saveAll(connections);
         requireCurrent();
+        // Publish lease handoff at the verified commit point, not after the
+        // best-effort certificate sweep (which may await unrelated file I/O).
+        onCommitted?.call();
       } catch (_) {
         try {
           await _writeAndVerifyCredentials(connectionId, previousCredentials);
@@ -2924,6 +3084,7 @@ class DashboardClient {
   String? _token;
   String? _cookie;
   String? _staleBearer;
+  DateTime _renewedAhead = DateTime.fromMillisecondsSinceEpoch(0);
   int _authGeneration = 0;
   // In-flight auth requests, shared so concurrent /api calls trigger a single
   // login / token fetch instead of a thundering herd (the dashboard
@@ -2937,6 +3098,10 @@ class DashboardClient {
 
   /// Operator-supplied per-gateway HTTP headers, applied to every request.
   final Map<String, String> _customHeaders;
+
+  /// The connection signs in through the browser flow (bearer tokens). With
+  /// no stored sign-in there is nothing else to try: it has to sign in again.
+  final bool _browserSignIn;
 
   /// The deployment token in use, or null when not configured.
   String? get deploymentToken => _deploymentToken;
@@ -2964,9 +3129,11 @@ class DashboardClient {
     ClientCertificateConfig? clientCertificate,
     String? deploymentToken,
     Map<String, String> customHeaders = const <String, String>{},
+    bool browserSignIn = false,
     TlsClientFactory tlsClientFactory = const TlsClientFactory(),
     http.Client? httpClient,
   }) : _proxied = proxied,
+       _browserSignIn = browserSignIn,
        _upgradeClient = (() =>
            tlsClientFactory.createHttpClient(clientCertificate)),
        _username = username,
@@ -3011,6 +3178,7 @@ class DashboardClient {
       clientCertificate: connection.clientCertificate,
       deploymentToken: connection.deploymentToken,
       customHeaders: connection.customHeaders,
+      browserSignIn: connection.usesBrowserSignIn,
       tlsClientFactory: effectiveFactory,
       httpClient: httpClient,
     );
@@ -3079,6 +3247,7 @@ class DashboardClient {
       'POST',
       Uri.parse('$_baseUrl/auth/password-login'),
       headers: {
+        ..._customHeaders,
         'Content-Type': 'application/json',
         ...HermesSignInVault.instance.accessHeadersFor(Uri.parse(_baseUrl)),
       },
@@ -3147,7 +3316,10 @@ class DashboardClient {
     final res = await _authRequest(
       'GET',
       Uri.parse('$_baseUrl/'),
-      headers: HermesSignInVault.instance.accessHeadersFor(Uri.parse(_baseUrl)),
+      headers: {
+        ..._customHeaders,
+        ...HermesSignInVault.instance.accessHeadersFor(Uri.parse(_baseUrl)),
+      },
     );
     if (res.statusCode != 200) {
       throw DashboardAuthUnavailableException(
@@ -3179,8 +3351,30 @@ class DashboardClient {
         _baseUrl,
         client: _http,
         expiredAccessToken: stale,
+        customHeaders: _customHeaders,
       );
       // The gateway turned the refresh down: the user must sign in again.
+      if (session == null) throw const DashboardHttpException(401);
+    } else if (session.isExpiring &&
+        DateTime.now().difference(_renewedAhead) > NativeSession.renewAhead) {
+      // At most once per window: a phone whose clock runs ahead sees every
+      // fresh token as expiring and must not renew on each request.
+      _renewedAhead = DateTime.now();
+      // Renew ahead of the expiry, as Hermes Desktop does, so no request has
+      // to be refused first: the workspace reads never replay after a 401.
+      final current = session;
+      try {
+        session = await vault.refresh(
+          _baseUrl,
+          client: _http,
+          expiredAccessToken: current.accessToken,
+          customHeaders: _customHeaders,
+        );
+      } on SocketException {
+        // Could not renew right now. The token may still be good for this
+        // request, and a 401 leads back here if it is not.
+        session = current;
+      }
       if (session == null) throw const DashboardHttpException(401);
     }
     return 'Bearer ${session.accessToken}';
@@ -3216,6 +3410,10 @@ class DashboardClient {
     if (_proxied) {
       return {..._customHeaders, ...access, 'Content-Type': 'application/json'};
     }
+    // The browser sign-in is gone (expired, or its refresh was turned down).
+    // The homepage token below only exists on an ungated loopback dashboard,
+    // so trying it would report an unreachable dashboard instead of the truth.
+    if (_browserSignIn) throw const DashboardHttpException(401);
     if (_usesPasswordAuth) {
       return {
         ..._customHeaders,
@@ -3244,9 +3442,10 @@ class DashboardClient {
     bool retried = false,
     bool Function()? maySend,
   }) async {
+    if (maySend != null && !maySend()) throw StateError('Request superseded');
     final authGeneration = _authGeneration;
     final headers = await _authHeaders();
-    // Search consent may have been revoked while signing in or after a 401.
+    // Search consent or owner admission may have been revoked while signing in or after a 401.
     if (maySend != null && !maySend()) throw StateError('Request superseded');
     final uri = Uri.parse(
       '$_baseUrl/api/$endpoint',
@@ -4386,17 +4585,28 @@ class DashboardClient {
   ///
   /// [profile] names another profile on this gateway (an agent's own list);
   /// null reads the connection's selected profile.
-  Future<FallbackConfig> getFallbackConfig({String? profile}) async {
+  Future<FallbackConfig> getFallbackConfig({
+    String? profile,
+    bool Function()? isCurrent,
+  }) async {
+    void checkCurrent() {
+      if (isCurrent?.call() == false) {
+        throw const FormatException('Stale fallback read');
+      }
+    }
+
+    checkCurrent();
     await _requireRawFallbackConfig(profile: profile);
-    return FallbackConfig.fromConfig(
-      await apiGet(
-        'config',
-        queryParameters: {
-          ...?(profile == null ? _modelQuery() : {'profile': profile}),
-          'include_defaults': 'false',
-        },
-      ),
+    checkCurrent();
+    final config = await apiGet(
+      'config',
+      queryParameters: {
+        ...?(profile == null ? _modelQuery() : {'profile': profile}),
+        'include_defaults': 'false',
+      },
     );
+    checkCurrent();
+    return FallbackConfig.fromConfig(config);
   }
 
   /// Only this chain is writable here. In particular, do not round-trip main,
@@ -4423,8 +4633,22 @@ class DashboardClient {
     return response['ok'] == true;
   }
 
-  Future<Map<String, dynamic>> getAuxiliaryModels() =>
-      apiGet('model/auxiliary', queryParameters: _modelQuery());
+  Future<Map<String, dynamic>> getAuxiliaryModels({
+    String? profile,
+    bool Function()? isCurrent,
+  }) async {
+    if (isCurrent?.call() == false) {
+      throw const FormatException('Stale auxiliary read');
+    }
+    final result = await apiGet(
+      'model/auxiliary',
+      queryParameters: profile == null ? _modelQuery() : {'profile': profile},
+    );
+    if (isCurrent?.call() == false) {
+      throw const FormatException('Stale auxiliary read');
+    }
+    return result;
+  }
 
   // Model routes default to the dashboard launch profile when omitted.
   // Scope discovery and read-back too, without changing generic HTTP/auth.

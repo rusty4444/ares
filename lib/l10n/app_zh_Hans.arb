@@ -1,4 +1,11 @@
 {
+  "whats_new_530_rooms": "房间以实时智能体对话打开，提供公开活动、固定输入框、更早的历史记录和房间智能体 @ 选择器。",
+  "whats_new_530_browser": "使用智能体浏览器浏览，将页面标注加入聊天，并在本地缩放主机浏览器视图。",
+  "whats_new_530_discover": "发现技能和插件，管理 MCP 服务器，并通过更清晰的重试提示检查更新。",
+  "whats_new_530_workspace": "搜索“更多”和设置，整理智能体聊天，通过引用和时间线浏览长对话。",
+  "whats_new_530_voice": "网关支持时可使用流式听写和语音回复，并提供语音播放备用方式。",
+  "whats_new_530_models": "浏览免费模型并监测可用性；设备端模型仍取决于设备和构建版本。",
+  "whats_new_530_tailnet": "原生组件可用时，可设置内嵌 Tailscale 连接。",
   "attachment_audio_failed": "无法播放此音频。格式或编解码器可能不受支持，或超出了预览大小限制。请重试，或保存、分享原始文件。",
   "attachment_audio_seek": "音频位置",
   "@@locale": "zh_Hans",
@@ -1545,6 +1552,7 @@
   "ng_signing_in": "正在登录…",
   "ng_waiting_for_the_browser": "正在等待浏览器…",
   "ng_sign_in_with_browser": "使用浏览器登录",
+  "ng_sign_in_use_default_browser": "改用默认浏览器",
   "ng_finish_signing_in_on_the_page": "请在打开的页面上完成登录。完成后 Hermes 会自动返回。",
   "ng_use_a_different_gateway": "使用其他网关",
   "ng_same_wi_fi_or_local_network": "同一 Wi-Fi 或本地网络",
@@ -1620,6 +1628,11 @@
   "ng_starred": "已加星标",
   "ng_recent": "最近",
   "ng_more": "更多",
+  "ng_more_search": "搜索更多功能",
+  "ng_more_search_empty": "没有匹配的项目",
+  "ng_history_line": "历史记录线",
+  "ng_history_line_right": "右侧",
+  "ng_history_line_left": "左侧",
   "ng_archived_chats": "已归档聊天",
   "ng_projects": "项目",
   "ng_chats_grouped_by_project_and_workspace": "按项目和工作区分组的聊天",
@@ -7837,5 +7850,1962 @@
   "ng_desktop_local_sideload_subtitle": "注册此电脑上已有的 .gguf 文件，尽可能不进行复制。",
   "ng_desktop_local_sideload_button": "导入 GGUF",
   "ng_desktop_local_sideload_success": "已导入 {model}",
-  "ng_desktop_local_catalog_engine_hint": "{count, plural, other{安装最新版 Hermes 及其模型引擎后，将再显示 {count} 个模型。}}"
+  "ng_desktop_local_catalog_engine_hint": "{count, plural, other{安装最新版 Hermes 及其模型引擎后，将再显示 {count} 个模型。}}",
+  "ng_room_send_unsupported": "此网关不支持房间消息。请更新网关，然后重新检查。",
+  "ng_room_send_denied": "网关拒绝了这条房间消息。请检查连接权限，然后重新检查。",
+  "ng_room_send_owner_unreachable": "管理此房间的网关没有响应。请检查其可用状态，然后重新检查。",
+  "ng_room_send_worker_unavailable": "房间执行进程不可用。请让网关管理员检查该进程，然后重新检查。房间的控制状态并不代表执行进程已就绪。",
+  "ng_room_send_runtime_required": "房间执行进程不可用。请让网关管理员检查该进程，然后重新检查。",
+  "ng_room_send_account_denied": "网关拒绝了这条房间消息。请检查连接权限和所选账号，然后重新检查。",
+  "ng_room_send_approval_pending": "房间正在等待批准。请查看待处理操作，然后重新检查。",
+  "ng_room_send_room_missing": "此房间已不可用。请在发送前重新检查房间。",
+  "ng_room_send_unconfirmed": "网关无法确认这条房间消息。请在重试前重新检查房间。",
+  "ng_room_send_not_admitted": "此次尝试未被接收处理。草稿和文件均已保留。",
+  "ng_room_send_unknown_kept": "尚未确认送达。草稿和文件均已保留。重试会使用相同的消息 ID，而不会新建消息。",
+  "ng_room_send_rpc_code": "{explanation}（RPC {code}）",
+  "ng_room_execution_problem": "房间执行时报告了问题。请重新检查房间状态。",
+  "ng_host_browser_zoom_in": "放大",
+  "ng_host_browser_zoom_out": "缩小",
+  "ng_host_browser_zoom_reset": "重置为完整显示",
+  "ng_host_browser_title": "主机浏览器",
+  "ng_host_browser_more_subtitle": "查看 Hermes 在自己电脑上使用的浏览器",
+  "ng_host_browser_not_installed_title": "此 Hermes 尚未设置",
+  "ng_host_browser_not_installed_body": "此 Hermes 服务器需要 ares_browser_view 插件。请将它复制到服务器的插件文件夹，启用后重启控制面板。",
+  "ng_host_browser_open_guide": "打开设置指南",
+  "ng_host_browser_not_configured_title": "此 Hermes 上没有浏览器",
+  "ng_host_browser_not_configured_body": "此 Hermes 配置文件未配置 Camofox 浏览器（CAMOFOX_URL）。",
+  "ng_host_browser_unreachable_title": "浏览器没有响应",
+  "ng_host_browser_unreachable_body": "Hermes 无法连接其 Camofox 浏览器。请确认它正在 Hermes 的电脑上运行。",
+  "ng_host_browser_no_tabs_title": "没有打开的页面",
+  "ng_host_browser_no_tabs_body": "Hermes 用浏览器工具打开页面后，会显示在这里。",
+  "ng_host_browser_error_title": "无法加载主机浏览器",
+  "ng_host_browser_untitled": "无标题页面",
+  "ng_host_browser_pages": "打开的页面",
+  "ng_host_browser_control": "控制",
+  "ng_host_browser_control_off": "仅观看。开启后可在页面中点按、滚动和输入。",
+  "ng_host_browser_control_on": "你的点按和输入会发送到 Hermes 电脑上的浏览器。Hermes 可能同时在使用它。",
+  "ng_host_browser_picture_of": "{title} 的实时画面",
+  "ng_host_browser_address_hint": "网址",
+  "ng_host_browser_go": "前往",
+  "ng_host_browser_type_hint": "在页面中输入",
+  "ng_host_browser_send_text": "发送文字",
+  "ng_host_browser_back": "后退",
+  "ng_host_browser_forward": "前进",
+  "ng_host_browser_reload": "重新加载",
+  "ng_host_browser_press_key": "按下 {key}",
+  "ng_host_browser_tab_closed": "该页面已关闭。",
+  "ng_host_browser_address_refused": "只能打开网址（http 或 https）。",
+  "ng_host_browser_input_refused": "浏览器未接受该操作。",
+  "ng_sidebar_agents_setting_title": "在侧边栏显示智能体",
+  "ng_sidebar_agents_setting_subtitle": "在最近聊天上方列出智能体、群聊和智能体会话",
+  "ng_sidebar_agents_expand": "展开智能体分区",
+  "ng_sidebar_agents_collapse": "收起智能体分区",
+  "ng_sidebar_agents_open_menu": "打开智能体",
+  "ng_sidebar_order": "侧边栏顺序",
+  "ng_sidebar_groups_first": "群组优先",
+  "ng_sidebar_agents_first": "智能体优先",
+  "ng_sidebar_agents_group_chats": "群聊",
+  "ng_sidebar_agents_sessions": "智能体会话",
+  "ng_sidebar_agents_show_all": "显示全部（{count}）",
+  "ng_sidebar_agents_show_less": "收起部分",
+  "ng_sidebar_agents_loading": "正在加载智能体…",
+  "ng_sidebar_agents_empty": "暂无智能体",
+  "ng_sidebar_agents_load_failed": "无法加载智能体",
+  "ng_agent_browser_title": "智能体浏览器",
+  "ng_agent_browser_settings_subtitle": "允许 Hermes 在你观看的同时于 Ares 内打开并操作网页",
+  "ng_agent_browser_search_terms": "智能体 浏览器 webview 预览 点击 输入 自动化",
+  "ng_agent_browser_settings_desc": "Hermes 可在你观看的同时于 Ares 内打开网页、读取内容并进行点击或输入。网页运行在此设备上 Ares 独立的浏览器存储中。Hermes 永远不会看到密码或银行卡字段，且你可随时接管。",
+  "ng_agent_browser_not_available_linux": "Linux 上不可用",
+  "ng_agent_browser_clear_data": "清除浏览数据",
+  "ng_agent_browser_clear_data_subtitle": "移除此设备上智能体浏览器保存的 Cookie 与站点存储",
+  "ng_agent_browser_clear_data_confirm_title": "清除智能体浏览器数据？",
+  "ng_agent_browser_clear_data_confirm_body": "这会退出你在智能体浏览器中登录的网站，并移除此设备上的 Cookie 和本地存储。",
+  "ng_agent_browser_clear_data_done": "已清除智能体浏览器数据",
+  "ng_agent_browser_hermes_driving": "Hermes 正在操作",
+  "ng_agent_browser_user_control": "由你控制",
+  "ng_agent_browser_take_over": "接管",
+  "ng_agent_browser_hand_back": "交回控制",
+  "ng_agent_browser_take_over_hint": "接管后即可交互",
+  "ng_agent_browser_back": "后退",
+  "ng_agent_browser_forward": "前进",
+  "ng_agent_browser_reload": "重新加载",
+  "ng_agent_browser_stop": "停止加载",
+  "ng_agent_browser_open_external": "在系统浏览器中打开",
+  "ng_agent_browser_close": "关闭智能体浏览器",
+  "ng_agent_browser_collapse": "最小化智能体浏览器",
+  "ng_agent_browser_expand": "打开智能体浏览器",
+  "ng_agent_browser_url_hint": "输入网址",
+  "ng_agent_browser_edit_url": "编辑地址",
+  "ng_agent_browser_activity_title": "智能体活动",
+  "ng_agent_browser_activity_empty": "此页面尚无智能体操作。",
+  "ng_agent_browser_consent_title": "Hermes 想在 Ares 中打开页面",
+  "ng_agent_browser_consent_body": "开启智能体浏览器，让 Hermes 可以在聊天旁打开并操作网页。密码与银行卡字段保持隐藏，你可随时接管。",
+  "ng_agent_browser_consent_turn_on": "开启智能体浏览器",
+  "ng_agent_browser_consent_not_now": "暂不",
+  "ng_agent_browser_linux_notice": "智能体浏览器在 Linux 上不可用。",
+  "ng_agent_browser_empty_hint": "在上方输入网址以登录或浏览，准备好后再交回给 Hermes。",
+  "ng_agent_browser_open_menu": "打开智能体浏览器",
+  "ng_agent_browser_enable_prompt_title": "开启智能体浏览器？",
+  "ng_agent_browser_enable_and_open": "开启并打开",
+  "ng_agent_browser_dismiss": "关闭",
+  "ng_agent_browser_act_clicked": "点击了“{target}”",
+  "ng_agent_browser_act_typed": "输入到“{target}”",
+  "ng_agent_browser_act_hovered": "悬停在“{target}”",
+  "ng_agent_browser_act_pressed": "按下了“{target}”",
+  "ng_agent_browser_act_scrolled": "滚动了页面",
+  "ng_agent_browser_act_read": "读取了页面",
+  "ng_host_browser_chat_setting_title": "在聊天中显示主机浏览器",
+  "ng_host_browser_chat_setting_subtitle": "Hermes 使用它自己电脑上的浏览器时，在消息框上方显示一个横条。轻点即可观看。",
+  "ng_host_browser_dock_open": "查看主机浏览器",
+  "ng_host_browser_dock_using": "Hermes 正在使用浏览器",
+  "ng_host_browser_install": "安装到此服务器",
+  "ng_host_browser_install_confirm_title": "安装主机浏览器插件？",
+  "ng_host_browser_install_confirm_body": "Ares 会请这台 Hermes 服务器从 github.com/rusty4444/ares 下载 ares_browser_view 插件并启用。该插件添加 Ares 读取浏览器画面的页面，位于仪表盘自身的登录之后。它不添加工具，也不会改变模型的任何行为。",
+  "ng_host_browser_installing": "正在安装…",
+  "ng_host_browser_install_failed": "插件未能安装。",
+  "ng_host_browser_restart_title": "已安装，重启后完成",
+  "ng_host_browser_restart_body": "插件已在服务器上，但这台 Hermes 只在启动时加载它。请在“主机”中重启网关，然后回到这里。重启会中断正在进行的聊天。",
+  "ng_host_browser_open_host": "打开“主机”",
+  "ng_host_browser_setup_link": "在服务器上设置",
+  "ng_server_plugins_title": "服务器插件",
+  "ng_server_plugins_more_subtitle": "在你的 Hermes 上安装 Ares 功能所需的插件",
+  "ng_server_plugins_intro": "这些插件运行在你的 Hermes 服务器上。Ares 会请 Hermes 下载并启用插件；在你确认之前不会安装任何内容。",
+  "ng_server_plugins_restart_note": "如果插件安装后无法使用，请在“主机”中重启网关。重启会中断正在进行的聊天。",
+  "ng_server_plugins_state_on": "已安装",
+  "ng_server_plugins_state_off": "已安装，未启用",
+  "ng_server_plugins_state_missing": "未安装",
+  "ng_server_plugins_enable": "启用",
+  "ng_server_plugins_confirm_title": "安装 {name}？",
+  "ng_server_plugins_confirm_body": "Ares 会请这台 Hermes 服务器从 {source} 下载 {name} 并启用。",
+  "ng_server_plugins_installed": "{name} 已安装。",
+  "ng_server_plugins_unavailable": "这台 Hermes 不支持从 Ares 列出或安装插件。",
+  "ng_server_plugins_also_needed": "还需要",
+  "ng_server_plugins_host_browser_for": "主机浏览器：显示 Hermes 在它自己电脑上使用的浏览器。",
+  "ng_server_plugins_camofox_for": "Hermes 操控的浏览器，主机浏览器显示的就是它。",
+  "ng_server_plugins_camofox_note": "一台 Camofox 浏览器服务器，并在 Hermes 服务器上设置 CAMOFOX_URL。",
+  "ng_server_plugins_mobile_push_for": "通过 UnifiedPush 发送后台通知。",
+  "ng_server_plugins_mobile_push_note": "服务器上的签名密钥和设置。请参阅推送设置指南。",
+  "ng_server_plugins_connector_for": "为推送通知配对此设备。",
+  "ng_server_plugins_connector_note": "连接器可以访问的推送中继，例如 Ares 推送中继。",
+  "ng_server_plugins_relay_for": "把连接器的通知送到 Ares。",
+  "ng_server_plugins_relay_note": "中继服务本身，需在服务器上用 Ares 仓库中的 install.sh 启动。",
+  "ng_server_plugins_phone_for": "聊天在此服务器而非手机上运行时的手机操作。",
+  "ng_server_plugins_phone_note": "支持客户端工具的 Hermes。较旧的服务器需要手机操作指南中的补丁。",
+  "ng_sidebar_agent_sessions_show": "显示 {name} 的会话",
+  "ng_sidebar_agent_sessions_hide": "隐藏 {name} 的会话",
+  "ng_room_settings": "群聊设置",
+  "ng_room_image_section": "群聊头像",
+  "ng_room_image_choose": "选择图片",
+  "ng_room_image_use_faces": "使用成员头像",
+  "ng_room_image_device_only": "此图片仅保存在当前设备上。",
+  "ng_room_image_too_large": "图片过大，请选择小于 15 MB 的图片。",
+  "ng_room_image_unreadable": "无法读取该图片，请选择 PNG、JPEG、WebP 或 GIF。",
+  "ng_room_image_save_failed": "无法保存群聊头像。",
+  "ng_room_name_section": "群聊名称",
+  "ng_room_name_save": "保存名称",
+  "ng_room_name_saved": "群聊已重命名。",
+  "ng_room_context_section": "群聊上下文",
+  "ng_room_context_optional": "可选",
+  "ng_room_purpose_label": "用途",
+  "ng_room_purpose_hint": "这个群聊用于什么",
+  "ng_room_notes_label": "共享备注",
+  "ng_room_notes_hint": "每位成员都应了解的背景信息",
+  "ng_room_who_replies": "由谁回复",
+  "ng_room_routing_everyone": "所有人",
+  "ng_room_routing_lead": "负责人",
+  "ng_room_routing_auto": "自动",
+  "ng_room_lead_label": "负责成员",
+  "ng_room_lead_required": "请选择一位负责成员。",
+  "ng_room_context_next_message": "成员将从下一条消息开始看到这些更改。",
+  "ng_room_context_save": "保存上下文",
+  "ng_room_context_saved": "群聊上下文已保存。",
+  "ng_room_context_create_failed": "群聊已创建，但无法保存上下文：{error}",
+  "ng_room_members_section": "成员",
+  "ng_room_members_idle_note": "仅当群聊空闲时才能更改成员。",
+  "ng_room_members_peer_locked": "来自其他网关的智能体将保留在此群聊中。",
+  "ng_room_members_save": "保存成员",
+  "ng_room_members_saved": "群聊成员已更新。",
+  "ng_room_changed_reloaded": "此群聊已发生变化，已重新加载最新设置。",
+  "ng_room_disband_section": "危险操作",
+  "ng_room_disband": "解散群聊",
+  "ng_room_disband_hint": "解散将永久关闭此群聊并停止其任务。",
+  "ng_room_disband_confirm_title": "解散“{name}”？",
+  "ng_room_disband_confirm_body": "此操作永久生效且无法撤销，群聊中所有正在运行的任务都会被停止。",
+  "ng_room_disbanded": "群聊已解散。",
+  "ng_room_options": "{name} 的选项",
+  "ng_room_no_server_settings": "此 Hermes 服务器不支持从 Ares 修改群聊设置。",
+  "ng_h1se_inbox_title": "收件箱",
+  "ng_h1se_inbox_running": "运行中",
+  "ng_h1se_inbox_unread": "未读",
+  "ng_h1se_inbox_unread_count": "{count} 条未读",
+  "@ng_h1se_inbox_unread_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_inbox_no_preview": "暂无预览",
+  "ng_h1se_inbox_empty_title": "收件箱为空",
+  "ng_h1se_inbox_empty_body": "设置为投递到收件箱的定时任务运行结果将显示在这里。",
+  "ng_h1se_inbox_load_failed": "无法加载收件箱",
+  "ng_h1se_inbox_mark_read": "标为已读",
+  "ng_h1se_inbox_mark_unread": "标为未读",
+  "ng_h1se_inbox_mark_read_failed": "无法更新已读状态",
+  "ng_h1se_inbox_search_hint": "筛选收件箱运行",
+  "ng_h1se_inbox_refresh": "刷新收件箱",
+  "ng_h1se_hk_title": "会话整理",
+  "ng_h1se_hk_subtitle": "统计、批量删除、按时间清理、导出和导入",
+  "ng_h1se_hk_stats_section": "存储统计",
+  "ng_h1se_hk_stat_total": "总计",
+  "ng_h1se_hk_stat_active": "活跃",
+  "ng_h1se_hk_stat_archived": "已归档",
+  "ng_h1se_hk_stat_messages": "消息数",
+  "ng_h1se_hk_actions_section": "维护操作",
+  "ng_h1se_hk_delete_empty": "删除空聊天（{count}）",
+  "@ng_h1se_hk_delete_empty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_delete_empty_none": "没有可删除的空聊天",
+  "ng_h1se_hk_delete_empty_confirm_title": "删除 {count} 个空聊天？",
+  "@ng_h1se_hk_delete_empty_confirm_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_delete_empty_confirm_body": "这将永久删除 {count} 个已结束的空聊天。活跃和已归档聊天会保留。",
+  "@ng_h1se_hk_delete_empty_confirm_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_deleted_empty_result": "已删除 {count} 个空聊天。",
+  "@ng_h1se_hk_deleted_empty_result": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_prune": "清理旧聊天",
+  "ng_h1se_hk_prune_subtitle": "删除早于指定天数的已结束聊天",
+  "ng_h1se_hk_prune_days_label": "早于（天）",
+  "ng_h1se_hk_prune_include_archived": "包含已归档聊天",
+  "ng_h1se_hk_prune_preview": "查看匹配数量",
+  "ng_h1se_hk_prune_invalid_days": "请输入至少 1 天。",
+  "ng_h1se_hk_prune_none_matched": "没有符合该期限的已结束聊天。",
+  "ng_h1se_hk_prune_confirm_title": "清理 {count} 个聊天？",
+  "@ng_h1se_hk_prune_confirm_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_prune_confirm_body": "将永久删除 {count} 个早于 {days} 天的已结束聊天。",
+  "@ng_h1se_hk_prune_confirm_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_prune_confirm_skipped": "将跳过 {skipped} 个活跃聊天。",
+  "@ng_h1se_hk_prune_confirm_skipped": {
+    "placeholders": {
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_prune_done": "已清理 {count} 个聊天。",
+  "@ng_h1se_hk_prune_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_import": "导入聊天（JSON）",
+  "ng_h1se_hk_import_subtitle": "将导出的会话 JSON 文件恢复到此配置档案",
+  "ng_h1se_hk_import_done": "已导入 {imported} 个聊天（跳过 {skipped} 个）。",
+  "@ng_h1se_hk_import_done": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_import_invalid": "该文件不是有效的会话 JSON 导出文件。",
+  "ng_h1se_hk_export_chat": "导出聊天为 JSON",
+  "ng_h1se_hk_export_saved": "已将聊天导出为 JSON。",
+  "ng_h1se_hk_chats_section": "聊天",
+  "ng_h1se_hk_select_all": "全选",
+  "ng_h1se_hk_clear_selection": "清除",
+  "ng_h1se_hk_delete_selected": "删除所选（{count}）",
+  "@ng_h1se_hk_delete_selected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_bulk_confirm_title": "删除 {count} 个聊天？",
+  "@ng_h1se_hk_bulk_confirm_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_bulk_confirm_body": "将永久删除所选的 {count} 个聊天。",
+  "@ng_h1se_hk_bulk_confirm_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_bulk_deleted": "已删除 {count} 个聊天。",
+  "@ng_h1se_hk_bulk_deleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_bulk_deleted_with_skipped": "已删除 {deleted} 个聊天（跳过 {skipped} 个活跃聊天）。",
+  "@ng_h1se_hk_bulk_deleted_with_skipped": {
+    "placeholders": {
+      "deleted": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_hk_unavailable": "会话整理不可用",
+  "ng_h1se_hk_unavailable_body": "此 Hermes 服务器不支持会话整理接口。",
+  "ng_h1se_hk_load_failed": "无法加载会话整理数据",
+  "ng_h1se_undo_last_turn": "撤销上一轮",
+  "ng_h1se_undo_done": "已撤销上一轮（移除 {count} 条消息）。",
+  "@ng_h1se_undo_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_undo_nothing": "没有可撤销的内容。",
+  "ng_h1se_undo_usage": "用法：/undo [N]（正整数轮数）。",
+  "ng_h1se_undo_busy_running": "请先停止当前回复，再执行撤销。",
+  "ng_h1se_undo_busy_compressing": "正在执行 /compress，请在完成后再撤销。",
+  "ng_h1se_queue_held_banner": "停止后队列已暂停",
+  "ng_h1se_queue_held_count": "停止后队列已暂停（{count} 条等待中）",
+  "@ng_h1se_queue_held_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1se_queue_resume": "恢复队列",
+  "ng_h1se_queue_resumed": "队列已恢复。",
+  "ng_h1se_queue_held_subtitle": "排队消息将保持暂停，直到你恢复队列或发送新消息。",
+  "ng_h1tt_show_all": "显示全部",
+  "ng_h1tt_show_all_with_size": "显示全部 ({size})",
+  "@ng_h1tt_show_all_with_size": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1tt_loading_full_message": "正在加载完整消息…",
+  "ng_h1tt_full_message_failed": "无法加载完整消息",
+  "ng_h1tt_retry": "重试",
+  "ng_h1tt_load_more_prompts": "加载更多提问",
+  "ng_h1tt_viewing_earlier_history": "正在查看较早记录",
+  "ng_h1tt_jump_to_latest": "跳至最新",
+  "ng_h1tt_timeline_count": "已加载 {loaded}/{total} 条提问",
+  "@ng_h1tt_timeline_count": {
+    "placeholders": {
+      "loaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1tt_timeline_loading_page": "正在跳转至提问…",
+  "ng_h1tt_timeline_jump_failed": "无法加载该段对话记录",
+  "ng_h1tt_sticky_prompt_label": "跳转至提问：{preview}",
+  "@ng_h1tt_sticky_prompt_label": {
+    "placeholders": {
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1tt_timeline_rail_label": "对话时间线",
+  "ng_h1tt_timeline_marker_label": "第 {index}/{total} 条提问：{preview}",
+  "@ng_h1tt_timeline_marker_label": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1tt_timeline_position": "{index} / {total}",
+  "@ng_h1tt_timeline_position": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1pa_search_hint": "搜索命令或粘贴会话 ID",
+  "ng_h1pa_cache_warm": "提示词缓存有效：剩余 {time}",
+  "@ng_h1pa_cache_warm": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1pa_cache_cold": "提示词缓存已失效",
+  "ng_h1pa_turn_time": "本轮耗时：{time}",
+  "@ng_h1pa_turn_time": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_remove_server_title": "移除 {name}？",
+  "@ng_h1ad_mcp_remove_server_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_remove_server_body": "这将从此配置文件的 MCP 服务器中移除 {name}。",
+  "@ng_h1ad_mcp_remove_server_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_sign_in": "登录",
+  "ng_h1ad_mcp_oauth_title": "登录到 {name}",
+  "@ng_h1ad_mcp_oauth_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_oauth_starting": "正在启动 OAuth 登录...",
+  "ng_h1ad_mcp_oauth_waiting": "请在浏览器中完成登录，然后返回此处。",
+  "ng_h1ad_mcp_oauth_open_browser": "在浏览器中打开",
+  "ng_h1ad_mcp_oauth_browser_failed": "无法自动打开浏览器。请手动打开此链接：",
+  "ng_h1ad_mcp_oauth_approved": "已登录到 {name}。",
+  "@ng_h1ad_mcp_oauth_approved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_oauth_approved_tools": "已登录到 {name}（可用 {count} 个工具）。",
+  "@ng_h1ad_mcp_oauth_approved_tools": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ad_mcp_oauth_failed": "登录失败：{error}",
+  "@ng_h1ad_mcp_oauth_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_oauth_timeout": "等待浏览器授权超时。",
+  "ng_h1ad_mcp_oauth_cancelled": "已取消登录。",
+  "ng_h1ad_mcp_tool_filter": "工具过滤",
+  "ng_h1ad_mcp_tool_filter_title": "{name} 的工具过滤",
+  "@ng_h1ad_mcp_tool_filter_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_filter_mode": "过滤模式",
+  "ng_h1ad_mcp_filter_all": "全部工具",
+  "ng_h1ad_mcp_filter_include": "仅包含列出的工具",
+  "ng_h1ad_mcp_filter_exclude": "排除列出的工具",
+  "ng_h1ad_mcp_filter_names_label": "工具名称（每行一个或以逗号分隔）",
+  "ng_h1ad_mcp_filter_load_tools": "加载服务器工具",
+  "ng_h1ad_mcp_filter_summary_include": "包含：{count}",
+  "@ng_h1ad_mcp_filter_summary_include": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ad_mcp_filter_summary_exclude": "排除：{count}",
+  "@ng_h1ad_mcp_filter_summary_exclude": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ad_mcp_plugin_badge": "插件：{plugin}",
+  "@ng_h1ad_mcp_plugin_badge": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_oauth_badge": "OAuth",
+  "ng_h1ad_mcp_error_not_removed": "未能移除服务器。",
+  "ng_h1ad_mcp_error_oauth_missing": "网关未返回 OAuth 流程。",
+  "ng_h1ad_mcp_error_invalid_auth_url": "网关返回了无效的授权链接。",
+  "ng_h1ad_mcp_error_filter_not_saved": "未能保存工具过滤设置。",
+  "ng_h1ad_ts_api_keys": "API 密钥",
+  "ng_h1ad_ts_api_keys_note": "密钥仅支持写入，绝不会读回到应用中。",
+  "ng_h1ad_ts_key_set": "已配置",
+  "ng_h1ad_ts_key_not_set": "未设置",
+  "ng_h1ad_ts_key_hint_replace": "输入新值以替换",
+  "ng_h1ad_ts_key_hint_enter": "输入 API 密钥",
+  "ng_h1ad_ts_save_keys": "保存 API 密钥",
+  "ng_h1ad_ts_keys_saved": "已保存 API 密钥。",
+  "ng_h1ad_ts_model_section": "模型",
+  "ng_h1ad_ts_model_label": "生成模型",
+  "ng_h1ad_ts_model_saved": "模型已更新。",
+  "ng_h1ad_ts_error_enter_key": "请至少输入一个 API 密钥。",
+  "ng_h1ad_ts_error_toggle_failed": "未能更新工具集。",
+  "ng_h1ad_ts_error_keys_not_saved": "未能保存 API 密钥。",
+  "ng_h1ad_ts_error_choose_model": "请选择一个模型。",
+  "ng_h1ad_ts_error_model_not_saved": "未能保存模型。",
+  "ng_h1ad_hub_check_updates": "检查更新",
+  "ng_h1ad_hub_checking_updates": "正在检查更新...",
+  "ng_h1ad_hub_updates_available": "有 {count} 个技能更新可用",
+  "@ng_h1ad_hub_updates_available": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ad_hub_no_updates": "所有技能中心技能均为最新版本。",
+  "ng_h1ad_hub_update_badge": "有可用更新",
+  "ng_h1ad_hub_section_title": "Skills Hub",
+  "ng_h1ad_hub_tab_official": "官方目录",
+  "ng_h1ad_hub_tab_search": "搜索技能中心",
+  "ng_h1ad_hub_source_label": "来源",
+  "ng_h1ad_hub_source_all": "全部来源",
+  "ng_h1ad_hub_source_rate_limited": "{label}（受速率限制）",
+  "@ng_h1ad_hub_source_rate_limited": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_hub_search_label": "搜索技能",
+  "ng_h1ad_hub_search_button": "搜索",
+  "ng_h1ad_hub_featured": "精选",
+  "ng_h1ad_hub_no_results": "未找到匹配的技能。",
+  "ng_h1ad_hub_empty_official": "未找到官方可选技能。",
+  "ng_h1ad_hub_timed_out": "部分来源超时：{sources}",
+  "@ng_h1ad_hub_timed_out": {
+    "placeholders": {
+      "sources": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_hub_preview": "预览",
+  "ng_h1ad_hub_preview_loading": "正在加载技能预览...",
+  "ng_h1ad_hub_preview_files": "文件（{count}）",
+  "@ng_h1ad_hub_preview_files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ad_hub_preview_empty_md": "此技能没有 SKILL.md 内容。",
+  "ng_h1ad_hub_installed": "已安装",
+  "ng_h1ad_hub_uninstall_title": "卸载 {name}？",
+  "@ng_h1ad_hub_uninstall_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_hub_uninstall_body": "这将从此配置文件中移除技能中心技能 {name}。",
+  "@ng_h1ad_hub_uninstall_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_hub_uninstall": "卸载",
+  "ng_h1ad_hub_error_preview_missing": "未返回技能预览。",
+  "ng_h1ad_mcp_edit_config": "编辑配置",
+  "ng_h1ad_mcp_config_title": "MCP 配置",
+  "ng_h1ad_mcp_config_hint": "编辑 config.yaml 中的 mcp_servers 部分。插件提供的服务器单独管理。",
+  "ng_h1ad_mcp_config_loading": "正在加载配置...",
+  "ng_h1ad_mcp_config_save": "保存",
+  "ng_h1ad_mcp_config_saving": "正在保存...",
+  "ng_h1ad_mcp_config_discard_title": "放弃未保存的更改？",
+  "ng_h1ad_mcp_config_discard_body": "你对 MCP 配置的更改尚未保存。",
+  "ng_h1ad_mcp_config_keep_editing": "继续编辑",
+  "ng_h1ad_mcp_config_discard": "放弃",
+  "ng_h1ad_mcp_config_parse_error": "第 {line} 行第 {column} 列的 JSON 无效：{error}",
+  "@ng_h1ad_mcp_config_parse_error": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_config_root_object": "配置必须是 JSON 对象。",
+  "ng_h1ad_mcp_config_wrap_server": "请将服务器条目放入 mcpServers 下并指定服务器名称。",
+  "ng_h1ad_mcp_config_wrapper_object": "mcpServers 必须是将服务器名称映射到配置的 JSON 对象。",
+  "ng_h1ad_mcp_config_entry_name_empty": "每个 MCP 服务器都必须有非空名称。",
+  "ng_h1ad_mcp_config_entry_object": "服务器“{name}”必须是 JSON 对象。",
+  "@ng_h1ad_mcp_config_entry_object": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_config_redacted_notice": "加载时部分凭据值已脱敏（{fields}）。保存前请将每个脱敏值替换为真实密钥或环境变量引用。",
+  "@ng_h1ad_mcp_config_redacted_notice": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_config_redacted_refuse": "无法保存脱敏的凭据值（{fields}）。请将其替换为真实密钥或环境变量引用。",
+  "@ng_h1ad_mcp_config_redacted_refuse": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1ad_mcp_error_config_not_saved": "MCP 配置未能保存。",
+  "ng_h1ad_mcp_error_redacted_credentials": "无法保存脱敏的凭据值。请将其替换为真实密钥或环境变量引用。",
+  "ng_h1ad_skill_new": "新建技能",
+  "ng_h1ad_skill_create_title": "新建技能",
+  "ng_h1ad_skill_create_hint": "为此配置文件创建本地 SKILL.md。",
+  "ng_h1ad_skill_name_label": "名称",
+  "ng_h1ad_skill_name_hint": "my-skill",
+  "ng_h1ad_skill_category_label": "分类（可选）",
+  "ng_h1ad_skill_category_hint": "devops",
+  "ng_h1ad_skill_description_label": "描述",
+  "ng_h1ad_skill_description_helper": "简短的触发说明（默认索引限制 60 个字符，最多 1024 个字符）。",
+  "ng_h1ad_skill_body_label": "说明（SKILL.md 正文）",
+  "ng_h1ad_skill_create_button": "创建技能",
+  "ng_h1ad_skill_creating": "正在创建...",
+  "ng_h1ad_skill_discard_title": "放弃新建技能？",
+  "ng_h1ad_skill_discard_body": "你的技能草稿尚未创建。",
+  "ng_h1ad_skill_err_name_required": "请输入技能名称。",
+  "ng_h1ad_skill_err_name_too_long": "技能名称最多 {max} 个字符。",
+  "@ng_h1ad_skill_err_name_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ad_skill_err_name_invalid": "请使用小写字母、数字、连字符、点号和下划线，并以字母或数字开头。",
+  "ng_h1ad_skill_err_category_too_long": "分类最多 {max} 个字符。",
+  "@ng_h1ad_skill_err_category_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ad_skill_err_category_invalid": "分类必须是由小写字母、数字、连字符、点号和下划线组成的单个名称。",
+  "ng_h1ad_skill_err_description_required": "请输入描述。",
+  "ng_h1ad_skill_err_description_too_long": "描述最多 {max} 个字符。",
+  "@ng_h1ad_skill_err_description_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ad_skill_err_body_required": "请输入技能说明。",
+  "ng_h1ad_skill_err_content_too_long": "SKILL.md 内容超过 {max} 个字符。",
+  "@ng_h1ad_skill_err_content_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ad_skill_error_not_created": "未能创建技能。",
+  "ng_h1cr_remove_reference": "移除 {label}",
+  "@ng_h1cr_remove_reference": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cr_mention_session_meta": "关联历史对话",
+  "ng_h1cr_no_matching_sessions": "没有匹配的对话",
+  "ng_h1cr_untitled_chat": "未命名对话",
+  "ng_h1cr_add_to_chat": "添加到对话",
+  "ng_h1ev_restoring_history": "正在恢复聊天记录…",
+  "ng_h1ev_restore_history_failed": "无法恢复聊天记录。",
+  "ng_h1vs_streaming_dictation_live": "实时转写",
+  "ng_h1vs_streaming_tts_speaking": "正在实时朗读",
+  "ng_h1vs_stop_speaking": "停止朗读",
+  "ng_h1ba_annotate_button": "批注",
+  "ng_h1ba_annotate_stop": "停止批注",
+  "ng_h1ba_annotate_banner_hint": "点按元素或拖拽选框以添加标记",
+  "ng_h1ba_annotate_add_to_chat": "添加到聊天 ({count})",
+  "@ng_h1ba_annotate_add_to_chat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ba_annotate_pin_area": "区域 ({width}×{height})",
+  "@ng_h1ba_annotate_pin_area": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ba_annotate_remove_pin": "移除标记 {number}",
+  "@ng_h1ba_annotate_remove_pin": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ba_annotate_pin_dialog_title": "标记 {number}",
+  "@ng_h1ba_annotate_pin_dialog_title": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ba_annotate_note_hint": "为 Hermes 添加批注说明…",
+  "ng_h1ba_annotate_save_note": "保存",
+  "ng_h1ba_annotate_cap_reached": "已达到标记上限 ({max})",
+  "@ng_h1ba_annotate_cap_reached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1ba_annotate_no_screenshot_platform": "此平台不支持区域截图",
+  "ng_h1ba_annotate_no_screenshot_secret": "已跳过截图（包含敏感字段）",
+  "ng_h1ba_annotate_no_screenshot_failed": "截图不可用",
+  "ng_h1ba_annotate_added_to_chat": "已添加到聊天草稿",
+  "ng_h1ba_annotate_failed": "无法启动批注模式",
+  "ng_h1ba_annotate_done": "完成",
+  "ng_h1ba_annotate_no_screenshot_zoom": "已跳过截图（页面缩放或视口不匹配）",
+  "ng_h1mg_wa_setup_title": "通过二维码关联 WhatsApp",
+  "ng_h1mg_wa_setup_subtitle": "在此配置文件中使用二维码配对 WhatsApp",
+  "ng_h1mg_wa_mode_label": "WhatsApp 模式",
+  "ng_h1mg_wa_mode_bot": "专用机器人",
+  "ng_h1mg_wa_mode_self_chat": "自聊模式",
+  "ng_h1mg_wa_allowed_users_label": "允许的电话号码（可选，用逗号分隔）",
+  "ng_h1mg_wa_reset_session": "替换现有 WhatsApp 会话",
+  "ng_h1mg_wa_start": "开始二维码配对",
+  "ng_h1mg_wa_cancel": "取消配对",
+  "ng_h1mg_wa_starting": "正在启动 WhatsApp 配对…",
+  "ng_h1mg_wa_installing": "正在安装 WhatsApp 桥接组件…",
+  "ng_h1mg_wa_scan_hint": "在手机上打开 WhatsApp，轻点“已关联的设备”，然后扫描此二维码。",
+  "ng_h1mg_wa_qr_semantics": "WhatsApp 配对二维码",
+  "ng_h1mg_wa_connected": "WhatsApp 已关联",
+  "ng_h1mg_wa_linked_account": "已关联账号：{account}",
+  "@ng_h1mg_wa_linked_account": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_wa_apply": "保存并启用 WhatsApp",
+  "ng_h1mg_wa_expired": "此 WhatsApp 二维码已过期。请重新开始配对。",
+  "ng_h1mg_wa_start_again": "重新开始",
+  "ng_h1mg_wa_busy": "另一个 WhatsApp 设置正在进行中，或 WhatsApp 当前正在使用。",
+  "ng_h1mg_wa_not_ready": "WhatsApp 仍在完成配对。请稍等片刻后重试保存。",
+  "ng_h1mg_wa_failed": "WhatsApp 配对失败。请重新开始配对。",
+  "ng_h1mg_wa_saved_restarting": "WhatsApp 已保存并启用。已请求重启网关。",
+  "ng_h1mg_wa_saved_restart_required": "WhatsApp 已保存并启用。仍需重启网关。",
+  "ng_h1mg_wa_cancelled": "已取消 WhatsApp 配对。",
+  "ng_h1mg_wa_poll_retrying": "仍在等待 WhatsApp。正在重试…",
+  "ng_h1mg_wa_close": "关闭",
+  "ng_h1mg_room_members_range_note": "群聊房间可容纳 2 至 6 名成员。",
+  "ng_h1mg_room_members_max_reached": "已选择最多 6 名成员。",
+  "ng_h1mg_room_pending_actions_title": "待处理的房间操作",
+  "ng_h1mg_room_approval_prompt": "{name} 需要审批",
+  "@ng_h1mg_room_approval_prompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_room_approval_action_label": "操作",
+  "ng_h1mg_room_approval_command_label": "命令",
+  "ng_h1mg_room_approval_details_missing": "审批详情不完整。请在允许前刷新。",
+  "ng_h1mg_room_approval_allow_once": "允许一次",
+  "ng_h1mg_room_approval_deny": "拒绝",
+  "ng_h1mg_room_approval_blocks_send": "发送新消息前请先处理待处理的审批。",
+  "ng_h1mg_room_retry_prompt": "{name} 需要确认以重试",
+  "@ng_h1mg_room_retry_prompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_room_retry_action": "重试",
+  "ng_h1mg_room_discard_prompt": "{name} 有状态不确定的轮次",
+  "@ng_h1mg_room_discard_prompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_room_discard_action": "丢弃",
+  "ng_h1mg_room_discard_confirm_title": "丢弃不确定的轮次？",
+  "ng_h1mg_room_discard_confirm_body": "{name} 的轮次可能已经开始。丢弃将把它从此房间清除。",
+  "@ng_h1mg_room_discard_confirm_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_room_continue_paused": "发送 {count} 条消息后已暂停",
+  "@ng_h1mg_room_continue_paused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1mg_room_continue_action": "继续",
+  "ng_h1mg_room_continued_notice": "讨论已继续",
+  "ng_h1mg_room_attach_file": "附加文件",
+  "ng_h1mg_room_uploading_attachment": "正在上传附件…",
+  "ng_h1mg_room_attachment_too_large": "附件超出 15 MB 限制。",
+  "ng_h1mg_room_attachment_limit_reached": "每条消息最多可添加 8 个附件。",
+  "ng_h1mg_room_attachment_upload_failed": "无法上传附件。",
+  "ng_h1mg_room_attachment_download": "下载 {name}",
+  "@ng_h1mg_room_attachment_download": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_room_attachment_saved": "已保存 {name}。",
+  "@ng_h1mg_room_attachment_saved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_room_attachment_download_failed": "无法下载附件。",
+  "ng_h1mg_room_remove_attachment": "移除 {name}",
+  "@ng_h1mg_room_remove_attachment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_room_action_failed": "房间操作失败：{detail}",
+  "@ng_h1mg_room_action_failed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_room_disbanded_notice": "此房间已解散，现为只读状态。",
+  "ng_h1mg_channel_test_action": "测试连接",
+  "ng_h1mg_channel_testing": "正在测试…",
+  "ng_h1mg_channel_test_unsupported": "此网关不支持连接测试。",
+  "ng_h1mg_channel_test_failed": "无法测试连接。",
+  "ng_h1mg_channel_relay_managed_badge": "共享机器人中继",
+  "ng_h1mg_catalog_section_title": "可用的消息平台",
+  "ng_h1mg_catalog_badge_official": "官方",
+  "ng_h1mg_catalog_badge_verified": "已验证",
+  "ng_h1mg_catalog_disclosure_label": "说明",
+  "ng_h1mg_catalog_install_action": "安装",
+  "ng_h1mg_catalog_installing": "正在安装…",
+  "ng_h1mg_catalog_install_confirm_title": "安装 {title}？",
+  "@ng_h1mg_catalog_install_confirm_title": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_catalog_install_confirm_body": "在 {scope} 上安装并启用 {title} 消息插件？",
+  "@ng_h1mg_catalog_install_confirm_body": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_catalog_blocked_command": "从终端安装：{command}",
+  "@ng_h1mg_catalog_blocked_command": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_catalog_installed_success": "已安装并启用 {title}。",
+  "@ng_h1mg_catalog_installed_success": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_catalog_install_failed": "无法安装 {title}。",
+  "@ng_h1mg_catalog_install_failed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_relay_section_title": "Messaging Relay",
+  "ng_h1mg_relay_section_subtitle": "将聊天账号绑定到此网关的共享机器人。",
+  "ng_h1mg_relay_not_ready": "Messaging Relay 尚未就绪。请确认网关正在运行后重试。",
+  "ng_h1mg_relay_not_configured": "此实例上没有启用的共享机器人中继平台。",
+  "ng_h1mg_relay_portal_managed": "此代理的账号通过 Nous Portal 进行绑定。",
+  "ng_h1mg_relay_open_portal": "打开 Portal",
+  "ng_h1mg_relay_linked_accounts": "已绑定账号",
+  "ng_h1mg_relay_no_linked_accounts": "尚未绑定任何账号。",
+  "ng_h1mg_relay_link_action": "绑定 {platform}",
+  "@ng_h1mg_relay_link_action": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_relay_link_another": "绑定另一个 {platform} 账号",
+  "@ng_h1mg_relay_link_another": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_relay_send_command_hint": "将此一次性命令发送给共享机器人：",
+  "ng_h1mg_relay_copy_command": "复制命令",
+  "ng_h1mg_relay_copied": "已复制命令。",
+  "ng_h1mg_relay_open_bot": "打开共享机器人",
+  "ng_h1mg_relay_qr_semantics": "用于打开 {platform} 共享机器人的二维码",
+  "@ng_h1mg_relay_qr_semantics": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_relay_waiting": "正在等待绑定确认…",
+  "ng_h1mg_relay_linked_success": "已绑定 {platform} 账号。",
+  "@ng_h1mg_relay_linked_success": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_relay_link_expired": "绑定码已过期。请重新开始以获取新码。",
+  "ng_h1mg_relay_link_refused": "绑定请求已被拒绝。",
+  "ng_h1mg_relay_link_no_new_account": "未绑定新的 {platform} 账号。",
+  "@ng_h1mg_relay_link_no_new_account": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_relay_cancel_link": "取消绑定",
+  "ng_h1mg_relay_unlink_action": "解除绑定",
+  "ng_h1mg_relay_unlink_confirm_title": "解除账号绑定？",
+  "ng_h1mg_relay_unlink_confirm_body": "从 {platform} 移除 {account}？在重新绑定之前，该账号将无法访问此代理。",
+  "@ng_h1mg_relay_unlink_confirm_body": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1mg_relay_unlinked_success": "已解除账号绑定。",
+  "ng_h1mg_relay_open_url_failed": "无法在浏览器中打开链接。",
+  "ng_h1mg_relay_request_failed": "无法完成中继操作。",
+  "ng_h1cp_cloud_machines_title": "云端机器",
+  "ng_h1cp_cloud_refresh": "刷新",
+  "ng_h1cp_cloud_no_accounts": "让 Hermes 登录 Nous Portal 后即可在此查看你的云端机器。",
+  "ng_h1cp_cloud_no_machines": "该团队还没有云端机器。",
+  "ng_h1cp_cloud_scope_required": "此登录早于 Hermes Cloud 权限。请重新登录 Nous 以管理云端机器。",
+  "ng_h1cp_cloud_list_stale": "无法刷新机器列表，正在显示上次缓存的列表。",
+  "ng_h1cp_cloud_load_failed": "无法加载 Hermes Cloud 机器。",
+  "ng_h1cp_cloud_status_running": "运行中",
+  "ng_h1cp_cloud_status_sleeping": "休眠中",
+  "ng_h1cp_cloud_status_starting": "启动中",
+  "ng_h1cp_cloud_status_stopped": "已停止",
+  "ng_h1cp_cloud_status_error": "错误",
+  "ng_h1cp_cloud_health_degraded": "性能下降",
+  "ng_h1cp_cloud_health_unhealthy": "异常",
+  "ng_h1cp_cloud_this_device": "此设备",
+  "ng_h1cp_cloud_this_device_desc": "你当前连接的网关。",
+  "ng_h1cp_cloud_missing": "已不在此团队中",
+  "ng_h1cp_cloud_disconnected": "已断开",
+  "ng_h1cp_cloud_connect": "连接",
+  "ng_h1cp_cloud_start": "启动",
+  "ng_h1cp_cloud_reconnect": "重新连接",
+  "ng_h1cp_cloud_start_confirm_title": "启动云端机器？",
+  "ng_h1cp_cloud_start_confirm_body": "启动 {name} 将在 Hermes Cloud 上唤醒它，并在运行时消耗你的 Nous Cloud 余额。",
+  "@ng_h1cp_cloud_start_confirm_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_cloud_start_min_balance": "服务器报告的最低所需余额：{amount}。",
+  "@ng_h1cp_cloud_start_min_balance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_cloud_started": "{name} 已运行。",
+  "@ng_h1cp_cloud_started": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_cloud_starting_notice": "{name} 正在启动。请稍后刷新并在就绪后连接。",
+  "@ng_h1cp_cloud_starting_notice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_cloud_connected": "已保存并授权 {name}。",
+  "@ng_h1cp_cloud_connected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_cloud_reconnected": "已重新连接 {name}。",
+  "@ng_h1cp_cloud_reconnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_cloud_err_insufficient_balance": "余额不足，无法启动此机器。请在 Nous Portal 充值后重试。",
+  "ng_h1cp_cloud_err_insufficient_balance_min": "启动此机器至少需要 {amount} 余额。请在 Nous Portal 充值后重试。",
+  "@ng_h1cp_cloud_err_insufficient_balance_min": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_cloud_err_rate_limited": "向 Hermes Cloud 发送的请求过多，请稍后重试。",
+  "ng_h1cp_cloud_err_rate_limited_wait": "Hermes Cloud 正在限流，请在 {seconds} 秒后重试。",
+  "@ng_h1cp_cloud_err_rate_limited_wait": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1cp_cloud_err_signin_required": "你的 Nous Portal 登录已过期，请在网关上重新登录。",
+  "ng_h1cp_cloud_err_forbidden": "你的账户无权对此机器执行此操作。",
+  "ng_h1cp_cloud_err_not_ready": "此机器尚未就绪，请刷新列表后重试。",
+  "ng_h1cp_cloud_err_not_found": "此机器已不在此团队中，请刷新列表。",
+  "ng_h1cp_cloud_err_busy": "此机器正在处理另一项更改，请稍后重试。",
+  "ng_h1cp_cloud_err_unreachable": "无法连接到 Nous Portal，请检查网关连接后重试。",
+  "ng_h1cp_billing_usage_title": "用量",
+  "ng_h1cp_billing_usage_plan": "套餐",
+  "ng_h1cp_billing_usage_topup": "充值余额",
+  "ng_h1cp_billing_usage_bar_summary": "剩余 {remaining} / 共 {total}（已用 {spent}）",
+  "@ng_h1cp_billing_usage_bar_summary": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_usage_pct_used": "已使用 {pct}%",
+  "@ng_h1cp_billing_usage_pct_used": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_h1cp_billing_usage_total_spendable": "可用总额：{amount}",
+  "@ng_h1cp_billing_usage_total_spendable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_usage_renews": "续订日期：{when}",
+  "@ng_h1cp_billing_usage_renews": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_usage_load": "查看用量",
+  "ng_h1cp_billing_usage_refresh": "刷新用量",
+  "ng_h1cp_billing_step_up_title": "授权远程消费",
+  "ng_h1cp_billing_step_up_needed": "此操作需要先在 Nous Portal 完成计费授权。",
+  "ng_h1cp_billing_step_up_start": "在浏览器中授权",
+  "ng_h1cp_billing_step_up_waiting": "正在等待网关返回验证码…",
+  "ng_h1cp_billing_step_up_enter_code": "请打开 Nous Portal 并输入验证码 {code} 以批准计费访问权限。",
+  "@ng_h1cp_billing_step_up_enter_code": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_step_up_open": "打开授权页面",
+  "ng_h1cp_billing_step_up_copy_code": "复制验证码",
+  "ng_h1cp_billing_step_up_code_copied": "已复制验证码。",
+  "ng_h1cp_billing_step_up_cancel": "取消授权",
+  "ng_h1cp_billing_step_up_granted": "已批准远程消费。现在可以重试更改。",
+  "ng_h1cp_billing_step_up_denied": "未获得远程消费授权。请确认你是管理员并在 Nous Portal 中允许远程消费。",
+  "ng_h1cp_billing_step_up_expired": "授权码在确认前已过期。请重新发起授权。",
+  "ng_h1cp_billing_step_up_cancelled": "已取消远程消费授权。",
+  "ng_h1cp_billing_step_up_unsupported": "当前网关不支持在应用内授权计费。请前往 Nous Portal 管理计费。",
+  "ng_h1cp_billing_upgrade_ready": "此次升级将立即从你的银行卡扣款。确认前请核对金额。",
+  "ng_h1cp_billing_upgrade_action": "立即升级套餐",
+  "ng_h1cp_billing_upgrade_confirm_title": "确认升级套餐",
+  "ng_h1cp_billing_upgrade_confirm_amount": "确认升级至 {plan}（{price}/月）并立即从已绑定银行卡扣款 {amount}？",
+  "@ng_h1cp_billing_upgrade_confirm_amount": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_upgrade_confirm_prorated": "确认升级至 {plan}（{price}/月）并立即从已绑定银行卡按比例扣款？",
+  "@ng_h1cp_billing_upgrade_confirm_prorated": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_upgrade_confirm_amount_no_price": "确认升级至 {plan} 并立即从已绑定银行卡扣款 {amount}？",
+  "@ng_h1cp_billing_upgrade_confirm_amount_no_price": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_upgrade_confirm_prorated_no_price": "确认升级至 {plan} 并立即从已绑定银行卡按比例扣款？",
+  "@ng_h1cp_billing_upgrade_confirm_prorated_no_price": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_upgrade_credits_delta": "每月额度变化：{delta}",
+  "@ng_h1cp_billing_upgrade_credits_delta": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_upgrade_done": "已升级至 {plan}。",
+  "@ng_h1cp_billing_upgrade_done": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_upgrade_already": "当前已在使用 {plan}。",
+  "@ng_h1cp_billing_upgrade_already": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_upgrade_requires_action": "需要在浏览器中完成额外支付验证才能完成升级。",
+  "ng_h1cp_billing_upgrade_open_recovery": "在浏览器中完成验证",
+  "ng_h1cp_billing_upgrade_payment_failed": "升级扣款失败。请在 Nous Portal 更新支付方式后重试。",
+  "ng_h1cp_billing_upgrade_unknown": "无法确认升级状态。请先刷新状态再重试，以免重复扣款。",
+  "ng_h1cp_billing_upgrade_retry": "重试同一升级请求",
+  "ng_h1cp_billing_upgrade_retry_body": "使用相同的幂等键重试该升级请求？这不会发起第二次升级。",
+  "ng_h1cp_billing_upgrade_unsupported": "当前网关不支持在应用内升级套餐。请在 Nous Portal 完成升级。",
+  "ng_h1cp_billing_pending_cancel": "你的 {plan} 套餐将于 {when} 取消。",
+  "@ng_h1cp_billing_pending_cancel": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_pending_downgrade": "你的套餐计划于 {when} 切换为 {plan}。",
+  "@ng_h1cp_billing_pending_downgrade": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_resume_action": "恢复订阅",
+  "ng_h1cp_billing_keep_plan_action": "保留当前套餐",
+  "ng_h1cp_billing_resume_confirm_title": "恢复订阅？",
+  "ng_h1cp_billing_resume_confirm_price": "取消已计划的变更并保持 {plan}（{price}/月）自动续订？",
+  "@ng_h1cp_billing_resume_confirm_price": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_resume_confirm": "取消已计划的变更并保持 {plan} 自动续订？",
+  "@ng_h1cp_billing_resume_confirm": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1cp_billing_resume_done": "订阅已恢复。当前套餐继续生效。",
+  "ng_h1cp_billing_auth_expired": "你的 Nous Portal 计费会话已过期或被撤销。请在 Nous Portal 重新连接后刷新。",
+  "ng_h1cp_billing_open_portal": "打开 Nous Portal",
+  "ng_h1cp_billing_recheck_status": "刷新状态",
+  "ng_h1xm_peer_bots_section": "其他网关上的机器人",
+  "ng_h1xm_peer_bots_hint": "选择一个已保存的网关以发现可加入此房间的对端机器人。当前活动聊天连接不会被切换。",
+  "ng_h1xm_peer_gateway_label": "对端网关",
+  "ng_h1xm_peer_discover_action": "发现对端机器人",
+  "ng_h1xm_peer_discovering": "正在检查对端网关能力…",
+  "ng_h1xm_peer_discover_failed": "无法检查 {gateway}：{reason}",
+  "@ng_h1xm_peer_discover_failed": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_no_bots": "在 {gateway} 上未找到机器人。",
+  "@ng_h1xm_peer_no_bots": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_ready_badge": "就绪",
+  "ng_h1xm_peer_setup_needed": "{gateway} 尚不能借出此机器人：{reason}",
+  "@ng_h1xm_peer_setup_needed": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_setup_api_server": "请在该主机启用 API 服务器（gateway.platforms.api_server）并重启 Hermes。",
+  "ng_h1xm_peer_setup_run_storage": "请确保 Hermes 可在该主机写入持久化运行记录并重启。",
+  "ng_h1xm_peer_setup_room_key": "请确保 Hermes 可在该主机创建 RoomLink 授权密钥。",
+  "ng_h1xm_peer_setup_approvals": "请在该主机启用手动或智能审批（approvals.mode）。",
+  "ng_h1xm_peer_setup_address": "请在该主机配置可访问的 HTTPS 或回环地址 gateway.room_link_url。",
+  "ng_h1xm_peer_setup_background": "请在该主机运行常驻网关（hermes gateway run 或系统服务）。",
+  "ng_h1xm_peer_setup_update": "请更新该主机上的 Hermes 后重新检查。",
+  "ng_h1xm_peer_setup_generic": "请更新该主机上的 Hermes，启用带 gateway.room_link_url 的 API 服务器，并保持审批开启。",
+  "ng_h1xm_peer_grant_confirm_title": "授权跨机房间访问？",
+  "ng_h1xm_peer_grant_confirm_body": "在所选对端网关上签发房间级 RoomLink 授权并注册到 {home}：{targets}",
+  "@ng_h1xm_peer_grant_confirm_body": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "targets": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_grant_confirm_action": "授权并加入",
+  "ng_h1xm_peer_created_unjoined": "房间已创建，但 {names} 尚未完成加入。请在房间内使用“重新加入对端”。",
+  "@ng_h1xm_peer_created_unjoined": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_room_authority_line": "主控网关：{gateway} · 纪元 {epoch}",
+  "@ng_h1xm_room_authority_line": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      },
+      "epoch": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_badge_ready": "已连接",
+  "ng_h1xm_peer_badge_missing": "未加入",
+  "ng_h1xm_peer_badge_reauth": "授权已过期",
+  "ng_h1xm_peer_badge_offline": "离线",
+  "ng_h1xm_peer_join_section": "跨机成员",
+  "ng_h1xm_peer_status_missing": "{name} 尚未加入此房间。",
+  "@ng_h1xm_peer_status_missing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_status_reauth": "{name} 的访问授权已过期。请选择其网关并确认以签发新授权。",
+  "@ng_h1xm_peer_status_reauth": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_status_offline": "无法连接到 {name} 的网关。下一条消息会自动重试，你也可以手动重新加入。",
+  "@ng_h1xm_peer_status_offline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_rejoin_action": "重新加入对端",
+  "ng_h1xm_peer_rejoin_select_gateway": "为 {name} 选择已保存的网关",
+  "@ng_h1xm_peer_rejoin_select_gateway": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_rejoin_no_saved": "请先添加并登录此成员所在的网关，然后重试。",
+  "ng_h1xm_peer_rejoin_failed": "无法加入 {name}：{reason}",
+  "@ng_h1xm_peer_rejoin_failed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_rejoin_success": "{name} 已加入房间。",
+  "@ng_h1xm_peer_rejoin_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_start_without_action": "新建不含 {name} 的房间",
+  "@ng_h1xm_peer_start_without_action": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_start_without_confirm_title": "新建不含 {name} 的房间？",
+  "@ng_h1xm_peer_start_without_confirm_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_peer_start_without_confirm_body": "将使用其余成员创建新房间。只有在所有剩余对端成员加入并确认停止与撤销授权后，原房间才会被解散。历史消息不会被复制。",
+  "ng_h1xm_peer_start_without_confirm_button": "创建新房间",
+  "ng_h1xm_peer_start_without_kept": "已创建新房间，但因部分成员未能完成迁移，原房间已保留。",
+  "ng_h1xm_room_authority_lost": "房间主控权已变更",
+  "ng_h1xm_room_authority_claimed": "已接管房间主控权",
+  "ng_h1xm_bots_relay_action": "跨网关中继与投递",
+  "ng_h1xm_relay_sheet_title": "跨网关中继与投递",
+  "ng_h1xm_waits_title": "等待队友",
+  "ng_h1xm_waits_empty": "暂无未完成的队友投递。",
+  "ng_h1xm_waits_queued": "排队中",
+  "ng_h1xm_waits_claimed": "已接收",
+  "ng_h1xm_waits_working": "处理中",
+  "ng_h1xm_waits_approval": "等待你 — 请批准或拒绝",
+  "ng_h1xm_waits_clarify": "等待你 — 请回答它的问题",
+  "ng_h1xm_waits_failed": "失败：{reason}",
+  "@ng_h1xm_waits_failed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_waits_unknown_outcome": "结果未知",
+  "ng_h1xm_waits_never_resent": "这里的请求永远不会自动重发。结果未知表示队友可能已经执行——再次请求前请先打开它的聊天查看。",
+  "ng_h1xm_waits_stale": "无法刷新——显示的是上次已知的状态。",
+  "ng_h1xm_waits_open": "打开",
+  "ng_h1xm_waits_dismiss": "忽略",
+  "ng_h1xm_waits_unsupported": "此网关不支持队友投递状态查询。",
+  "ng_h1xm_dm_section": "跨网关机器人私信",
+  "ng_h1xm_dm_target_bot": "目标机器人",
+  "ng_h1xm_dm_message_label": "消息",
+  "ng_h1xm_dm_message_hint": "从 @{sender} 向所选对端网关上的机器人发送私信",
+  "@ng_h1xm_dm_message_hint": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_dm_send_action": "发送跨网关私信",
+  "ng_h1xm_dm_confirm_title": "发送跨网关机器人私信？",
+  "ng_h1xm_dm_confirm_body": "确认将此消息从 @{sender}（{home}）投递到 {peer} 上的 @{target}？",
+  "@ng_h1xm_dm_confirm_body": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "home": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "peer": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_dm_settled": "已投递给 @{target}：{reply}",
+  "@ng_h1xm_dm_settled": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "reply": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_dm_in_progress": "@{target} 已接收（{status}）。请在其聊天中查看回复。",
+  "@ng_h1xm_dm_in_progress": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_dm_failed": "投递给 @{target} 失败：{reason}",
+  "@ng_h1xm_dm_failed": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_dm_unknown": "投递给 @{target} 的结果未知。请勿自动重发，先检查目标机器人的聊天记录。",
+  "@ng_h1xm_dm_unknown": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_relay_ops_section": "对端名册同步与发件箱中继",
+  "ng_h1xm_relay_sync_action": "同步对端名册",
+  "ng_h1xm_relay_sync_confirm_title": "在网关间同步代理名册？",
+  "ng_h1xm_relay_sync_confirm_body": "在 {home} 与 {peer} 之间共享代理标识与名称，使机器人可以跨网关互相通信？",
+  "@ng_h1xm_relay_sync_confirm_body": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "peer": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_relay_sync_done": "已同步 {homeCount} 个本地代理与 {peerCount} 个对端代理。",
+  "@ng_h1xm_relay_sync_done": {
+    "placeholders": {
+      "homeCount": {
+        "type": "String"
+      },
+      "peerCount": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_relay_drain_action": "中继待发信箱",
+  "ng_h1xm_relay_outbox_pending_badge": "有待发消息",
+  "ng_h1xm_relay_drain_empty": "发件箱中没有待处理的跨网关信封。",
+  "ng_h1xm_relay_drain_summary": "已处理 {count} 个发件箱信封。",
+  "@ng_h1xm_relay_drain_summary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_h1xm_relay_no_peers": "请先添加另一个已登录的网关连接，以使用跨网关房间和机器人中继。",
+  "ng_h1xm_peer_changed_refresh": "已保存的对等连接已更改。请重新选择并确认刷新后的对等节点。",
+  "ng_h1xm_relay_sync_unavailable": "已禁用成对名册同步，因为网关在同步时会替换整个远程名册，导致丢失其他对等节点。",
+  "ng_h1mg_room_migration_title_pending": "迁移进行中",
+  "ng_h1mg_room_migration_title_ready": "可以完成迁移",
+  "ng_h1mg_room_migration_title_uncertain": "正在确认迁移完成",
+  "ng_h1mg_room_migration_title_blocked": "迁移需要注意",
+  "ng_h1mg_room_migration_original_line": "原房间：{room}（{status}）",
+  "ng_h1mg_room_migration_status_active": "活跃 · 修订 {revision}",
+  "ng_h1mg_room_migration_status_disbanded": "已解散",
+  "ng_h1mg_room_migration_status_drifted": "已在服务器上变更",
+  "ng_h1mg_room_migration_status_unknown": "状态未验证",
+  "ng_h1mg_room_migration_waiting_peers": "完成迁移前请重新加入所有保留的 peer 机器人（{peers}）。仅重新加入不会结束原房间。",
+  "ng_h1mg_room_migration_missing_members": "此替代房间不再包含所有保留的 peer 机器人（{peers}）。原房间已保留。",
+  "ng_h1mg_room_migration_ready_hint": "所有保留的 peer 机器人都已连接。准备好结束原房间时，请确认并完成迁移。",
+  "ng_h1mg_room_migration_finish_action": "完成迁移",
+  "ng_h1mg_room_migration_retry_finish_action": "重试完成迁移",
+  "ng_h1mg_room_migration_recheck_action": "检查原房间",
+  "ng_h1mg_room_migration_open_original_action": "打开原房间",
+  "ng_h1mg_room_migration_abandon_action": "忽略迁移",
+  "ng_h1mg_room_migration_finish_confirm_title": "完成迁移并结束原房间？",
+  "ng_h1mg_room_migration_finish_confirm_body": "替代房间 {replacement} 已连接所有保留的 peer。结束原房间 {original} 将停止其任务、撤销 peer 访问权限并永久解散该房间。",
+  "ng_h1mg_room_migration_finish_confirm_button": "结束原房间",
+  "ng_h1mg_room_migration_abandon_confirm_title": "忽略迁移跟踪？",
+  "ng_h1mg_room_migration_abandon_confirm_body": "原房间 {original} 不会被结束，仍将在服务器上保持原样。要从此设备清除此迁移提示吗？",
+  "ng_h1mg_room_migration_abandon_confirm_button": "忽略",
+  "ng_h1mg_room_migration_completed_banner": "迁移已完成 — 原房间 {original} 已结束。",
+  "ng_h1mg_room_migration_source_drifted": "自迁移开始以来原房间 {original} 已发生变化（{detail}）。迁移已安全中止，不会结束已变更的房间。请打开原房间查看或忽略此提示。",
+  "ng_h1mg_room_migration_source_already_disbanded": "原房间 {original} 已解散，无需进一步操作。",
+  "ng_h1mg_room_migration_uncertain_disband": "无法确认 {original} 是否已完成结束。请重试以先安全检查原房间状态，再继续操作。",
+  "ng_h1mg_room_migration_drift_authority": "权威网关已变更",
+  "ng_h1mg_room_migration_drift_epoch": "权威纪元已变更",
+  "ng_h1mg_room_migration_drift_revision": "修订版本已变更",
+  "ng_h1mg_room_migration_drift_members": "成员已变更",
+  "ng_h1mg_room_migration_disband_refused": "无法结束原房间 {original}：{reason}。原房间仍已保留；准备好后请重试。",
+  "ng_h1mg_room_migration_owner_switched": "连接或账号已切换。请在所属账号下重新打开该房间以管理迁移。",
+  "ng_h1mg_room_migration_replacement_disbanded": "此替代房间已解散，无法从此处完成迁移。",
+  "ng_h1mg_room_migration_original_probe_failed": "无法验证原房间 {original}：{reason}。请重试检查状态。",
+  "ng_h1mg_room_migration_outgoing_banner": "已为此房间创建替代房间（{replacement}，已移除 {removed}）。",
+  "ng_h1mg_room_migration_open_replacement_action": "打开替代房间",
+  "ng_h1mg_room_migration_storage_failed": "无法在此设备上保存群聊迁移状态。请在设备存储可用时重试。",
+  "ng_h1mg_room_migration_identity_unavailable": "无法验证此连接的客户端证书或凭据身份以进行群聊迁移。",
+  "ng_cacheui_warm": "缓存预热 · {time}",
+  "ng_cacheui_cold": "缓存已冷",
+  "ng_cacheui_warm_semantics": "提示词缓存预热中，剩余 {time}",
+  "ng_cacheui_cold_semantics": "提示词缓存已冷",
+  "ng_cacheui_setting_status_title": "提示词缓存状态",
+  "ng_cacheui_setting_status_subtitle": "在上下文用量条上方显示提示词缓存的预热或冷却状态",
+  "ng_cacheui_setting_animate_title": "缓存图标动画",
+  "ng_cacheui_setting_animate_subtitle": "为缓存图标播放柔和的火焰与雪花动画",
+  "ng_cacheui_setting_animate_disabled_hint": "开启提示词缓存状态以启用图标动画",
+  "ng_discover_title": "发现",
+  "ng_discover_more_subtitle": "浏览并安装插件、工具与技能",
+  "ng_discover_skills_tab": "技能",
+  "ng_discover_plugins_tab": "插件",
+  "ng_discover_filter_all": "全部",
+  "ng_discover_filter_available": "可用",
+  "ng_discover_filter_installed": "已安装",
+  "ng_discover_search_skills_hint": "搜索技能",
+  "ng_discover_search_plugins_hint": "搜索插件",
+  "ng_discover_source_filter_label": "来源",
+  "ng_discover_source_all": "所有来源",
+  "ng_discover_tier_filter_label": "层级",
+  "ng_discover_tier_all": "所有层级",
+  "ng_discover_category_filter_label": "分类",
+  "ng_discover_category_all": "所有分类",
+  "ng_discover_status_installed": "已安装",
+  "ng_discover_status_enabled": "已启用",
+  "ng_discover_status_disabled": "已禁用",
+  "ng_discover_status_needs_setup": "需要配置",
+  "ng_discover_status_restart_required": "需要重启",
+  "ng_discover_status_update_available": "有可用更新",
+  "ng_discover_badge_featured": "精选",
+  "ng_discover_source_gateway": "网关目录",
+  "ng_discover_source_public_feed": "Hermes 官方目录",
+  "ng_discover_check_updates": "检查更新",
+  "ng_discover_checking_updates": "正在检查更新…",
+  "ng_discover_no_updates": "均已是最新版本。",
+  "ng_discover_updates_found": "{count, plural, other{{count} 个可用更新}}",
+  "ng_discover_update_check_failed": "检查更新失败：{error}",
+  "ng_discover_update_check_unavailable": "无法完成检查。请检查连接后重试。",
+  "ng_discover_update_check_partial": "部分已安装插件无法检查。请稍后重试。",
+  "ng_discover_empty_title": "暂无内容",
+  "ng_discover_empty_filtered": "没有符合当前搜索或筛选条件的项目。",
+  "ng_discover_clear_filters": "清除筛选",
+  "ng_discover_error_title": "无法加载目录",
+  "ng_discover_permission_denied_title": "权限被拒绝",
+  "ng_discover_permission_denied_body": "此网关拒绝访问目录。请检查您的账户权限后重试。",
+  "ng_discover_unsupported_skills": "此网关不支持技能发现中心。已安装的技能仍可使用。",
+  "ng_discover_unsupported_plugins": "无法从此网关或官方插件源加载目录（{detail}）。您仍可通过受信任的 Git 仓库安装或在下方管理已安装的插件。",
+  "ng_discover_retry": "重试",
+  "ng_discover_refresh": "刷新",
+  "ng_discover_details": "详情",
+  "ng_discover_install": "安装",
+  "ng_discover_installing": "正在安装…",
+  "ng_discover_enable": "启用",
+  "ng_discover_disable": "禁用",
+  "ng_discover_update": "更新",
+  "ng_discover_remove": "移除",
+  "ng_discover_install_from_git": "从 Git 安装",
+  "ng_discover_git_source_label": "仓库地址或 owner/repo",
+  "ng_discover_git_source_hint": "https://github.com/owner/repo 或 owner/repo#subdir",
+  "ng_discover_git_ref_label": "固定提交 SHA（可选 40 位十六进制）",
+  "ng_discover_git_ref_hint": "留空将先解析精确提交。不允许填写分支名。",
+  "ng_discover_git_ref_invalid": "提交引用必须是完整的 40 位十六进制 SHA。不允许使用分支名。",
+  "ng_discover_inspect_action": "检查来源",
+  "ng_discover_inspecting": "正在检查来源…",
+  "ng_discover_insecure_scheme_warning": "此 URL 使用未加密或本地协议。建议使用 https:// 或 git@。",
+  "ng_discover_detail_origin": "来源",
+  "ng_discover_detail_version": "版本",
+  "ng_discover_detail_commit_ref": "固定提交",
+  "ng_discover_detail_installed_ref": "已安装提交",
+  "ng_discover_detail_platforms": "平台",
+  "ng_discover_detail_requires_hermes": "需要 Hermes",
+  "ng_discover_detail_permissions": "能力与权限",
+  "ng_discover_detail_setup_env": "需要配置（环境变量）",
+  "ng_discover_detail_known_issues": "配置与已知说明",
+  "ng_discover_detail_instructions": "技能说明（只读预览）",
+  "ng_discover_detail_files": "文件（{count}）",
+  "ng_discover_detail_docs": "打开文档",
+  "ng_discover_detail_components": "检测到的组件",
+  "ng_discover_detail_component_agent": "智能体插件",
+  "ng_discover_detail_component_desktop": "桌面端 UI 部分（不在移动端运行）",
+  "ng_discover_plugin_code_warning": "插件会在网关主机上执行代码，可能需要手动重启网关才能生效。",
+  "ng_discover_not_running_note": "已安装不代表已运行，需先启用并完成所需的网关重启。",
+  "ng_discover_confirm_install_title": "安装 {name}？",
+  "ng_discover_confirm_install_body": "目标网关：{target}\n来源：{source}",
+  "ng_discover_confirm_install_commit": "固定提交：{sha}",
+  "ng_discover_confirm_remove_title": "移除 {name}？",
+  "ng_discover_confirm_remove_body": "这将从 {target} 移除 {name}。网关上该项目的已安装文件和配置可能会被删除或禁用。",
+  "ng_discover_install_outcome_unknown": "安装结果未知（连接中断或超时）。请先刷新列表再决定是否重试。",
+  "ng_discover_install_spawned": "已在 {target} 上启动安装。请刷新以确认完成。",
+  "ng_discover_install_success": "{name} 已安装到 {target}。",
+  "ng_discover_restart_banner": "需要重启网关以使更改生效。准备好后请在主机操作中手动重启网关。",
+  "ng_discover_setup_banner": "{name} 需要配置：请设置 {items}。",
+  "ng_discover_removed_blocked": "已被目录屏蔽：{reason}",
+  "ng_discover_owner_changed": "所选网关或账户已切换，已关闭待处理详情。",
+  "ng_discover_skill_scan_caution_title": "{name} 的安全提示",
+  "ng_discover_skill_scan_caution_body": "目标网关：{target}\n检查结果：{findings}\n\n仍然安装吗？",
+  "ng_discover_pending_install": "等待中…",
+  "ng_discover_outcome_unknown_button": "结果未知",
+  "ng_discover_install_spawned_pending": "正在 {target} 上运行安装。刷新以确认完成。",
+  "ng_discover_install_failed": "安装失败：{detail}",
+  "ng_discover_skill_caution_unavailable": "此网关不支持带风险提示的强制安装（远程 --yes 不会传递 --force）。\n\n请在网关主机上审查扫描结果，确认可信后手动运行：\n{command}",
+  "ng_discover_disable_still_running": "已在配置中禁用 {name}；在手动重启网关之前，活动处理程序仍会继续运行。",
+  "ng_discover_disabled_still_running_note": "配置已禁用；活动处理程序在手动重启网关前仍会运行。",
+  "ng_discover_missing_deps_banner": "{name} 已写入磁盘，但缺少依赖项，需要手动重启网关：{deps}",
+  "ng_discover_update_restart_banner": "{name} 已在磁盘更新。准备好后请手动重启网关以启用。",
+  "ng_discover_source_drifted": "{name} 的目录源在发送前已变更。请刷新并重新确认。",
+  "ng_discover_notice_title": "浏览公共目录？",
+  "ng_discover_notice_body": "“发现”会连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 以及 GitHub 和媒体主机以加载图片和演示视频。仅发送您的搜索查询——绝不发送凭据、Cookie、聊天内容或设备 ID。",
+  "ng_discover_notice_continue": "继续",
+  "ng_discover_notice_not_now": "暂不",
+  "ng_discover_installs_go_to": "将安装到 {target}",
+  "ng_discover_switch_target": "切换",
+  "ng_discover_disconnected_banner": "未连接到 Hermes。你可以继续浏览，但暂时无法安装。",
+  "ng_discover_disconnected_reason": "连接 Hermes 后即可安装",
+  "ng_discover_search_hint": "搜索插件、工具和技能",
+  "ng_discover_kind_all": "全部",
+  "ng_discover_kind_plugins": "插件",
+  "ng_discover_kind_tools": "工具",
+  "ng_discover_kind_skills": "技能",
+  "ng_discover_kind_plugin_singular": "插件",
+  "ng_discover_kind_tool_singular": "工具",
+  "ng_discover_kind_skill_singular": "技能",
+  "ng_discover_cat_browser": "浏览器",
+  "ng_discover_cat_writing": "写作",
+  "ng_discover_cat_design": "设计",
+  "ng_discover_cat_coding": "编程",
+  "ng_discover_cat_research": "研究",
+  "ng_discover_cat_data": "数据",
+  "ng_discover_cat_productivity": "效率",
+  "ng_discover_cat_media": "媒体",
+  "ng_discover_cat_voice": "语音",
+  "ng_discover_cat_memory": "记忆",
+  "ng_discover_cat_automation": "自动化",
+  "ng_discover_cat_models": "模型",
+  "ng_discover_cat_messaging": "消息",
+  "ng_discover_cat_desktop": "桌面",
+  "ng_discover_section_for_you": "为你推荐",
+  "ng_discover_section_popular": "热门",
+  "ng_discover_section_official_verified": "官方与已验证",
+  "ng_discover_section_new": "最新",
+  "ng_discover_section_new_catalogue": "自上次访问以来新增",
+  "ng_discover_section_browse_sh": "网站技能 (browse.sh)",
+  "ng_discover_section_hub": "Hermes 技能中心",
+  "ng_discover_section_search_results": "搜索结果",
+  "ng_discover_tier_official": "官方",
+  "ng_discover_tier_verified": "已验证",
+  "ng_discover_tier_community": "社区",
+  "ng_discover_tier_unknown": "未验证",
+  "ng_discover_tier_official_desc": "由 Nous Research 维护，并固定在已审核的提交版本。",
+  "ng_discover_tier_verified_desc": "已由 Nous Research 审核或由所属目录验证。",
+  "ng_discover_tier_community_desc": "由社区发布。Hermes 会在安装前进行扫描。",
+  "ng_discover_tier_unknown_desc": "目录未提供信任级别。Hermes 会在安装前进行扫描。",
+  "ng_discover_dir_hermes_catalogue": "Hermes 目录",
+  "ng_discover_dir_clawhub": "ClawHub",
+  "ng_discover_dir_browse_sh": "browse.sh",
+  "ng_discover_dir_hermes_hub": "Hermes 中心",
+  "ng_discover_stat_downloads": "{count} 次下载",
+  "ng_discover_stat_installs": "{count} 次安装",
+  "ng_discover_stat_stars": "{count} 颗星",
+  "ng_discover_stale_cache": "离线副本",
+  "ng_discover_section_error": "无法加载此目录。",
+  "ng_discover_no_results": "没有匹配的插件、工具或技能。",
+  "ng_discover_by_maintainer": "作者：{maintainer}",
+  "ng_discover_version": "版本 {version}",
+  "ng_discover_what_it_adds": "新增内容",
+  "ng_discover_adds_tools": "工具",
+  "ng_discover_adds_hooks": "钩子",
+  "ng_discover_adds_middleware": "中间件",
+  "ng_discover_requires_env": "所需环境变量",
+  "ng_discover_known_issues": "已知问题",
+  "ng_discover_screenshots": "截图",
+  "ng_discover_demo": "演示",
+  "ng_discover_play_demo": "播放演示",
+  "ng_discover_open_external_video": "在外部打开视频",
+  "ng_discover_open_docs": "打开文档",
+  "ng_discover_skill_preview": "SKILL.md 预览",
+  "ng_discover_installed": "已安装",
+  "ng_discover_confirm_title": "安装 {name}？",
+  "ng_discover_confirm_body": "将从 {directory}（{tier}）把 {name} 安装到 {target}。",
+  "ng_discover_community_warning": "未经 Nous 审核；Hermes 会在安装前进行扫描。",
+  "ng_discover_install_refused": "安装被拒绝",
+  "ng_discover_scan_blocked": "已被安全扫描拦截",
+  "ng_discover_consent_title": "需要额外功能权限",
+  "ng_discover_consent_accept": "接受并安装",
+  "ng_discover_close": "关闭",
+  "ng_discover_setting_title": "发现公开目录",
+  "ng_discover_setting_subtitle": "允许“发现”连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒体主机。关闭后将立即停止外部目录请求。",
+  "ng_gap_verbose_in_tokens": "输入 {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "输出 {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, other{{count} 个工具}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "附加图片需要活动的网关会话。",
+  "ng_gap_clarify_image_upload_failed": "无法上传图片。请移除它或重试。",
+  "ng_gap_clarify_request_expired": "此问题已失效。",
+  "ng_gap_clarify_picker_busy": "请先完成当前图片选择，再打开另一个。",
+  "ng_free_models_title": "免费模型",
+  "ng_free_models_subtitle": "监控已配置提供商的免费模型与分配状态",
+  "ng_free_models_notify_new_title": "新免费模型",
+  "ng_free_models_notify_new_hint": "当已配置的提供商上架新的免费模型时通知",
+  "ng_free_models_notify_unavailable_title": "已分配的免费模型不可用",
+  "ng_free_models_notify_unavailable_hint": "当已分配的免费模型被移除或转为付费时通知",
+  "ng_free_models_consent_title": "直接检查提供商目录",
+  "ng_free_models_consent_body": "Ares 仅向提供商的公开模型目录发送未经身份验证的 GET 请求。不会发送任何聊天内容、查询、API 密钥、网关令牌或 Cookie。",
+  "ng_free_models_consent_accept": "继续并加载目录",
+  "ng_free_models_consent_enable": "允许并启用",
+  "ng_free_models_automotive_blocked": "在驻车车载模式下无法浏览免费模型目录或进行后台轮询。",
+  "ng_free_models_refresh": "刷新目录",
+  "ng_free_models_last_checked": "上次检查：{time}",
+  "ng_free_models_never_checked": "尚未检查",
+  "ng_free_models_checking": "正在检查目录…",
+  "ng_free_models_stale": "已过期",
+  "ng_free_models_search_hint": "搜索模型、ID 或提供商",
+  "ng_free_models_filter_all_providers": "所有提供商",
+  "ng_free_models_filter_all": "全部可用",
+  "ng_free_models_filter_new": "新增",
+  "ng_free_models_filter_assigned": "已分配",
+  "ng_free_models_filter_removed": "已移除",
+  "ng_free_models_filter_paid": "不再免费",
+  "ng_free_models_providers_heading": "已配置的提供商",
+  "ng_free_models_no_providers": "在此网关配置文件中未找到已配置的提供商。",
+  "ng_free_models_unsupported_pricing": "不支持价格目录",
+  "ng_free_models_provider_error": "检查失败 — 显示上次有效快照",
+  "ng_free_models_assigned_heading": "已分配的免费模型",
+  "ng_free_models_available_heading": "可用的免费模型",
+  "ng_free_models_empty_models": "未找到匹配的免费模型。",
+  "ng_free_models_status_free": "免费",
+  "ng_free_models_status_new": "新免费",
+  "ng_free_models_status_removed": "已移除",
+  "ng_free_models_status_paid": "不再免费",
+  "ng_free_models_status_rate_limited": "有速率限制",
+  "ng_free_models_status_unknown": "价格未知",
+  "ng_free_models_context_tokens": "{count} 上下文",
+  "ng_free_models_tools": "工具",
+  "ng_free_models_reasoning": "推理",
+  "ng_free_models_allocations_heading": "Ares 分配",
+  "ng_free_models_coverage_partial": "部分盘点：{reasons}",
+  "ng_free_models_open_pricing": "打开提供商定价页",
+  "ng_free_models_open_models": "打开模型管理",
+  "ng_free_models_open_agents": "打开智能体",
+  "ng_free_models_open_providers": "打开提供商",
+  "ng_free_models_master_off_hint": "设备通知已在“设置 → 通知”中关闭。",
+  "ng_free_models_open_settings": "通知设置",
+  "ng_free_models_permission_denied_hint": "系统已拒绝通知权限。",
+  "ng_free_models_grant_permission": "允许通知",
+  "ng_free_models_schedule_note": "检查约每 60 分钟运行一次（由系统尽力调度；强行停止或电池限制会暂停），并在数据过期回到前台时检查。公开限制不保证账户额度。",
+  "ng_free_models_batch_new_title": "{provider} 上线 {count} 个新免费模型",
+  "ng_free_models_single_new_title": "{provider} 有新免费模型",
+  "ng_free_models_removed_alert_title": "已分配的免费模型已移除",
+  "ng_free_models_paid_alert_title": "已分配的免费模型已转为付费",
+  "ng_free_models_alert_affected": "{model} ({provider}) — 使用方：{targets}",
+  "ng_free_models_tap_wrong_account": "请切换回原网关和配置文件以查看此提醒。",
+  "ng_free_models_alias_mapping": "别名 {alias} → {canonical}",
+  "ng_free_models_open_monitor": "浏览免费模型"
 }

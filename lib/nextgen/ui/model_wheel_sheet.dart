@@ -850,37 +850,52 @@ class _NgModelWheelSheetState extends State<_NgModelWheelSheet>
   Widget _buildContent(BuildContext context) {
     final c = NgColors.of(context);
     if (_loading) {
-      return const SizedBox(
-        height: 220,
-        child: Center(child: CircularProgressIndicator()),
+      return NgSheetInset(
+        child: LayoutBuilder(
+          builder: (context, box) => ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: math.min(220, box.maxHeight)),
+            child: const Center(child: CircularProgressIndicator()),
+          ),
+        ),
       );
     }
     if (_error != null) {
-      return SizedBox(
-        height: 220,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('$_error', textAlign: TextAlign.center),
-                TextButton(onPressed: _load, child: Text(ngL.ng_retry)),
-              ],
+      return NgSheetInset(
+        child: LayoutBuilder(
+          builder: (context, box) => ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: math.min(220, box.maxHeight)),
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('$_error', textAlign: TextAlign.center),
+                    TextButton(onPressed: _load, child: Text(ngL.ng_retry)),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
       );
     }
     if (_providers.isEmpty) {
-      return SizedBox(
-        height: 220,
-        child: Center(
-          child: Text(
-            _hiddenByUser
-                ? ngL.model_picker_all_hidden
-                : ngL.ng_no_models_match,
-            textAlign: TextAlign.center,
+      return NgSheetInset(
+        child: LayoutBuilder(
+          builder: (context, box) => ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: math.min(220, box.maxHeight)),
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  _hiddenByUser
+                      ? ngL.model_picker_all_hidden
+                      : ngL.ng_no_models_match,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
           ),
         ),
       );
@@ -900,126 +915,146 @@ class _NgModelWheelSheetState extends State<_NgModelWheelSheet>
           ),
     ];
     final isLocal = NgScope.of(context).connection.isLocalDevice;
-    // The sheet sits at the bottom of the screen, so the keyboard would
-    // cover the wheel: lift the content above it, and while typing drop the
-    // rows the search does not need so the wedges stay in view.
+    // The sheet sits at the bottom of the screen, so both the OS navigation
+    // bar and the soft keyboard would cover the footer: NgSheetInset keeps the
+    // scroll viewport strictly above both, and while typing drops the rows
+    // the search does not need so the wedges stay in view.
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final typing = _mode == _WheelMode.search && keyboard > 0;
-    return ConstrainedBox(
-      key: const ValueKey('ng-model-wheel'),
-      constraints: BoxConstraints(
-        maxHeight: math.min(
-          (isLocal ? 560.0 : 500.0) + keyboard,
-          MediaQuery.sizeOf(context).height * 0.85,
-        ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: keyboard),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              _header(c),
-              _wheel(c),
-              // A plain picker with nothing chosen has no current model to
-              // show and no chat to set a thinking level on.
-              if (!typing && (chat != null || currentProvider.isNotEmpty))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 143,
-                        child: NgRaisedKey(
-                          key: const ValueKey('ng-wheel-current'),
-                          onTap: currentProvider.isEmpty ? null : _showCurrent,
-                          child: Row(
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    return NgSheetInset(
+      builder: (context, bottomClearance) {
+        final screenMax = math.max(
+          0.0,
+          MediaQuery.sizeOf(context).height * 0.85 - bottomClearance,
+        );
+        final cap = (isLocal ? 560.0 : 500.0) * textScale.clamp(1.0, 1.5);
+        return LayoutBuilder(
+          builder: (context, box) => ConstrainedBox(
+            key: const ValueKey('ng-model-wheel'),
+            constraints: BoxConstraints(
+              maxHeight: math.min(cap, math.min(box.maxHeight, screenMax)),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _header(c),
+                  _wheel(c),
+                  // A plain picker with nothing chosen has no current model to
+                  // show and no chat to set a thinking level on.
+                  if (!typing && (chat != null || currentProvider.isNotEmpty))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
+                      child: LayoutBuilder(
+                        builder: (context, rowBox) {
+                          final pillWidth = chat == null
+                              ? math.min(143.0, rowBox.maxWidth)
+                              : math.min(143.0, rowBox.maxWidth * 0.48);
+                          return Row(
                             children: [
-                              NgProviderLogo(
-                                provider: pillProvider.slug,
-                                model: pillModel,
-                                size: 21,
-                              ),
-                              const SizedBox(width: 7),
-                              Expanded(
-                                child: Text(
-                                  pillModel,
-                                  softWrap: true,
-                                  overflow: TextOverflow.visible,
-                                  style: NgType.bodySmall.copyWith(
-                                    color: c.text,
+                              SizedBox(
+                                width: pillWidth,
+                                child: NgRaisedKey(
+                                  key: const ValueKey('ng-wheel-current'),
+                                  onTap: currentProvider.isEmpty
+                                      ? null
+                                      : _showCurrent,
+                                  child: Row(
+                                    children: [
+                                      NgProviderLogo(
+                                        provider: pillProvider.slug,
+                                        model: pillModel,
+                                        size: 21,
+                                      ),
+                                      const SizedBox(width: 7),
+                                      Expanded(
+                                        child: Text(
+                                          pillModel,
+                                          softWrap: true,
+                                          overflow: TextOverflow.visible,
+                                          style: NgType.bodySmall.copyWith(
+                                            color: c.text,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
+                              if (chat != null) ...[
+                                const SizedBox(width: 13),
+                                Expanded(
+                                  child: _NgSpaceThinkingSlider(chat: chat),
+                                ),
+                              ],
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  if (!typing && capabilityBadges.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 32),
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final badge in capabilityBadges)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: badge,
+                                ),
                             ],
                           ),
                         ),
                       ),
-                      if (chat != null) ...[
-                        const SizedBox(width: 13),
-                        Expanded(child: _NgSpaceThinkingSlider(chat: chat)),
-                      ],
-                    ],
-                  ),
-                ),
-              if (!typing && capabilityBadges.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
-                  child: SizedBox(
-                    height: 32,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (final badge in capabilityBadges)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: badge,
+                    ),
+                  if (!typing && isLocal)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+                      child: NgRow(
+                        key: const ValueKey('ng-model-sheet-cloud-providers'),
+                        icon: Icons.cloud_outlined,
+                        title: ngL.ng_cloud_providers,
+                        subtitle: ngL.ng_cloud_providers_subtitle,
+                        onTap: () {
+                          if (!mounted) return;
+                          final scope = NgScope.of(context);
+                          final navigator = Navigator.of(context);
+                          navigator.pop();
+                          navigator.push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => NgCloudProvidersPage(
+                                connection: scope.connection,
+                                client: scope.gateway.dashboard,
+                              ),
                             ),
-                        ],
+                          );
+                        },
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 9, 18, 0),
+                    child: Text(
+                      _mode == _WheelMode.providers
+                          ? ngL.ng_wheel_providers_hint
+                          : ngL.ng_wheel_models_hint,
+                      textAlign: TextAlign.center,
+                      style: NgType.bodySmall.copyWith(
+                        color: c.textMuted,
+                        fontSize: 9,
                       ),
                     ),
                   ),
-                ),
-              if (!typing && isLocal)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
-                  child: NgRow(
-                    key: const ValueKey('ng-model-sheet-cloud-providers'),
-                    icon: Icons.cloud_outlined,
-                    title: ngL.ng_cloud_providers,
-                    subtitle: ngL.ng_cloud_providers_subtitle,
-                    onTap: () {
-                      if (!mounted) return;
-                      final scope = NgScope.of(context);
-                      final navigator = Navigator.of(context);
-                      navigator.pop();
-                      navigator.push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => NgCloudProvidersPage(
-                            connection: scope.connection,
-                            client: scope.gateway.dashboard,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.only(top: 9),
-                child: Text(
-                  _mode == _WheelMode.providers
-                      ? ngL.ng_wheel_providers_hint
-                      : ngL.ng_wheel_models_hint,
-                  style: NgType.bodySmall.copyWith(
-                    color: c.textMuted,
-                    fontSize: 9,
-                  ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -1659,20 +1694,30 @@ class _NgSpaceThinkingSliderState extends State<_NgSpaceThinkingSlider>
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    ngL.ng_thinking_2,
-                    style: NgType.bodySmall.copyWith(
-                      color: c.text3,
-                      fontSize: 9,
+                  Flexible(
+                    child: Text(
+                      ngL.ng_thinking_2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: NgType.bodySmall.copyWith(
+                        color: c.text3,
+                        fontSize: 9,
+                      ),
                     ),
                   ),
-                  const Spacer(),
-                  Text(
-                    effort,
-                    style: NgType.bodySmall.copyWith(
-                      color: c.text2,
-                      fontSize: 9,
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      effort,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: NgType.bodySmall.copyWith(
+                        color: c.text2,
+                        fontSize: 9,
+                      ),
                     ),
                   ),
                 ],
@@ -1701,18 +1746,28 @@ class _NgSpaceThinkingSliderState extends State<_NgSpaceThinkingSlider>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    ngL.ng_off,
-                    style: NgType.bodySmall.copyWith(
-                      color: c.textMuted,
-                      fontSize: 8,
+                  Flexible(
+                    child: Text(
+                      ngL.ng_off,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: NgType.bodySmall.copyWith(
+                        color: c.textMuted,
+                        fontSize: 8,
+                      ),
                     ),
                   ),
-                  Text(
-                    ngL.ng_ultra,
-                    style: NgType.bodySmall.copyWith(
-                      color: c.textMuted,
-                      fontSize: 8,
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      ngL.ng_ultra,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: NgType.bodySmall.copyWith(
+                        color: c.textMuted,
+                        fontSize: 8,
+                      ),
                     ),
                   ),
                 ],

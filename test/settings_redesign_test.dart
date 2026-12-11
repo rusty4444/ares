@@ -184,6 +184,10 @@ void main() {
       await openSettingsCategory(tester, 'notifications');
       final mute = find.byKey(const ValueKey('mute-app-sounds'));
       await tester.ensureVisible(mute);
+      // New notification rows put this control below the initial viewport.
+      // Complete the scroll/layout before deriving the pointer hit target.
+      await tester.pumpAndSettle();
+      expect(mute.hitTestable(), findsOneWidget);
       await tester.tap(mute);
       await tester.pumpAndSettle();
       expect(notificationPrefs.value.muteAppSounds, isTrue);
