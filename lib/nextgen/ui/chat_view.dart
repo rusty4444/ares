@@ -485,7 +485,12 @@ class _NgChatViewState extends State<NgChatView>
   /// Files picked for the next message.
   final List<AttachmentDraft> _drafts = [];
   final _preview = PreviewSlot();
-  int _imageDraftRevision = 0;
+  final _composerRevision = ValueNotifier<int>(0);
+  final _runTick = ValueNotifier<int>(0);
+  void _bumpComposerRevision() {
+    _composerRevision.value++;
+  }
+
   Object? _imageRestoreRevision() =>
       mounted &&
           !_preparing &&
@@ -497,7 +502,7 @@ class _NgChatViewState extends State<NgChatView>
       ? (
           chat,
           chat.imageTarget!.key,
-          _imageDraftRevision,
+          _composerRevision.value,
           _draftWriter.revision,
         )
       : null;
@@ -748,11 +753,7 @@ class _NgChatViewState extends State<NgChatView>
         ngToast(context, ngL.read_aloud_is_unavailable_on_this_device);
       }
     };
-    _input.addListener(
-      () => setState(() {
-        _imageDraftRevision++;
-      }),
-    );
+    _input.addListener(_bumpComposerRevision);
     _scroll.addListener(() {
       if (_scroll.hasClients &&
           _scroll.position.userScrollDirection != ScrollDirection.idle) {
@@ -761,7 +762,7 @@ class _NgChatViewState extends State<NgChatView>
       _maybeLoadOlder();
     });
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (chat.running && mounted) setState(() {});
+      if (chat.running && mounted) _runTick.value++;
     });
     _bindLiveEngine();
     // A wake word routed here (a fresh chat, or this profile after a
@@ -787,7 +788,7 @@ class _NgChatViewState extends State<NgChatView>
     if (old.chat != chat) {
       _showSessionFiles = false;
       _preview.close();
-      _imageDraftRevision++;
+      _composerRevision.value++;
       final recovered = _drafts.where(PreparedImageStore.isRestored).toList();
       if (recovered.isNotEmpty) {
         _drafts.removeWhere(PreparedImageStore.isRestored);
@@ -1421,6 +1422,8 @@ class _NgChatViewState extends State<NgChatView>
     _breakdownPollTimer?.cancel();
     _breakdownPollTimer = null;
     _ticker?.cancel();
+    _composerRevision.dispose();
+    _runTick.dispose();
     _dictationIntent++;
     _voiceComposerBound = false;
     _voiceComposer
@@ -1512,7 +1515,7 @@ class _NgChatViewState extends State<NgChatView>
     final owner = chat;
     final offerCapture = await screenCaptureOffered(widget.screenCapture);
     if (!mounted) return;
-    _imageDraftRevision++;
+    _composerRevision.value++;
     final c = NgColors.of(context);
     final choice = await showNgSheet<String>(
       context,
@@ -2643,6 +2646,19 @@ class _NgChatViewState extends State<NgChatView>
     return chat.model ?? ngL.ng_ready;
   }
 
+  Widget _subtitleText(NgColors c, NgConnectionState state) =>
+      ValueListenableBuilder<int>(
+        valueListenable: _runTick,
+        builder: (_, _, _) => Text(
+          _subtitle(state),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: NgType.caption.copyWith(
+            color: state.isConnected ? c.text3 : c.warning,
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final c = NgColors.of(context);
@@ -2803,16 +2819,7 @@ class _NgChatViewState extends State<NgChatView>
                                         status(context),
                                     ],
                                   ),
-                                  Text(
-                                    _subtitle(state),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: NgType.caption.copyWith(
-                                      color: state.isConnected
-                                          ? c.text3
-                                          : c.warning,
-                                    ),
-                                  ),
+                                  _subtitleText(c, state),
                                 ],
                               ),
                             ),
@@ -2830,14 +2837,7 @@ class _NgChatViewState extends State<NgChatView>
                               overflow: TextOverflow.ellipsis,
                               style: NgType.heading.copyWith(color: c.text),
                             ),
-                            Text(
-                              _subtitle(state),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: NgType.caption.copyWith(
-                                color: state.isConnected ? c.text3 : c.warning,
-                              ),
-                            ),
+                            _subtitleText(c, state),
                           ],
                         ),
                       ),
@@ -3826,12 +3826,6 @@ class _NgChatViewState extends State<NgChatView>
   }
 
   Widget _composer(NgColors c, NgConnectionState state) {
-    final hasText = _input.text.trim().isNotEmpty;
-    final canSend =
-        !_listening &&
-        !_startingDictation &&
-        !_voiceComposer.starting &&
-        (hasText || (_drafts.isNotEmpty && !chat.running));
     final modelLabel = [
       chat.model == null ? ngL.ng_default_model : _shortModel(chat.model!),
       if (chat.reasoningEffort != null && chat.reasoningEffort!.isNotEmpty)
@@ -3860,17 +3854,21 @@ class _NgChatViewState extends State<NgChatView>
               builder: (context, box) => _composerColumn(
                 box.maxHeight,
                 extras: [
-                  if (_imageRestoreRevision() != null)
-                    PreparedImageRecovery(
-                      target: chat.imageTarget!,
-                      revision: () => _draftWriter.hasConfirmedEmptyDraft
-                          ? _imageRestoreRevision()
-                          : null,
-                      install: (text, drafts) {
-                        setState(() => _drafts.addAll(drafts));
-                        _setComposer(text);
-                      },
-                    ),
+                  ValueListenableBuilder<int>(
+                    valueListenable: _composerRevision,
+                    builder: (_, _, _) => _imageRestoreRevision() != null
+                        ? PreparedImageRecovery(
+                            target: chat.imageTarget!,
+                            revision: () => _draftWriter.hasConfirmedEmptyDraft
+                                ? _imageRestoreRevision()
+                                : null,
+                            install: (text, drafts) {
+                              setState(() => _drafts.addAll(drafts));
+                              _setComposer(text);
+                            },
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   if (_drafts.isNotEmpty || _preparing)
                     SizedBox(
                       height: 44,
@@ -4144,92 +4142,110 @@ class _NgChatViewState extends State<NgChatView>
                         ),
                       ),
                     ),
-                    if (_liveEngine case final live? when live.active) ...[
-                      VoiceLiveInlineControls(
-                        engine: live,
-                        compact: MediaQuery.sizeOf(context).width < 480,
-                        onToggleMute: _toggleLiveMute,
-                        onInterrupt: _interruptLiveVoice,
-                        onStop: () => unawaited(_stopLiveVoice()),
-                      ),
-                      if (hasText)
-                        IconButton.filled(
-                          tooltip: ngL.ng_send,
-                          style: IconButton.styleFrom(
-                            backgroundColor: c.accent,
-                            foregroundColor: c.onAccent,
-                            disabledBackgroundColor: c.surface3,
-                          ),
-                          icon: const Icon(Icons.arrow_upward_rounded),
-                          onPressed: canSend ? _send : null,
-                        ),
-                    ] else ...[
-                      if (!isParkedAutomotive)
-                        IconButton(
-                          tooltip: _listening
-                              ? ngL.ng_stop_dictation
-                              : ngL.ng_dictate,
-                          icon: Icon(
-                            _listening ? Icons.mic : Icons.mic_none,
-                            color: _listening ? c.accent : c.text2,
-                          ),
-                          onPressed:
-                              _startingDictation ||
-                                  (!_listening &&
-                                      (_voiceComposer.starting ||
-                                          _voiceComposer.releasing))
-                              ? null
-                              : _toggleDictation,
-                        ),
-                      if (!isParkedAutomotive &&
-                          _voiceMode.hasStatus &&
-                          !chat.running &&
-                          !hasText &&
-                          !_listening &&
-                          !_voiceComposer.starting &&
-                          !_voiceComposer.releasing)
-                        GestureDetector(
-                          onLongPress: () => unawaited(
-                            showVoiceEngineSheet(
-                              context,
-                              controller: _voiceMode,
-                            ),
-                          ),
-                          child: IconButton(
-                            key: const ValueKey('voice-live-start'),
-                            tooltip: ngL.voice_live_start,
-                            icon: Icon(
-                              Icons.graphic_eq,
-                              color: _voiceMode.effectiveMode == 'gpt-live'
-                                  ? c.accent
-                                  : c.text2,
-                            ),
-                            onPressed: () =>
-                                unawaited(_startVoiceConversation()),
-                          ),
-                        ),
-                      if (chat.running && !hasText)
-                        IconButton.filled(
-                          tooltip: ngL.ng_stop,
-                          style: IconButton.styleFrom(
-                            backgroundColor: c.inverse,
-                            foregroundColor: c.onInverse,
-                          ),
-                          icon: const Icon(Icons.stop_rounded),
-                          onPressed: chat.stop,
-                        )
-                      else
-                        IconButton.filled(
-                          tooltip: ngL.ng_send,
-                          style: IconButton.styleFrom(
-                            backgroundColor: c.accent,
-                            foregroundColor: c.onAccent,
-                            disabledBackgroundColor: c.surface3,
-                          ),
-                          icon: const Icon(Icons.arrow_upward_rounded),
-                          onPressed: canSend ? _send : null,
-                        ),
-                    ],
+                    ValueListenableBuilder<int>(
+                      valueListenable: _composerRevision,
+                      builder: (context, _, _) {
+                        final hasText = _input.text.trim().isNotEmpty;
+                        final canSend =
+                            !_listening &&
+                            !_startingDictation &&
+                            !_voiceComposer.starting &&
+                            (hasText || (_drafts.isNotEmpty && !chat.running));
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_liveEngine case final live?
+                                when live.active) ...[
+                              VoiceLiveInlineControls(
+                                engine: live,
+                                compact: MediaQuery.sizeOf(context).width < 480,
+                                onToggleMute: _toggleLiveMute,
+                                onInterrupt: _interruptLiveVoice,
+                                onStop: () => unawaited(_stopLiveVoice()),
+                              ),
+                              if (hasText)
+                                IconButton.filled(
+                                  tooltip: ngL.ng_send,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: c.accent,
+                                    foregroundColor: c.onAccent,
+                                    disabledBackgroundColor: c.surface3,
+                                  ),
+                                  icon: const Icon(Icons.arrow_upward_rounded),
+                                  onPressed: canSend ? _send : null,
+                                ),
+                            ] else ...[
+                              if (!isParkedAutomotive)
+                                IconButton(
+                                  tooltip: _listening
+                                      ? ngL.ng_stop_dictation
+                                      : ngL.ng_dictate,
+                                  icon: Icon(
+                                    _listening ? Icons.mic : Icons.mic_none,
+                                    color: _listening ? c.accent : c.text2,
+                                  ),
+                                  onPressed:
+                                      _startingDictation ||
+                                          (!_listening &&
+                                              (_voiceComposer.starting ||
+                                                  _voiceComposer.releasing))
+                                      ? null
+                                      : _toggleDictation,
+                                ),
+                              if (!isParkedAutomotive &&
+                                  _voiceMode.hasStatus &&
+                                  !chat.running &&
+                                  !hasText &&
+                                  !_listening &&
+                                  !_voiceComposer.starting &&
+                                  !_voiceComposer.releasing)
+                                GestureDetector(
+                                  onLongPress: () => unawaited(
+                                    showVoiceEngineSheet(
+                                      context,
+                                      controller: _voiceMode,
+                                    ),
+                                  ),
+                                  child: IconButton(
+                                    key: const ValueKey('voice-live-start'),
+                                    tooltip: ngL.voice_live_start,
+                                    icon: Icon(
+                                      Icons.graphic_eq,
+                                      color:
+                                          _voiceMode.effectiveMode == 'gpt-live'
+                                          ? c.accent
+                                          : c.text2,
+                                    ),
+                                    onPressed: () =>
+                                        unawaited(_startVoiceConversation()),
+                                  ),
+                                ),
+                              if (chat.running && !hasText)
+                                IconButton.filled(
+                                  tooltip: ngL.ng_stop,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: c.inverse,
+                                    foregroundColor: c.onInverse,
+                                  ),
+                                  icon: const Icon(Icons.stop_rounded),
+                                  onPressed: chat.stop,
+                                )
+                              else
+                                IconButton.filled(
+                                  tooltip: ngL.ng_send,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: c.accent,
+                                    foregroundColor: c.onAccent,
+                                    disabledBackgroundColor: c.surface3,
+                                  ),
+                                  icon: const Icon(Icons.arrow_upward_rounded),
+                                  onPressed: canSend ? _send : null,
+                                ),
+                            ],
+                          ],
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -4845,6 +4861,7 @@ class _AssistantBlockState extends State<_AssistantBlock> {
   /// the block that changed instead of the whole transcript.
   final Map<String, Widget> _prose = {};
   int? _proseLook;
+  late MarkdownStyleSheet _markdownStyle;
 
   /// The reply text with the agent's `MEDIA:/path` deliveries as file cards
   /// (download, open, share), like the classic chat. Mid-line refs and
@@ -4872,6 +4889,28 @@ class _AssistantBlockState extends State<_AssistantBlock> {
     if (look != _proseLook) {
       _prose.clear();
       _proseLook = look;
+      _markdownStyle = MarkdownStyleSheet.fromTheme(theme).copyWith(
+        p: chatTypeface(context, NgType.body.copyWith(color: c.text)),
+        listBullet: NgType.body.copyWith(color: c.text),
+        h1: NgType.title.copyWith(color: c.text),
+        h2: NgType.heading.copyWith(color: c.text, fontSize: 18),
+        h3: NgType.heading.copyWith(color: c.text),
+        code: terminalTypeface(
+          context,
+          NgType.code.copyWith(color: c.text, backgroundColor: c.well),
+        ),
+        codeblockDecoration: BoxDecoration(
+          color: c.well,
+          borderRadius: BorderRadius.circular(NgRadii.md),
+          border: Border.all(color: c.stroke),
+        ),
+        codeblockPadding: const EdgeInsets.all(12),
+        blockquoteDecoration: BoxDecoration(
+          border: Border(left: BorderSide(color: c.strokeStrong, width: 3)),
+        ),
+        a: NgType.body.copyWith(color: c.accentText),
+        tableBorder: TableBorder.all(color: c.stroke),
+      );
     }
     final used = <String>{};
     Widget parse(String text) => MarkdownBody(
@@ -4899,28 +4938,7 @@ class _AssistantBlockState extends State<_AssistantBlock> {
         // Windows offer the Store ("get an app to open this link").
         unawaited(openMarkdownWebLink(context, href));
       },
-      styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
-        p: chatTypeface(context, NgType.body.copyWith(color: c.text)),
-        listBullet: NgType.body.copyWith(color: c.text),
-        h1: NgType.title.copyWith(color: c.text),
-        h2: NgType.heading.copyWith(color: c.text, fontSize: 18),
-        h3: NgType.heading.copyWith(color: c.text),
-        code: terminalTypeface(
-          context,
-          NgType.code.copyWith(color: c.text, backgroundColor: c.well),
-        ),
-        codeblockDecoration: BoxDecoration(
-          color: c.well,
-          borderRadius: BorderRadius.circular(NgRadii.md),
-          border: Border.all(color: c.stroke),
-        ),
-        codeblockPadding: const EdgeInsets.all(12),
-        blockquoteDecoration: BoxDecoration(
-          border: Border(left: BorderSide(color: c.strokeStrong, width: 3)),
-        ),
-        a: NgType.body.copyWith(color: c.accentText),
-        tableBorder: TableBorder.all(color: c.stroke),
-      ),
+      styleSheet: _markdownStyle,
     );
     Widget cached(String text) {
       used.add(text);

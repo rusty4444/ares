@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/services/chat_kanban_dock.dart';
+import '../../core/utils/above_composer.dart';
 import '../../core/widgets/kanban_dock.dart';
 import '../data/chat_controller.dart';
 import '../data/session_control.dart';
@@ -1364,18 +1365,12 @@ double ngAboveComposerMaxHeight(
   double available = double.infinity,
   required double fraction,
   double? withKeyboard,
-}) {
-  final media = MediaQuery.of(context);
-  final view = View.maybeOf(context);
-  final viewKeyboard = view == null
-      ? 0.0
-      : view.viewInsets.bottom / view.devicePixelRatio;
-  final keyboard = math.max(media.viewInsets.bottom, viewKeyboard);
-  final height = available.isFinite
-      ? available
-      : math.max(0.0, media.size.height - keyboard - media.padding.top);
-  return height * (keyboard > 0 ? (withKeyboard ?? fraction) : fraction);
-}
+}) => aboveComposerMaxHeight(
+  context,
+  available: available,
+  fraction: fraction,
+  withKeyboard: withKeyboard,
+);
 
 /// The tallest the strip under the transcript (dock, cards and composer)
 /// may be, from [available], the chat body's height with the keyboard
