@@ -974,8 +974,17 @@ class _NgMainPageState extends State<_NgMainContent>
     }
     final stored = chat.storedId;
     final reply = chat.items.whereType<NgAssistantItem>().lastOrNull;
-    var text = reply?.text.trim() ?? '';
     final failed = chat.lastTurnFailed;
+    if (!failed && (reply?.isSilent ?? false)) {
+      TurnNotificationService.recordAttempt(
+        'reply',
+        label,
+        'skipped',
+        detail: 'silent turn',
+      );
+      return;
+    }
+    var text = reply?.text.trim() ?? '';
     if (failed && (chat.error?.isNotEmpty ?? false)) text = chat.error!;
     final title = chat.title.isEmpty ? ngL.ng_hermes_replied : chat.title;
     final body = text.isEmpty

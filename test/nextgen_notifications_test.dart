@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/services/completion_cue_player.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/notification_prefs.dart';
 import 'package:hermes_android/core/services/turn_notification_service.dart';
@@ -12,6 +15,13 @@ import 'package:hermes_android/nextgen/ui/nextgen_scope.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/recording_turn_notification_sink.dart';
+
+class _RecordingCueOutput implements CompletionCueOutput {
+  final List<Uint8List> played = [];
+
+  @override
+  Future<void> play(Uint8List wav) async => played.add(wav);
+}
 
 SavedConnection _conn() => SavedConnection(
   id: 'c1',
@@ -154,4 +164,88 @@ void main() {
     expect(sink.shown.map((n) => n.body), contains('Provider down'));
     await unmount(tester);
   });
+
+  testWidgets('a [SILENT] turn out of sight does not post a notification', (
+    tester,
+  ) async {
+    await pumpMain(tester);
+    await background(tester);
+
+    gateway.debugEmit(ev('message.start'));
+    gateway.debugEmit(ev('message.delta', {'text': '[SILENT]'}));
+    gateway.debugEmit(ev('message.complete', {'status': 'complete'}));
+    await tester.pump();
+    await tester.pump();
+
+    expect(sink.shown, isEmpty);
+    expect(TurnNotificationService.recentAttempts.value.first.outcome, 'skipped');
+    expect(
+      TurnNotificationService.recentAttempts.value.first.detail,
+      'silent turn',
+    );
+
+    // Whitespace-padded [SILENT] is also silent.
+    gateway.debugEmit(ev('message.start'));
+    gateway.debugEmit(ev('message.delta', {'text': '  [SILENT]\n'}));
+    gateway.debugEmit(ev('message.complete', {'status': 'complete'}));
+    await tester.pump();
+    await tester.pump();
+
+    expect(sink.shown, isEmpty);
+
+    // A subsequent normal reply still notifies.
+    gateway.debugEmit(ev('message.start'));
+    gateway.debugEmit(ev('message.delta', {'text': 'Something to report'}));
+    gateway.debugEmit(ev('message.complete', {'status': 'complete'}));
+    await tester.pump();
+    await tester.pump();
+
+    expect(sink.shown.map((n) => n.body), ['Something to report']);
+    await unmount(tester);
+  });
+
+  testWidgets(
+    'a failed turn still notifies even when the reply text is [SILENT]',
+    (tester) async {
+      await pumpMain(tester);
+      await background(tester);
+
+      gateway.debugEmit(ev('message.start'));
+      gateway.debugEmit(ev('message.delta', {'text': '[SILENT]'}));
+      gateway.debugEmit(ev('turn.error', {'message': 'Cron backend error'}));
+      await tester.pump();
+      await tester.pump();
+
+      expect(sink.shown.map((n) => n.body), ['Cron backend error']);
+      await unmount(tester);
+    },
+  );
+
+  testWidgets(
+    'a [SILENT] turn in sight does not play the in-app completion cue',
+    (tester) async {
+      final cue = _RecordingCueOutput();
+      CompletionCuePlayer.instance.debugOutput = cue;
+      addTearDown(() => CompletionCuePlayer.instance.debugOutput = null);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+
+      await pumpMain(tester);
+      gateway.debugEmit(ev('message.start'));
+      gateway.debugEmit(ev('message.delta', {'text': '[SILENT]'}));
+      gateway.debugEmit(ev('message.complete', {'status': 'complete'}));
+      await tester.pump();
+      await tester.pump();
+
+      expect(cue.played, isEmpty);
+
+      gateway.debugEmit(ev('message.start'));
+      gateway.debugEmit(ev('message.delta', {'text': 'All done'}));
+      gateway.debugEmit(ev('message.complete', {'status': 'complete'}));
+      await tester.pump();
+      await tester.pump();
+
+      expect(cue.played, hasLength(1));
+      await unmount(tester);
+    },
+  );
 }

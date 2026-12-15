@@ -6226,6 +6226,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ng_summary => 'Summary';
 
   @override
+  String get ng_silent_no_update => 'No update';
+
+  @override
   String get classic_interface_only => 'Classic interface only';
 
   @override

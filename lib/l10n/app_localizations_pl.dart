@@ -6276,6 +6276,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get ng_summary => 'Podsumowanie';
 
   @override
+  String get ng_silent_no_update => 'Brak aktualizacji';
+
+  @override
   String get classic_interface_only => 'Tylko klasyczny interfejs';
 
   @override

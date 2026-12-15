@@ -6225,6 +6225,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ng_summary => 'الملخّص';
 
   @override
+  String get ng_silent_no_update => 'لا يوجد تحديث';
+
+  @override
   String get classic_interface_only => 'للواجهة الكلاسيكية فقط';
 
   @override

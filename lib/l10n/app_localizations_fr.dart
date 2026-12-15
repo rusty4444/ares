@@ -6297,6 +6297,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ng_summary => 'Résumé';
 
   @override
+  String get ng_silent_no_update => 'Aucune mise à jour';
+
+  @override
   String get classic_interface_only => 'Interface classique uniquement';
 
   @override

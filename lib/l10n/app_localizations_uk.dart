@@ -6262,6 +6262,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get ng_summary => 'Підсумок';
 
   @override
+  String get ng_silent_no_update => 'Немає оновлень';
+
+  @override
   String get classic_interface_only => 'Лише класичний інтерфейс';
 
   @override

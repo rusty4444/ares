@@ -355,6 +355,10 @@ class NgCommandItem extends NgItem {
   NgCommandItem(super.key, this.command, {required this.time});
 }
 
+/// Exact literal ASCII control token emitted by scheduled/background turns
+/// when there is nothing new to report (see `CronTaskPrompt`).
+const kNgSilentToken = '[SILENT]';
+
 class NgAssistantItem extends NgItem {
   String text = '';
   String reasoning = '';
@@ -377,6 +381,10 @@ class NgAssistantItem extends NgItem {
   NgAssistantItem(super.key, {this.open = true, this.time});
 
   bool get isEmpty => text.isEmpty && reasoning.isEmpty && tools.isEmpty;
+
+  /// Whether this turn's trimmed text is the exact literal `[SILENT]` control
+  /// token (case-sensitive; false whenever combined with other content).
+  bool get isSilent => text.trim() == kNgSilentToken;
 }
 
 /// One human prompt entry in the unified conversation timeline (server-backed
@@ -3386,6 +3394,7 @@ class NgChatController extends ChangeNotifier
         _finishTurn(failed: true);
       case 'message.complete' || 'turn.end':
         final live = running;
+        var replySilent = false;
         if (!viewingHistoryWindow) {
           final reply = _openReply();
           final text = s('text');
@@ -3399,6 +3408,7 @@ class NgChatController extends ChangeNotifier
             reply.outputTokens = u.output;
           }
           reply.time = DateTime.now();
+          replySilent = reply.isSilent;
         }
         promptCacheWarmUntil = NgUsage.cacheDeadline(p, promptCacheWarmUntil);
         final outcome = s('status');
@@ -3406,8 +3416,11 @@ class NgChatController extends ChangeNotifier
         lastTurnInterrupted = outcome == 'interrupted';
         _finishTurn(failed: lastTurnFailed);
         // The in-app cue for a live reply that finished here (Desktop plays
-        // it on message.complete); a stopped or failed turn has none.
-        if (live && !lastTurnFailed && !lastTurnInterrupted) {
+        // it on message.complete); a stopped, failed, or [SILENT] turn has none.
+        if (live &&
+            !lastTurnFailed &&
+            !lastTurnInterrupted &&
+            !replySilent) {
           CompletionCuePlayer.instance.turnFinished(
             '${gateway.connection.id}|${storedId ?? runtimeId}',
           );

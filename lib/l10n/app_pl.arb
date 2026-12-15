@@ -2618,6 +2618,7 @@
   "ng_background_process_finished": "Proces w tle ukończony",
   "ng_system_message": "Komunikat systemowy",
   "ng_summary": "Podsumowanie",
+  "ng_silent_no_update": "Brak aktualizacji",
   "classic_interface_only": "Tylko klasyczny interfejs",
   "classic_only_settings_hint": "Sekcje oznaczone jako „Tylko klasyczny interfejs” zmieniają klasyczny wygląd i czat, a nie NextGen. NextGen ma własne opcje wyglądu w swoich ustawieniach.",
   "attachment_preview_too_large": "Za duży, by pokazać tu podgląd. „Zapisz” lub „Udostępnij” pobierze go na telefon (do 1 GB).",

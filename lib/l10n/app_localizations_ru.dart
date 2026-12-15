@@ -6267,6 +6267,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ng_summary => 'Сводка';
 
   @override
+  String get ng_silent_no_update => 'Нет обновлений';
+
+  @override
   String get classic_interface_only => 'Только классический интерфейс';
 
   @override

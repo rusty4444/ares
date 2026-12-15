@@ -1320,7 +1320,9 @@ class _NgChatViewState extends State<NgChatView>
     for (var i = start; i < chat.items.length; i++) {
       final item = chat.items[i];
       if (item is! NgAssistantItem) continue;
-      if (!item.isEmpty) {
+      if (item.isSilent) {
+        _autoReadServed.add(item.key);
+      } else if (!item.isEmpty) {
         parts.add(item.text.trim());
         _autoReadServed.add(item.key);
       }
@@ -1396,7 +1398,7 @@ class _NgChatViewState extends State<NgChatView>
       if (item is NgUserItem && item.failure == null) {
         final text = (item.sentText ?? item.text).trim();
         if (text.isNotEmpty) turns.add((role: 'user', text: text));
-      } else if (item is NgAssistantItem && !item.isEmpty) {
+      } else if (item is NgAssistantItem && !item.isEmpty && !item.isSilent) {
         final text = item.text.trim();
         if (text.isNotEmpty) turns.add((role: 'assistant', text: text));
       }
@@ -1747,7 +1749,7 @@ class _NgChatViewState extends State<NgChatView>
       return;
     }
     final last = chat.items.last;
-    if (last is! NgAssistantItem || last.isEmpty) {
+    if (last is! NgAssistantItem || last.isEmpty || last.isSilent) {
       _autoStreamKey = null;
       _autoStreamCursor = 0;
       return;
@@ -4568,7 +4570,7 @@ class _NgChatViewState extends State<NgChatView>
       entries: () => [
         for (final (i, item) in items.indexed)
           if (item is NgUserItem ||
-              item is NgAssistantItem ||
+              (item is NgAssistantItem && !item.isSilent) ||
               item is NgNoticeItem)
             (
               id: item.key,
@@ -4714,7 +4716,10 @@ class _NgChatViewState extends State<NgChatView>
             ? () => unawaited(chat.fetchFullUserMessage(item))
             : null,
       ),
-      NgAssistantItem() => _assistantRow(item, i, items, verbose),
+      NgAssistantItem() =>
+          item.isSilent
+              ? _SilentTurnCard(item: item)
+              : _assistantRow(item, i, items, verbose),
       NgSystemItem() => _SystemCard(item: item, verbose: verbose),
       NgCommandItem() => _CommandCard(item: item),
       NgNoticeItem() => Padding(
@@ -5486,6 +5491,107 @@ class _SystemCardState extends State<_SystemCard> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A background/scheduled assistant turn whose trimmed content is the exact
+/// `[SILENT]` control token: collapsed to a subtle one-line event card
+/// matching [_SystemCard] ("Background task finished"). If the turn ran tools
+/// or recorded reasoning before staying silent, tapping expands them.
+class _SilentTurnCard extends StatefulWidget {
+  const _SilentTurnCard({required this.item});
+
+  final NgAssistantItem item;
+
+  @override
+  State<_SilentTurnCard> createState() => _SilentTurnCardState();
+}
+
+class _SilentTurnCardState extends State<_SilentTurnCard> {
+  bool _expanded = false;
+  final Set<String> _expandedTools = {};
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NgColors.of(context);
+    final item = widget.item;
+    final reasoning = item.reasoning.trim();
+    final hasDetails = reasoning.isNotEmpty || item.tools.isNotEmpty;
+    final content = Padding(
+      padding: EdgeInsets.fromLTRB(12, 10, hasDetails ? 8 : 12, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.notifications_off_outlined, size: 16, color: c.text3),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  ngL.ng_silent_no_update,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: NgType.label.copyWith(color: c.text2),
+                ),
+              ),
+              if (item.time != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Text(
+                    ngStamp(context, item.time!),
+                    style: NgType.caption.copyWith(color: c.textMuted),
+                  ),
+                ),
+              if (hasDetails)
+                Icon(
+                  _expanded ? Icons.expand_less : Icons.expand_more,
+                  size: 18,
+                  color: c.text3,
+                ),
+            ],
+          ),
+          if (_expanded && hasDetails) ...[
+            if (reasoning.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              SelectableText(
+                reasoning,
+                style: NgType.bodySmall.copyWith(color: c.text3),
+              ),
+            ],
+            if (item.tools.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              for (final t in item.tools)
+                _ToolRow(
+                  tool: t,
+                  open: _expandedTools.contains(t.id),
+                  onToggle: (next) => setState(() {
+                    if (next) {
+                      _expandedTools.add(t.id);
+                    } else {
+                      _expandedTools.remove(t.id);
+                    }
+                  }),
+                ),
+            ],
+          ],
+        ],
+      ),
+    );
+    return Padding(
+      key: const ValueKey('ng-silent-turn-card'),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Material(
+        color: c.surface2,
+        borderRadius: BorderRadius.circular(NgRadii.md),
+        clipBehavior: Clip.antiAlias,
+        child: hasDetails
+            ? InkWell(
+                onTap: () => setState(() => _expanded = !_expanded),
+                child: content,
+              )
+            : content,
       ),
     );
   }

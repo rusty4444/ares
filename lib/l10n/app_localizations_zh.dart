@@ -5964,6 +5964,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ng_summary => '摘要';
 
   @override
+  String get ng_silent_no_update => '无更新';
+
+  @override
   String get classic_interface_only => '仅限经典界面';
 
   @override
@@ -27346,6 +27349,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ng_summary => '摘要';
 
   @override
+  String get ng_silent_no_update => '无更新';
+
+  @override
   String get classic_interface_only => '仅限经典界面';
 
   @override
@@ -48726,6 +48732,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_summary => '摘要';
+
+  @override
+  String get ng_silent_no_update => '無更新';
 
   @override
   String get classic_interface_only => '僅限經典介面';

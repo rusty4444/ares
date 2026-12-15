@@ -2431,6 +2431,7 @@
   "ng_background_process_finished": "背景程序已結束",
   "ng_system_message": "系統訊息",
   "ng_summary": "摘要",
+  "ng_silent_no_update": "無更新",
   "classic_interface_only": "僅限經典介面",
   "classic_only_settings_hint": "標記為「僅限經典介面」的部分只會更改經典介面的外觀和聊天設定，不會影響 NextGen。NextGen 在其「設定」中有自己的外觀選項。",
   "attachment_preview_too_large": "檔案太大，無法在此預覽。儲存或分享即可將其下載到手機（最大 1 GB）。",

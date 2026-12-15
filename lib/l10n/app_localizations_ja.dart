@@ -6076,6 +6076,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ng_summary => '要約';
 
   @override
+  String get ng_silent_no_update => '更新なし';
+
+  @override
   String get classic_interface_only => 'クラシック インターフェースのみ';
 
   @override

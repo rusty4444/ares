@@ -2419,6 +2419,7 @@
   "ng_background_process_finished": "انتهت العملية التي كانت تعمل في الخلفية",
   "ng_system_message": "رسالة من النظام",
   "ng_summary": "الملخّص",
+  "ng_silent_no_update": "لا يوجد تحديث",
   "classic_interface_only": "للواجهة الكلاسيكية فقط",
   "classic_only_settings_hint": "الأقسام التي تحمل علامة «للواجهة الكلاسيكية فقط» تغيّر مظهر الواجهة الكلاسيكية ومحادثاتها، ولا تؤثّر في NextGen. يمكنك تخصيص مظهر NextGen من إعداداتها.",
   "attachment_preview_too_large": "الملف أكبر من أن يُعايَن هنا. اختر «حفظ» أو «مشاركة» لتنزيله على هاتفك (حتى 1 GB).",

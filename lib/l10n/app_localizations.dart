@@ -10497,6 +10497,12 @@ abstract class AppLocalizations {
   /// **'Summary'**
   String get ng_summary;
 
+  /// No description provided for @ng_silent_no_update.
+  ///
+  /// In en, this message translates to:
+  /// **'No update'**
+  String get ng_silent_no_update;
+
   /// No description provided for @classic_interface_only.
   ///
   /// In en, this message translates to:

@@ -590,4 +590,166 @@ void main() {
       await _settle(tester);
     },
   );
+
+  testWidgets(
+    'Retained parked NextGen gateway suppresses [SILENT] turn notifications '
+    'while still notifying on normal and failed turns',
+    (tester) async {
+      final sink = _CapturingSink();
+      TurnNotificationService.debugShared = TurnNotificationService(sink: sink);
+      await TurnNotificationService.shared.ensureInitialized(
+        refreshPermission: false,
+      );
+      addTearDown(() => TurnNotificationService.debugShared = null);
+
+      final prefs = await SharedPreferences.getInstance();
+      final manager = ConnectionManager(
+        prefs,
+        credentialStore: _MemCredStore(),
+        nativePushSupported: false,
+      );
+      final saved = await manager.saveSingleLoginConnection(
+        url: GatewayUrl.parse('https://hermes.test/dash'),
+        signInMethod: 'token',
+        label: 'Hermes',
+        deploymentToken: 'tok-1',
+      );
+      await manager.setGatewayProfile(saved.id, 'work');
+      await NextGenPreferences.setCurrentConnectionId(prefs, saved.id);
+
+      final created = <_TrackedNextGenGateway>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NextGenHome(
+            connManager: manager,
+            testGatewayFactory: (c) {
+              final g = _TrackedNextGenGateway(c);
+              created.add(g);
+              return g;
+            },
+          ),
+        ),
+      );
+      await _settle(tester);
+
+      await tester.tap(
+        find.byKey(const ValueKey('ng-brand-recent-shared-session')),
+      );
+      await _settle(tester);
+
+      final workGw = created.single;
+      workGw.debugEmit(
+        StreamEvent(
+          type: 'message.start',
+          data: {},
+          sessionId: 'shared-session',
+        ),
+      );
+      await _settle(tester);
+
+      // Switch to home so work becomes a retained parked gateway.
+      await NgScope.of(
+        tester.element(find.byType(NgChatView)),
+      ).switchServerProfile!('home');
+      await _settle(tester);
+
+      // Background the app.
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump();
+
+      // 1) A [SILENT] turn completing on the parked gateway must NOT notify.
+      workGw.debugEmit(
+        StreamEvent(
+          type: 'message.delta',
+          data: {'text': '[SILENT]'},
+          sessionId: 'shared-session',
+        ),
+      );
+      workGw.debugEmit(
+        StreamEvent(
+          type: 'message.complete',
+          data: {'status': 'complete'},
+          sessionId: 'shared-session',
+        ),
+      );
+      await _settle(tester);
+
+      expect(sink.shown, isEmpty);
+      expect(
+        TurnNotificationService.recentAttempts.value.first.outcome,
+        'skipped',
+      );
+      expect(
+        TurnNotificationService.recentAttempts.value.first.detail,
+        'silent turn',
+      );
+
+      // 2) A normal turn completing on the parked gateway DOES notify.
+      workGw.debugEmit(
+        StreamEvent(
+          type: 'message.start',
+          data: {},
+          sessionId: 'shared-session',
+        ),
+      );
+      workGw.debugEmit(
+        StreamEvent(
+          type: 'message.delta',
+          data: {'text': 'Parked reply ready'},
+          sessionId: 'shared-session',
+        ),
+      );
+      workGw.debugEmit(
+        StreamEvent(
+          type: 'message.complete',
+          data: {'status': 'complete'},
+          sessionId: 'shared-session',
+        ),
+      );
+      await _settle(tester);
+
+      expect(sink.shown.map((n) => n.body), ['Parked reply ready']);
+
+      // 3) A failed turn on the parked gateway DOES notify as a failure.
+      workGw.debugEmit(
+        StreamEvent(
+          type: 'message.start',
+          data: {},
+          sessionId: 'shared-session',
+        ),
+      );
+      workGw.debugEmit(
+        StreamEvent(
+          type: 'message.delta',
+          data: {'text': '[SILENT]'},
+          sessionId: 'shared-session',
+        ),
+      );
+      workGw.debugEmit(
+        StreamEvent(
+          type: 'turn.error',
+          data: {'message': 'Parked turn failed'},
+          sessionId: 'shared-session',
+        ),
+      );
+      await _settle(tester);
+
+      expect(
+        sink.shown.map((n) => n.body),
+        ['Parked reply ready', 'Parked turn failed'],
+      );
+
+      await tester.pumpWidget(const SizedBox());
+      await _settle(tester);
+    },
+  );
 }
