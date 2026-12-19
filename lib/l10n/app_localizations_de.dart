@@ -19052,10 +19052,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => 'Weitere Eingaben laden';
 
   @override
-  String get ng_h1tt_viewing_earlier_history =>
-      'Älterer Verlauf wird angezeigt';
-
-  @override
   String get ng_h1tt_jump_to_latest => 'Zum Neuesten springen';
 
   @override

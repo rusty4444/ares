@@ -18257,9 +18257,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => 'さらにプロンプトを読み込む';
 
   @override
-  String get ng_h1tt_viewing_earlier_history => '過去の履歴を表示中';
-
-  @override
   String get ng_h1tt_jump_to_latest => '最新へ移動';
 
   @override

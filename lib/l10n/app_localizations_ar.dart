@@ -18785,9 +18785,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => 'تحميل المزيد من المطالبات';
 
   @override
-  String get ng_h1tt_viewing_earlier_history => 'عرض السجل السابق';
-
-  @override
   String get ng_h1tt_jump_to_latest => 'الانتقال إلى الأحدث';
 
   @override

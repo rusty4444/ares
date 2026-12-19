@@ -8393,7 +8393,6 @@
   "ng_h1tt_full_message_failed": "전체 메시지를 불러올 수 없습니다",
   "ng_h1tt_retry": "다시 시도",
   "ng_h1tt_load_more_prompts": "프롬프트 더 불러오기",
-  "ng_h1tt_viewing_earlier_history": "이전 기록 보는 중",
   "ng_h1tt_jump_to_latest": "최신으로 이동",
   "ng_h1tt_jump_to_bottom": "맨 아래로 이동",
   "ng_h1tt_timeline_count": "프롬프트 {loaded}/{total}개",

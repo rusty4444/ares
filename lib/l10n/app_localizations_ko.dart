@@ -18260,9 +18260,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => '프롬프트 더 불러오기';
 
   @override
-  String get ng_h1tt_viewing_earlier_history => '이전 기록 보는 중';
-
-  @override
   String get ng_h1tt_jump_to_latest => '최신으로 이동';
 
   @override

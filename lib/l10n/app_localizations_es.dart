@@ -19077,9 +19077,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => 'Cargar más mensajes';
 
   @override
-  String get ng_h1tt_viewing_earlier_history => 'Viendo historial anterior';
-
-  @override
   String get ng_h1tt_jump_to_latest => 'Ir al más reciente';
 
   @override

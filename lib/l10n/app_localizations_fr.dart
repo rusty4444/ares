@@ -19128,10 +19128,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => 'Charger plus de requêtes';
 
   @override
-  String get ng_h1tt_viewing_earlier_history =>
-      'Affichage de l\'historique antérieur';
-
-  @override
   String get ng_h1tt_jump_to_latest => 'Aller au plus récent';
 
   @override
