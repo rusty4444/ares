@@ -30732,12 +30732,6 @@ abstract class AppLocalizations {
   /// **'Load more prompts'**
   String get ng_h1tt_load_more_prompts;
 
-  /// No description provided for @ng_h1tt_viewing_earlier_history.
-  ///
-  /// In en, this message translates to:
-  /// **'Viewing earlier history'**
-  String get ng_h1tt_viewing_earlier_history;
-
   /// No description provided for @ng_h1tt_jump_to_latest.
   ///
   /// In en, this message translates to:

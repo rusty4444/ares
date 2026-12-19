@@ -19029,9 +19029,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => 'Загрузить ещё запросы';
 
   @override
-  String get ng_h1tt_viewing_earlier_history => 'Просмотр более ранней истории';
-
-  @override
   String get ng_h1tt_jump_to_latest => 'Перейти к последнему';
 
   @override

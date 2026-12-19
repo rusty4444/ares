@@ -8393,7 +8393,6 @@
   "ng_h1tt_full_message_failed": "Não foi possível carregar a mensagem completa",
   "ng_h1tt_retry": "Tentar novamente",
   "ng_h1tt_load_more_prompts": "Carregar mais pedidos",
-  "ng_h1tt_viewing_earlier_history": "A ver histórico anterior",
   "ng_h1tt_jump_to_latest": "Ir para o mais recente",
   "ng_h1tt_jump_to_bottom": "Ir para o fim",
   "ng_h1tt_timeline_count": "{loaded} de {total} pedidos",

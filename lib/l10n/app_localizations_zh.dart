@@ -17861,9 +17861,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => '加载更多提问';
 
   @override
-  String get ng_h1tt_viewing_earlier_history => '正在查看较早记录';
-
-  @override
   String get ng_h1tt_jump_to_latest => '跳至最新';
 
   @override
@@ -40086,9 +40083,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1tt_load_more_prompts => '加载更多提问';
-
-  @override
-  String get ng_h1tt_viewing_earlier_history => '正在查看较早记录';
 
   @override
   String get ng_h1tt_jump_to_latest => '跳至最新';
@@ -62324,9 +62318,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1tt_load_more_prompts => '載入更多提問';
-
-  @override
-  String get ng_h1tt_viewing_earlier_history => '正在檢視較早紀錄';
 
   @override
   String get ng_h1tt_jump_to_latest => '跳至最新';

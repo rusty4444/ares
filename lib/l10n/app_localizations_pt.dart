@@ -19064,9 +19064,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => 'Carregar mais pedidos';
 
   @override
-  String get ng_h1tt_viewing_earlier_history => 'A ver histórico anterior';
-
-  @override
   String get ng_h1tt_jump_to_latest => 'Ir para o mais recente';
 
   @override
@@ -42768,9 +42765,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_h1tt_load_more_prompts => 'Carregar mais prompts';
-
-  @override
-  String get ng_h1tt_viewing_earlier_history => 'Vendo histórico anterior';
 
   @override
   String get ng_h1tt_jump_to_latest => 'Ir para o mais recente';

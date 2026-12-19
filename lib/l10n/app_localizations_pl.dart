@@ -19019,10 +19019,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => 'Wczytaj więcej poleceń';
 
   @override
-  String get ng_h1tt_viewing_earlier_history =>
-      'Przeglądanie wcześniejszej historii';
-
-  @override
   String get ng_h1tt_jump_to_latest => 'Przejdź do najnowszych';
 
   @override

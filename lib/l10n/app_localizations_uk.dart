@@ -19017,9 +19017,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get ng_h1tt_load_more_prompts => 'Завантажити ще запити';
 
   @override
-  String get ng_h1tt_viewing_earlier_history => 'Перегляд давнішої історії';
-
-  @override
   String get ng_h1tt_jump_to_latest => 'Перейти до останнього';
 
   @override
