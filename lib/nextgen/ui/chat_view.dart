@@ -4841,7 +4841,8 @@ class _NgChatViewState extends State<NgChatView>
         chat.viewingHistoryWindow;
     final historySpace = showHistoryLine
         ? ngTimelineScrubberInset(context, onLeft: historyOnLeft) +
-              ngTimelineScrubberHitWidth +
+              ngTimelineScrubberMarkerEdgePadding +
+              ngTimelineScrubberMarkerWidth +
               8
         : 14.0;
     return TranscriptReader(

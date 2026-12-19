@@ -453,6 +453,10 @@ void main() {
     testWidgets(
       'mounted NgChatView hides scrubber under 3 prompts and jumps to an unloaded server prompt when >= 3 prompts',
       (t) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        await t.binding.setSurfaceSize(const Size(360, 800));
+        addTearDown(() => t.binding.setSurfaceSize(null));
         SharedPreferences.setMockInitialValues({});
         final prefs = await SharedPreferences.getInstance();
         final dash = _FakeDashboard((method, endpoint, query) async {
@@ -556,6 +560,14 @@ void main() {
           find.byKey(const ValueKey('ng-timeline-scrubber')),
           findsNothing,
         );
+        EdgeInsets transcriptPadding() =>
+            t
+                    .widget<ListView>(
+                      find.byKey(const ValueKey('ng-transcript')),
+                    )
+                    .padding!
+                as EdgeInsets;
+        expect(transcriptPadding(), const EdgeInsets.fromLTRB(14, 12, 14, 12));
 
         // Load server timeline (3 prompts including unloaded row_id 1) -> scrubber appears.
         await chat.loadTimeline();
@@ -564,26 +576,41 @@ void main() {
         final rail = find.byKey(const ValueKey('ng-timeline-scrubber'));
         expect(rail, findsOneWidget);
         final viewElement = find.byType(NgChatView).evaluate().single;
-        EdgeInsets transcriptPadding() =>
-            t
-                    .widget<ListView>(
-                      find.byKey(const ValueKey('ng-transcript')),
-                    )
-                    .padding!
-                as EdgeInsets;
-        expect(transcriptPadding().right, greaterThan(14));
+        expect(transcriptPadding().right, 48);
         expect(transcriptPadding().left, 14);
+        expect(t.getSize(rail).width, ngTimelineScrubberHitWidth);
+        final transcriptRect = t.getRect(
+          find.byKey(const ValueKey('ng-transcript')),
+        );
+        final rightRail = t.getRect(rail);
+        expect(
+          rightRail.right -
+              ngTimelineScrubberMarkerEdgePadding -
+              ngTimelineScrubberMarkerWidth -
+              (transcriptRect.right - transcriptPadding().right),
+          8,
+        );
+        expect(rightRail.left, lessThan(transcriptRect.right - 48));
         await captureMoreWidget(t, capture, 'history-right');
         await NextGenPreferences.setHistoryLinePosition(
           prefs,
           NgHistoryLinePosition.left,
         );
         await t.pumpAndSettle();
-        expect(t.getRect(rail).center.dx, lessThan(400));
-        expect(transcriptPadding().left, greaterThan(14));
+        expect(t.getRect(rail).center.dx, lessThan(180));
+        expect(transcriptPadding().left, 48);
         expect(transcriptPadding().right, 14);
         await captureMoreWidget(t, capture, 'history-left');
         final leftRail = t.getRect(rail);
+        expect(
+          transcriptRect.left +
+              transcriptPadding().left -
+              (leftRail.left +
+                  ngTimelineScrubberMarkerEdgePadding +
+                  ngTimelineScrubberMarkerWidth),
+          8,
+        );
+        expect(leftRail.right, greaterThan(transcriptRect.left + 48));
         final activeDrag = await t.startGesture(
           Offset(leftRail.center.dx, leftRail.top + 12),
         );
@@ -614,16 +641,17 @@ void main() {
         );
         await t.pumpAndSettle();
         expect(rail, findsOneWidget);
-        expect(transcriptPadding().right, greaterThan(14));
+        expect(transcriptPadding().right, 48);
         expect(find.byType(NgChatView).evaluate().single, same(viewElement));
         final rect = t.getRect(rail);
 
         // Tap top of rail -> loads /messages/around for row_id 1.
-        await t.tapAt(Offset(rect.center.dx, rect.top + 10));
+        await t.tapAt(Offset(rect.left + 2, rect.top + 10));
         await t.pumpAndSettle();
 
         expect(chat.viewingHistoryWindow, isTrue);
         expect(find.text('Old reply from around page'), findsOneWidget);
+        debugDefaultTargetPlatformOverride = null;
       },
     );
 
