@@ -146,7 +146,7 @@ class NativeCiConfigurationTest(unittest.TestCase):
         )
 
     def test_pinned_sdk_tools_are_ready_before_each_tailnet_ndk_install(self):
-        action = "uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407"
+        action = "uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd"
         marker = "name: Install pinned Tailscale NDK"
         for filename, expected in (("native-server.yml", 1), ("release.yml", 2)):
             with self.subTest(workflow=filename):
