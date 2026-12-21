@@ -49,7 +49,14 @@ class VoiceComposerController extends ChangeNotifier {
     required this.textController,
     required this.adapter,
     this.finalResultTimeout = defaultFinalResultTimeout,
+    this.onFinalTranscript,
   });
+
+  /// Called with the transcript when a final, non-empty result arrives and
+  /// dictation was not being stopped by the user. Composer insertion still
+  /// happens right after the call returns; consumers that act on the result
+  /// should defer (e.g. one microtask) so the inserted text is in place.
+  final void Function(String transcript)? onFinalTranscript;
 
   bool get available => _available;
   bool get listening => _listening;
@@ -246,6 +253,9 @@ class VoiceComposerController extends ChangeNotifier {
   void _handleResult({required String transcript, required bool isFinal}) {
     if (_disposed || !_acceptResults) return;
     final recognized = transcript.trim();
+    if (isFinal && recognized.isNotEmpty && !_stopping) {
+      onFinalTranscript?.call(recognized);
+    }
     if (recognized.isEmpty) {
       if (isFinal) {
         _cancelFinalDeadline();
