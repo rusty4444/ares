@@ -2358,4 +2358,134 @@ void main() {
     expect(find.text('Load plain-text fallback'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('renders flow with groups, holds chips and notes', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'flow', 'title': 'How it works', 'direction': 'right',
+       'nodes': [
+         {'id': 'a', 'label': 'Start', 'note': 'Begin here'},
+         {'id': 'b', 'label': 'Middle', 'holds': ['The', {'text': 'it', 'tone': 'accent'}]},
+         {'id': 'c', 'label': 'End'},
+       ],
+       'groups': [{'label': 'Repeat', 'nodes': ['b', 'c'], 'count': 3}]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('How it works'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.text('Begin here'), findsOneWidget);
+    expect(find.text('The'), findsOneWidget);
+    expect(find.text('it'), findsOneWidget);
+    expect(find.text('Group: Repeat (repeated 3 times)'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward), findsNWidgets(2));
+    expect(find.text('Load plain-text fallback'), findsNothing);
+  });
+
+  testWidgets('flow with too few nodes falls back', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'flow', 'title': 'Bad flow', 'nodes': [{'id': 'a', 'label': 'Only'}]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: flow — Bad flow'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+  });
+
+  testWidgets('renders calculator initial values and computed outputs', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'calculator', 'title': 'Calc',
+       'inputs': [
+         {'id': 'p', 'label': 'Price', 'min': 0, 'max': 500, 'value': 200},
+         {'id': 'q', 'label': 'Qty', 'min': 0, 'max': 10, 'value': 3},
+       ],
+       'outputs': [{'label': 'Total', 'formula': 'p * q'}, {'label': 'Bad', 'formula': 'emi(p, q)'}]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Calc'), findsOneWidget);
+    expect(find.text('200'), findsOneWidget);
+    expect(find.text('Total: 600'), findsOneWidget);
+    expect(find.text('Bad: –'), findsOneWidget);
+    expect(tester.widget<Slider>(find.byType(Slider).first).onChanged, isNull);
+    expect(find.text('Load plain-text fallback'), findsNothing);
+  });
+
+  testWidgets('calculator without inputs falls back', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'calculator', 'title': 'Bad calc', 'inputs': []},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: calculator — Bad calc'), findsOneWidget);
+  });
+
+  testWidgets('renders simulate initial scenario with disabled sliders', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'simulate', 'title': 'Savings',
+       't': {'name': 'years', 'to': 30, 'step': 1, 'unit': 'years'},
+       'values': {'P': 1000},
+       'inputs': [{'name': 'rate', 'label': 'Rate', 'min': 0, 'max': 20, 'value': 10, 'unit': '%'}],
+       'view': {'kind': 'dots', 'piles': [{'name': 'Simple', 'formula': 'P * (1 + rate * years / 100)'}]}},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Savings'), findsOneWidget);
+    expect(find.text('Time: years 0 to 30 years'), findsOneWidget);
+    expect(find.text('10 %'), findsOneWidget);
+    expect(find.text('Simple: 1000'), findsOneWidget);
+    expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
+    expect(find.text('Load plain-text fallback'), findsNothing);
+  });
+
+  testWidgets('simulate without valid time falls back', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'simulate', 'title': 'Bad sim', 't': {'name': 'years', 'to': 0},
+       'view': {'piles': [{'name': 'X', 'formula': 'years'}]}},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: simulate — Bad sim'), findsOneWidget);
+  });
+
+  testWidgets('renders form read-only with disabled submit', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'form', 'title': 'Trip form', 'fields': [
+        {'id': 'where', 'kind': 'select', 'label': 'Where', 'value': 'Hills',
+         'options': [{'value': 'Hills', 'label': 'Hills'}, {'value': 'Beach', 'label': 'Beach'}]},
+        {'id': 'pace', 'kind': 'slider', 'label': 'Pace', 'min': 0, 'max': 10, 'value': 4},
+        {'id': 'notes', 'kind': 'text', 'label': 'Notes', 'value': 'Hello'},
+      ]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Trip form'), findsOneWidget);
+    expect(find.text('Where: Hills'), findsOneWidget);
+    expect(find.text('Options: Hills / Beach'), findsOneWidget);
+    expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNull);
+    expect(find.text('Submit'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsNothing);
+  });
+
+  testWidgets('form with unknown kind falls back', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'form', 'title': 'Bad form', 'fields': [{'id': 'a', 'kind': 'date', 'label': 'When'}]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: form — Bad form'), findsOneWidget);
+  });
+
+  testWidgets('include renders referenced board via loadBoard', (tester) async {
+    await tester.pumpWidget(_app(load: (id) async {
+      if (id == '7f3a09bc') {
+        return {'blocks': [{'type': 'heading', 'text': 'Embedded heading'}]};
+      }
+      return {'blocks': [{'type': 'include', 'id': '7f3a09bc'}]};
+    }));
+    await tester.pumpAndSettle();
+    expect(find.text('Embedded heading'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsNothing);
+  });
+
+  testWidgets('include with malformed id falls back', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'include', 'id': 'nope'},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: include'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+  });
 }

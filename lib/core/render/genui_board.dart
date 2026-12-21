@@ -183,6 +183,7 @@ class _GenuiBoardState extends State<GenuiBoard> {
           widget.markdown,
           widget.onIntent == null ? null : _send,
           boardGeneration: _generation,
+          loadBoard: widget.loadBoard,
         );
         final board = snapshot.data!;
         final content = renderer.blocks(board['blocks'], 0);
@@ -216,12 +217,14 @@ class _BoardRenderer {
     this.markdown,
     this.send, {
     required this.boardGeneration,
+    this.loadBoard,
   });
 
   final BuildContext context;
   final Widget Function(String) markdown;
   final Future<void> Function(String)? send;
   final int boardGeneration;
+  final Future<Map<String, dynamic>> Function(String)? loadBoard;
   static const int maxItems = 30;
   static const int maxDepth = 6;
   static const int maxText = 2000;
@@ -392,6 +395,16 @@ class _BoardRenderer {
               const Text('Invalid tab.'),
           if (tabs.length > maxItems) const Text('Additional tabs omitted.'),
         ]);
+      case 'flow':
+        return flow(raw);
+      case 'calculator':
+        return calculator(raw);
+      case 'simulate':
+        return simulate(raw);
+      case 'form':
+        return form(raw);
+      case 'include':
+        return include(raw, depth);
       default:
         return fallback(raw);
     }
@@ -3223,6 +3236,428 @@ class _BoardRenderer {
     final kind = text(raw['type'], 80);
     final description = first(raw, ['title', 'label', 'text', 'caption']);
     return Text('Unsupported block${kind.isEmpty ? '' : ': $kind'}${description.isEmpty ? '' : ' — $description'}');
+  }
+
+  // --- Static renderers for flow, calculator, simulate, form and include ---
+  double? _num(Object? v) => v is num && v.isFinite ? v.toDouble() : null;
+
+  String _fmtNum(double v) {
+    if (v == v.truncateToDouble() && v.abs() < 1e15) return v.toInt().toString();
+    return v.toString();
+  }
+
+  String _withUnit(String value, String unit) =>
+      unit.isEmpty ? value : '$value $unit';
+
+  double? _evalFormula(String formula, Map<String, double> names) {
+    // Arithmetic only: numbers (with exponent), names, + - * / ^ ( ).
+    // Helpers or unknown names return null (shown as '–'), matching the
+    // web renderer's unreadable-formula behaviour.
+    final tokens = <String>[];
+    var i = 0;
+    while (i < formula.length) {
+      final c = formula[i];
+      if (c == ' ' || c == '\t' || c == '\n') {
+        i++;
+        continue;
+      }
+      if ('0123456789.'.contains(c)) {
+        var j = i;
+        while (j < formula.length && '0123456789.'.contains(formula[j])) { j++; }
+        if (j < formula.length && (formula[j] == 'e' || formula[j] == 'E')) {
+          var k = j + 1;
+          if (k < formula.length && (formula[k] == '+' || formula[k] == '-')) k++;
+          if (k < formula.length && '0123456789'.contains(formula[k])) {
+            while (k < formula.length && '0123456789'.contains(formula[k])) { k++; }
+            j = k;
+          }
+        }
+        tokens.add(formula.substring(i, j));
+        i = j;
+        continue;
+      }
+      if (RegExp(r'[A-Za-z_]').hasMatch(c)) {
+        var j = i;
+        while (j < formula.length && RegExp(r'[A-Za-z0-9_]').hasMatch(formula[j])) { j++; }
+        tokens.add(formula.substring(i, j));
+        i = j;
+        continue;
+      }
+      if ('+-*/^(),'.contains(c)) {
+        tokens.add(c);
+        i++;
+        continue;
+      }
+      return null;
+    }
+    if (tokens.isEmpty) return null;
+    var pos = 0;
+    String? peek() => pos < tokens.length ? tokens[pos] : null;
+    late double? Function() expr;
+    late double? Function() term;
+    late double? Function() unary;
+    late double? Function() atom;
+    expr = () {
+      var v = term();
+      if (v == null) return null;
+      while (peek() == '+' || peek() == '-') {
+        final op = tokens[pos++];
+        final rhs = term();
+        if (rhs == null) return null;
+        v = op == '+' ? v! + rhs : v! - rhs;
+      }
+      return v;
+    };
+    term = () {
+      var v = unary();
+      if (v == null) return null;
+      while (peek() == '*' || peek() == '/') {
+        final op = tokens[pos++];
+        final rhs = unary();
+        if (rhs == null) return null;
+        if (op == '/') {
+          if (rhs == 0) return null;
+          v = v! / rhs;
+        } else {
+          v = v! * rhs;
+        }
+      }
+      return v;
+    };
+    unary = () {
+      if (peek() == '+' || peek() == '-') {
+        final neg = tokens[pos++] == '-';
+        final v = unary();
+        return v == null ? null : (neg ? -v : v);
+      }
+      final base = atom();
+      if (base == null) return null;
+      if (peek() == '^') {
+        pos++;
+        final exp = unary();
+        if (exp == null) return null;
+        try {
+          final r = math.pow(base, exp).toDouble();
+          return r.isFinite ? r : null;
+        } catch (_) {
+          return null;
+        }
+      }
+      return base;
+    };
+    atom = () {
+      if (peek() == null) return null;
+      final t = tokens[pos++];
+      if (t == '(') {
+        final v = expr();
+        if (v == null || peek() != ')') return null;
+        pos++;
+        return v;
+      }
+      if (RegExp(r'^[0-9.]').hasMatch(t)) {
+        final v = double.tryParse(t);
+        return (v != null && v.isFinite) ? v : null;
+      }
+      if (RegExp(r'^[A-Za-z_]').hasMatch(t)) return names[t];
+      return null;
+    };
+
+    final result = expr();
+    if (result == null || pos != tokens.length || !result.isFinite) return null;
+    return result;
+  }
+
+  ({String label, double value, double min, double max, String unit})? _sliderSpec(
+      Map item, List<String> idKeys, List<String> labelKeys) {
+    final id = first(item, idKeys);
+    if (id.isEmpty) return null;
+    final value = _num(item['value']) ?? _num(item['default']) ?? _num(item['min']) ?? 0.0;
+    final min = _num(item['min']) ?? 0.0;
+    var max = _num(item['max']);
+    max ??= value > 0 ? value * 2 : 100.0;
+    if (!(max > min)) return null;
+    final clamped = value.clamp(min, max).toDouble();
+    final label = first(item, labelKeys);
+    return (label: label.isEmpty ? id : label, value: clamped, min: min, max: max, unit: text(item['unit'], 20));
+  }
+
+  Widget _disabledSlider(({String label, double value, double min, double max, String unit}) spec) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(child: Text(spec.label)),
+        Text(_withUnit(_fmtNum(spec.value), spec.unit),
+            style: TextStyle(color: scheme.onSurfaceVariant)),
+      ]),
+      Slider(value: spec.value, min: spec.min, max: spec.max, onChanged: null),
+    ]);
+  }
+
+  Widget flow(Map raw) {
+    final nodes = raw['nodes'];
+    if (nodes is! List || nodes.length < 2 || nodes.length > 10) return fallback(raw);
+    final parsed = <Map>[];
+    for (final n in nodes) {
+      if (n is! Map || first(n, ['label']).isEmpty) return fallback(raw);
+      parsed.add(n);
+    }
+    final direction = text(raw['direction'], 20).trim().toLowerCase();
+    final down = direction == 'down';
+    final groups = raw['groups'];
+    final groupById = <String, Map>{};
+    if (groups is List) {
+      for (final g in groups.take(3)) {
+        if (g is Map && first(g, ['label']).isNotEmpty && g['nodes'] is List) {
+          for (final id in (g['nodes'] as List)) {
+            if (id is String) groupById[id] = g;
+          }
+        }
+      }
+    }
+    final scheme = Theme.of(context).colorScheme;
+    Widget nodeBox(Map n) {
+      final holds = n['holds'];
+      final chips = <Widget>[];
+      if (holds is List) {
+        for (final h in holds.take(10)) {
+          final chipText = h is Map ? text(h['text'], 16) : text(h, 16);
+          if (chipText.isEmpty) continue;
+          chips.add(Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(chipText, style: Theme.of(context).textTheme.bodySmall),
+          ));
+        }
+      }
+      final note = text(n['note'], 280);
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          constraints: const BoxConstraints(minWidth: 80, maxWidth: 220),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            border: Border.all(color: scheme.outlineVariant),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(first(n, ['label']), textAlign: TextAlign.center),
+            if (chips.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Wrap(spacing: 4, runSpacing: 4, children: chips),
+            ],
+          ]),
+        ),
+        if (note.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(note, style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center),
+          ),
+      ]);
+    }
+
+    final children = <Widget>[];
+    final shownGroups = <Object>{};
+    for (var idx = 0; idx < parsed.length; idx++) {
+      final n = parsed[idx];
+      final id = text(n['id'], 40);
+      final group = id.isEmpty ? null : groupById[id];
+      if (group != null && !shownGroups.contains(group)) {
+        shownGroups.add(group);
+        final count = _num(group['count']);
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text(
+            'Group: ${first(group, ['label'])}${count != null && count >= 2 ? ' (repeated ${count.toInt()} times)' : ''}',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ));
+      }
+      children.add(nodeBox(n));
+      if (idx < parsed.length - 1) {
+        children.add(Icon(down ? Icons.arrow_downward : Icons.arrow_forward,
+            color: scheme.onSurfaceVariant));
+      }
+    }
+    final title = first(raw, ['title']);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
+      if (down)
+        Column(children: children)
+      else
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: children),
+        ),
+    ]);
+  }
+
+  Widget calculator(Map raw) {
+    final inputs = firstList(raw, ['inputs', 'sliders']);
+    if (inputs == null || inputs.isEmpty || inputs.length > 6) return fallback(raw);
+    final specs = <({String label, double value, double min, double max, String unit})>[];
+    final values = <String, double>{};
+    for (final item in inputs) {
+      if (item is! Map) return fallback(raw);
+      final spec = _sliderSpec(item, ['id', 'name', 'key'], ['label', 'title']);
+      if (spec == null) return fallback(raw);
+      specs.add(spec);
+      values[first(item, ['id', 'name', 'key'])] = spec.value;
+    }
+    final outputs = raw['outputs'] ?? raw['results'];
+    final outputWidgets = <Widget>[];
+    if (outputs is List) {
+      for (final o in outputs.take(6)) {
+        if (o is! Map) continue;
+        final label = first(o, ['label', 'title']);
+        final formula = text(o['formula'] ?? o['expr'] ?? o['value'], 300);
+        if (label.isEmpty || formula.isEmpty) continue;
+        final result = _evalFormula(formula, values);
+        outputWidgets.add(Text('$label: ${result == null ? '–' : _withUnit(_fmtNum(result), text(o['unit'], 20))}'));
+      }
+    }
+    final title = first(raw, ['title']);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
+      for (final spec in specs) _disabledSlider(spec),
+      if (outputWidgets.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        ...outputWidgets,
+      ],
+    ]);
+  }
+
+  Widget simulate(Map raw) {
+    final t = raw['t'];
+    if (t is! Map) return fallback(raw);
+    final tName = text(t['name'], 40);
+    final to = _num(t['to']);
+    final step = _num(t['step']) ?? 1.0;
+    if (tName.isEmpty || to == null || to <= 0 || step <= 0) return fallback(raw);
+    final view = raw['view'];
+    if (view is! Map) return fallback(raw);
+    final piles = view['piles'] ?? view['series'];
+    if (piles is! List || piles.isEmpty || piles.length > 3) return fallback(raw);
+    final pileSpecs = <Map>[];
+    for (final p in piles) {
+      if (p is! Map || first(p, ['name']).isEmpty || text(p['formula'], 300).isEmpty) {
+        return fallback(raw);
+      }
+      pileSpecs.add(p);
+    }
+    final values = <String, double>{};
+    if (raw['values'] is Map) {
+      for (final e in (raw['values'] as Map).entries) {
+        final v = _num(e.value);
+        if (e.key is String && v != null) values[e.key as String] = v;
+      }
+    }
+    final inputWidgets = <Widget>[];
+    final inputs = raw['inputs'];
+    if (inputs is List) {
+      for (final item in inputs.take(4)) {
+        if (item is! Map) return fallback(raw);
+        final spec = _sliderSpec(item, ['name', 'id'], ['label', 'title']);
+        if (spec == null) return fallback(raw);
+        inputWidgets.add(_disabledSlider(spec));
+        values[first(item, ['name', 'id'])] = spec.value;
+      }
+    }
+    final unit = text(raw['unit'], 12);
+    final pileWidgets = <Widget>[];
+    for (final p in pileSpecs) {
+      final result = _evalFormula(text(p['formula'], 300), {...values, tName: 0.0});
+      pileWidgets.add(Text(
+          '${first(p, ['name'])}: ${result == null ? '–' : _withUnit(_fmtNum(result), unit)}'));
+    }
+    final title = first(raw, ['title']);
+    final tUnit = text(t['unit'], 12);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
+      Text('Time: $tName 0 to ${_fmtNum(to)}${tUnit.isEmpty ? '' : ' $tUnit'}'),
+      ...inputWidgets,
+      if (pileWidgets.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        ...pileWidgets,
+      ],
+    ]);
+  }
+
+  Widget form(Map raw) {
+    final fields = raw['fields'];
+    if (fields is! List || fields.isEmpty || fields.length > 12) return fallback(raw);
+    const kinds = {'select', 'radio', 'checkbox', 'slider', 'text'};
+    final widgets = <Widget>[];
+    for (final f in fields) {
+      if (f is! Map || text(f['id'], 40).isEmpty || !kinds.contains(text(f['kind'], 20))) {
+        return fallback(raw);
+      }
+      final label = first(f, ['label', 'title', 'id']);
+      final kind = text(f['kind'], 20);
+      if (kind == 'slider') {
+        final spec = _sliderSpec(f, ['id'], ['label', 'title']);
+        if (spec == null) return fallback(raw);
+        widgets.add(_disabledSlider(spec));
+        continue;
+      }
+      if (kind == 'select' || kind == 'radio' || kind == 'checkbox') {
+        final options = f['options'];
+        if (options is! List || options.isEmpty) return fallback(raw);
+        final optionTexts = <String>[];
+        for (final o in options.take(12)) {
+          optionTexts.add(o is Map ? first(o, ['label', 'value']) : text(o, 60));
+        }
+        final chosen = text(f['value'], 60);
+        widgets.add(Text('$label: ${chosen.isEmpty ? optionTexts.first : chosen}'));
+        widgets.add(Text('Options: ${optionTexts.join(' / ')}'));
+        continue;
+      }
+      final value = text(f['value'], 200);
+      widgets.add(TextField(
+        enabled: false,
+        controller: TextEditingController(text: value),
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: text(f['placeholder'], 60).isEmpty ? null : text(f['placeholder'], 60),
+        ),
+      ));
+    }
+    final title = first(raw, ['title']);
+    final submitLabel = first(raw, ['submit', 'submitLabel']);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
+      ...widgets,
+      const SizedBox(height: 8),
+      ElevatedButton(
+        onPressed: null,
+        child: Text(submitLabel.isEmpty ? 'Submit' : submitLabel),
+      ),
+    ]);
+  }
+
+  Widget include(Map raw, int depth) {
+    final id = text(raw['id'], 20);
+    if (!RegExp(r'^[0-9a-f]{8}$').hasMatch(id)) return fallback(raw);
+    if (loadBoard == null || depth >= maxDepth) {
+      return Text('Embedded board: $id');
+    }
+    return FutureBuilder<Map<String, dynamic>>(
+      future: Future.sync(() => loadBoard!(id)),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError || snapshot.data?['blocks'] is! List) {
+          return Text('Embedded board: $id');
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: blocks(snapshot.data!['blocks'], depth + 1),
+        );
+      },
+    );
   }
 }
 
