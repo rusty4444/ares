@@ -1817,4 +1817,545 @@ void main() {
     expect(find.text('3600'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('renders badge, link, image, images, and bar blocks and falls back on malformed shapes', (tester) async {
+    final launched = <String>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'launch' || call.method == 'launchUrl') {
+        final args = call.arguments as Map?;
+        final url = args?['url'] as String?;
+        if (url != null) launched.add(url);
+        return true;
+      }
+      return true;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    // Happy paths
+    await tester.pumpWidget(_app(
+      id: 'atoms-happy',
+      load: (_) async => {
+        'blocks': [
+          {'type': 'badge', 'label': 'Sold out', 'tone': 'warning'},
+          {'type': 'badge', 'text': 'Confirmed', 'tone': 'success'},
+          {'type': 'link', 'url': 'https://www.irctc.co.in/nget/train-search'},
+          {'type': 'link', 'href': 'https://example.com/docs', 'label': 'Docs'},
+          {'type': 'image', 'src': 'assets/photos/kyoto.png', 'caption': 'Kyoto Shrine'},
+          {
+            'type': 'images',
+            'title': 'Trip Photos',
+            'images': [
+              {'src': 'assets/photos/osaka.jpg', 'caption': 'Osaka', 'source': 'Local'},
+              {'path': 'assets/photos/nara.jpg', 'alt': 'Nara Deer'},
+            ],
+          },
+          {'type': 'bar', 'title': 'Packed', 'value': 6, 'goal': 9, 'unit': 'items'},
+          {'type': 'bar', 'label': 'Battery', 'value': 62},
+          {'type': 'bar', 'label': 'Budget', 'value': null, 'max': 500, 'unit': r'$'},
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    expect(find.text('Sold out'), findsOneWidget);
+    expect(find.text('Confirmed'), findsOneWidget);
+    expect(find.text('irctc.co.in'), findsOneWidget);
+    expect(find.text('Docs'), findsOneWidget);
+    expect(find.text('Kyoto Shrine'), findsOneWidget);
+    expect(find.text('assets/photos/kyoto.png'), findsOneWidget);
+    expect(find.text('Trip Photos'), findsOneWidget);
+    expect(find.text('Osaka'), findsOneWidget);
+    expect(find.text('Nara Deer'), findsOneWidget);
+    expect(find.text('Local'), findsOneWidget);
+    expect(find.text('Packed'), findsOneWidget);
+    expect(find.text('6 / 9 items'), findsOneWidget);
+    expect(find.text('62%'), findsOneWidget);
+    expect(find.text('no data'), findsOneWidget);
+
+    await tester.tap(find.text('Docs'));
+    await tester.pumpAndSettle();
+    expect(launched, ['https://example.com/docs']);
+    expect(tester.takeException(), isNull);
+
+    // Malformed shapes -> fallback
+    await tester.pumpWidget(_app(
+      id: 'atoms-malformed',
+      load: (_) async => {
+        'blocks': [
+          {'type': 'badge', 'tone': 'good'},
+          {'type': 'link', 'url': 'http://insecure.example.com', 'text': 'Insecure'},
+          {'type': 'image', 'src': '../secret.png', 'caption': 'Bad Path'},
+          {
+            'type': 'images',
+            'title': 'Remote Only',
+            'images': [
+              {'url': 'https://example.com/remote.jpg', 'caption': 'Remote'},
+            ],
+          },
+          {'type': 'bar', 'label': 'Missing Value', 'max': 100},
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsupported block: badge'), findsOneWidget);
+    expect(find.text('Unsupported block: link — Insecure'), findsOneWidget);
+    expect(find.text('Unsupported block: image — Bad Path'), findsOneWidget);
+    expect(find.text('Unsupported block: images — Remote Only'), findsOneWidget);
+    expect(find.text('Unsupported block: bar — Missing Value'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders checklist with state aliases, grouping, metadata, density and static display', (tester) async {
+    await tester.pumpWidget(_app(
+      id: 'checklist-expanded',
+      load: (_) async => {
+        'blocks': [
+          {
+            'type': 'checklist',
+            'title': 'Archive Move',
+            'density': 'expanded',
+            'items': [
+              'Passport',
+              {
+                'text': 'Freeze writes',
+                'group': 'Shards',
+                'state': 'completed',
+                'owner': 'Priya',
+              },
+              {
+                'text': 'Copy 2019',
+                'group': 'Shards',
+                'state': 'in progress',
+                'owner': 'Sam',
+                'note': 'Streaming shard 3',
+              },
+              {
+                'text': 'Verify checksums',
+                'group': 'Shards',
+                'state': 'blocked',
+                'note': 'Waiting on storage',
+              },
+              {
+                'text': 'Drop staging',
+                'group': 'Cleanup',
+                'state': 'skipped',
+              },
+              {
+                'text': 'Notify team',
+                'group': 'Cleanup',
+                'state': 'todo',
+              },
+            ],
+          },
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    expect(find.text('Archive Move'), findsOneWidget);
+    expect(find.text('1 of 6 done, 1 blocked, 1 skipped'), findsOneWidget);
+    expect(find.text('Shards'), findsOneWidget);
+    expect(find.text('Cleanup'), findsOneWidget);
+    expect(find.text('Passport'), findsOneWidget);
+    expect(find.text('Freeze writes'), findsOneWidget);
+    expect(find.text('Copy 2019'), findsOneWidget);
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.text('Sam · Streaming shard 3'), findsOneWidget);
+    expect(find.text('Blocked'), findsOneWidget);
+    expect(find.text('Waiting on storage'), findsOneWidget);
+    expect(find.text('Skipped'), findsOneWidget);
+
+    expect(find.byIcon(Icons.check_box_outline_blank), findsNWidgets(2));
+    expect(find.byIcon(Icons.check_box), findsOneWidget);
+    expect(find.byIcon(Icons.indeterminate_check_box), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
+
+    final expandedPadding = tester.widget<Padding>(
+      find.byKey(const ValueKey('genui_checklist_padding')),
+    );
+    expect(expandedPadding.padding, const EdgeInsets.all(12));
+
+    // Static display: tapping does not toggle state.
+    await tester.tap(find.text('Passport'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 6 done, 1 blocked, 1 skipped'), findsOneWidget);
+
+    // Compact density reduces padding and clamps > maxItems (30).
+    await tester.pumpWidget(_app(
+      id: 'checklist-compact',
+      load: (_) async => {
+        'blocks': [
+          {
+            'type': 'checklist',
+            'title': 'Compact List',
+            'density': 'compact',
+            'items': [
+              {'text': 'Doing work', 'state': 'doing'},
+              {'text': 'Complete item', 'state': 'complete'},
+              for (var i = 2; i < 32; i++) 'Task $i',
+            ],
+          },
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    final compactPadding = tester.widget<Padding>(
+      find.byKey(const ValueKey('genui_checklist_padding')),
+    );
+    expect(compactPadding.padding, const EdgeInsets.all(8));
+    expect(find.byIcon(Icons.indeterminate_check_box), findsOneWidget);
+    expect(find.byIcon(Icons.check_box), findsOneWidget);
+    expect(find.text('Additional items omitted.'), findsOneWidget);
+    expect(find.text('Task 30'), findsNothing);
+
+    // Malformed checklist -> fallback
+    await tester.pumpWidget(_app(
+      id: 'checklist-malformed',
+      load: (_) async => {
+        'blocks': [
+          {'type': 'checklist', 'title': 'Empty List', 'items': []},
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsupported block: checklist — Empty List'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders progress, streak, tiles, upnext, and weather blocks and falls back on malformed shapes', (tester) async {
+    await tester.pumpWidget(_app(
+      id: 'metrics-happy',
+      load: (_) async => {
+        'blocks': [
+          {
+            'type': 'progress',
+            'title': 'Server load',
+            'value': 88,
+            'goal': 100,
+            'unit': '%',
+            'shape': 'gauge',
+            'show_percent': true,
+            'thresholds': [
+              {'at': 60, 'tone': 'good'},
+              {'at': 85, 'tone': 'warn'},
+              {'at': 100, 'tone': 'bad'},
+            ],
+          },
+          {
+            'type': 'progress',
+            'title': 'Sprint work',
+            'value': 60,
+            'goal': 100,
+            'segments': [
+              {'value': 40, 'label': 'Done', 'tone': 'good'},
+              {'value': 20, 'label': 'Review', 'tone': 'warn'},
+            ],
+          },
+          {
+            'type': 'progress',
+            'title': 'Half marathon',
+            'value': 14,
+            'goal': 21.1,
+            'unit': 'km',
+            'steps': [
+              {'label': '10K', 'at': 10},
+              {'label': 'Finish', 'at': 21.1},
+            ],
+          },
+          {
+            'type': 'streak',
+            'count': 5,
+            'label': 'Reading streak',
+            'unit': 'days',
+            'days': [
+              {'label': 'Mon', 'date': '10', 'done': true},
+              {'label': 'Tue', 'date': '11', 'done': false, 'today': true},
+            ],
+          },
+          {
+            'type': 'tiles',
+            'items': [
+              {'title': 'Kyoto', 'subtitle': 'Temples and gardens', 'icon': 'compass'},
+              {'label': 'Osaka', 'value': 'Food', 'note': 'Street markets'},
+            ],
+          },
+          {
+            'type': 'upnext',
+            'title': 'Coming up',
+            'items': [
+              {
+                'date': '2026-11-24',
+                'title': 'Flight to Austin',
+                'kind': 'flight',
+                'time': '08:30',
+                'source': 'mail',
+                'state': 'soon',
+                'stateText': 'In 3 days',
+              },
+            ],
+          },
+          {
+            'type': 'weather',
+            'temp': 17.4,
+            'city': 'Pune',
+            'sky': 'Cloudy',
+            'high': 30,
+            'low': 16,
+          },
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    expect(find.text('Server load'), findsOneWidget);
+    expect(find.text('88%'), findsOneWidget);
+    expect(find.text('Sprint work'), findsOneWidget);
+    expect(find.text('Done 40'), findsOneWidget);
+    expect(find.text('Review 20'), findsOneWidget);
+    expect(find.text('Half marathon'), findsOneWidget);
+    expect(find.text('10K'), findsOneWidget);
+    expect(find.text('Finish'), findsOneWidget);
+    expect(find.text('Reading streak'), findsOneWidget);
+    expect(find.text('5 days'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('genui_streak_block')),
+        matching: find.text('Mon'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('genui_streak_block')),
+        matching: find.text('Tue'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Kyoto'), findsOneWidget);
+    expect(find.text('Temples and gardens'), findsOneWidget);
+    expect(find.text('Osaka'), findsOneWidget);
+    expect(find.text('Food · Street markets'), findsOneWidget);
+    expect(find.text('Coming up'), findsOneWidget);
+    expect(find.text('Flight to Austin'), findsOneWidget);
+    expect(find.text('In 3 days'), findsOneWidget);
+    expect(find.text('08:30'), findsOneWidget);
+    expect(find.text('17°'), findsOneWidget);
+    expect(find.text('Cloudy in Pune'), findsOneWidget);
+    expect(find.text('High 30° · 16° tonight'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Malformed shapes -> fallback
+    await tester.pumpWidget(_app(
+      id: 'metrics-malformed',
+      load: (_) async => {
+        'blocks': [
+          {'type': 'progress', 'title': 'Zero Goal', 'value': 5, 'goal': 0},
+          {'type': 'streak', 'label': 'Broken Streak', 'count': 'five'},
+          {'type': 'tiles', 'items': [{'title': 'Only One'}]},
+          {'type': 'upnext', 'title': 'Bad Dates', 'items': [{'date': 'not-a-date', 'title': 'X'}]},
+          {'type': 'weather', 'temp': 'hot', 'place': 'Pune'},
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsupported block: progress — Zero Goal'), findsOneWidget);
+    expect(find.text('Unsupported block: streak — Broken Streak'), findsOneWidget);
+    expect(find.text('Unsupported block: tiles'), findsOneWidget);
+    expect(find.text('Unsupported block: upnext — Bad Dates'), findsOneWidget);
+    expect(find.text('Unsupported block: weather'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders timeline, steps, layers, heatmap, flip, and calendar blocks and falls back on malformed shapes', (tester) async {
+    await tester.pumpWidget(_app(
+      id: 'structured-happy',
+      load: (_) async => {
+        'blocks': [
+          {
+            'type': 'timeline',
+            'title': 'Lisbon Plan',
+            'groups': [
+              {
+                'label': 'Day 1',
+                'items': [
+                  {
+                    'time': '09:00',
+                    'title': 'Belém Tower',
+                    'place': 'Belém',
+                    'note': 'Arrive early',
+                  },
+                  {'time': '12:30', 'title': 'Time Out Market'},
+                ],
+              },
+            ],
+          },
+          {
+            'type': 'steps',
+            'title': 'How Attention Works',
+            'items': [
+              {
+                'title': 'Split tokens',
+                'text': 'Break the sentence into tokens.',
+                'holds': {'embed': ['v1', 'v2']},
+              },
+              {
+                'title': 'Attend',
+                'text': 'Score token pairs.',
+                'tick': 3,
+              },
+            ],
+          },
+          {
+            'type': 'layers',
+            'title': 'Network Stack',
+            'caption': 'Bottom to top',
+            'layers': [
+              {'id': 'link', 'label': 'Link', 'tone': 'grey', 'note': 'Frames'},
+              {'id': 'ip', 'label': 'Internet', 'tone': 'blue', 'note': 'Packets'},
+              {'id': 'app', 'label': 'Application', 'tone': 'green', 'note': 'HTTP'},
+            ],
+          },
+          {
+            'type': 'heatmap',
+            'title': 'Quarterly Returns',
+            'unit': '%',
+            'rows': ['JPM', 'GS'],
+            'cols': ['Q1', 'Q2'],
+            'values': [
+              [4.1, -1.2],
+              [7.5, null],
+            ],
+          },
+          {
+            'type': 'flip',
+            'title': 'Trivia',
+            'cards': [
+              {'front': 'Capital of Japan?', 'back': 'Tokyo'},
+              {'question': 'Largest planet?', 'answer': 'Jupiter'},
+            ],
+          },
+          {
+            'type': 'calendar',
+            'date': '2026-11-14',
+            'title': 'Weekend',
+            'events': [
+              {
+                'title': 'Farmers market',
+                'start': '09:00',
+                'end': '10:00',
+                'place': 'Ballard Ave NW',
+              },
+              {'title': 'Morning run', 'start': '2026-11-14T07:30:00'},
+            ],
+            'week': [
+              {'date': '2026-11-13', 'count': 0},
+              {'date': '2026-11-14', 'count': 2},
+            ],
+          },
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    // Timeline
+    expect(find.text('Lisbon Plan'), findsOneWidget);
+    expect(find.text('Day 1'), findsOneWidget);
+    expect(find.text('09:00'), findsOneWidget);
+    expect(find.text('Belém Tower'), findsOneWidget);
+    expect(find.text('Belém'), findsOneWidget);
+    expect(find.text('Arrive early'), findsOneWidget);
+    // Steps
+    expect(find.text('How Attention Works'), findsOneWidget);
+    expect(find.text('2 steps'), findsOneWidget);
+    expect(find.text('Split tokens'), findsOneWidget);
+    expect(find.text('embed: v1, v2'), findsOneWidget);
+    expect(find.text('Repeats 3 more times'), findsOneWidget);
+    // Layers
+    expect(find.text('Network Stack'), findsOneWidget);
+    expect(find.text('Bottom to top'), findsOneWidget);
+    expect(find.text('1. Link'), findsOneWidget);
+    expect(find.text('2. Internet'), findsOneWidget);
+    expect(find.text('3. Application'), findsOneWidget);
+    // Heatmap
+    expect(find.text('Quarterly Returns'), findsOneWidget);
+    expect(find.text('JPM'), findsOneWidget);
+    expect(find.text('4.1%'), findsOneWidget);
+    expect(find.text('-1.2%'), findsOneWidget);
+    expect(find.text('–'), findsOneWidget);
+    // Flip: front shown with hint; tap toggles locally to back and back to front.
+    expect(find.text('Trivia'), findsOneWidget);
+    expect(find.text('Capital of Japan?'), findsOneWidget);
+    expect(find.text('Tokyo'), findsNothing);
+    expect(find.text('Tap to flip'), findsNWidgets(2));
+    final firstFlipCard = find.byKey(const ValueKey('genui_flip_card_0'));
+    await tester.ensureVisible(firstFlipCard);
+    await tester.tap(firstFlipCard);
+    await tester.pumpAndSettle();
+    expect(find.text('Tokyo'), findsOneWidget);
+    expect(find.text('Tap to flip back'), findsOneWidget);
+    await tester.tap(firstFlipCard);
+    await tester.pumpAndSettle();
+    expect(find.text('Capital of Japan?'), findsOneWidget);
+    expect(find.text('Tokyo'), findsNothing);
+    // Calendar
+    expect(find.text('Weekend'), findsOneWidget);
+    expect(find.text('07:30'), findsOneWidget);
+    expect(find.text('Morning run'), findsOneWidget);
+    expect(find.text('09:00–10:00'), findsOneWidget);
+    expect(find.text('Farmers market'), findsOneWidget);
+    expect(find.text('Ballard Ave NW'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Malformed shapes -> fallback
+    await tester.pumpWidget(_app(
+      id: 'structured-malformed',
+      load: (_) async => {
+        'blocks': [
+          {'type': 'timeline', 'title': 'Empty Timeline', 'groups': []},
+          {'type': 'steps', 'title': 'One Step', 'items': [{'title': 'Only'}]},
+          {'type': 'layers', 'title': 'One Layer', 'layers': [{'label': 'Solo'}]},
+          {
+            'type': 'heatmap',
+            'title': 'No Numbers',
+            'rows': ['A'],
+            'cols': ['X'],
+            'values': [[null]],
+          },
+          {
+            'type': 'flip',
+            'title': 'Broken Cards',
+            'cards': [{'front': 'Only front'}],
+          },
+          {'type': 'calendar', 'title': 'Bad Date', 'date': '2026-02-30'},
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsupported block: timeline — Empty Timeline'), findsOneWidget);
+    expect(find.text('Unsupported block: steps — One Step'), findsOneWidget);
+    expect(find.text('Unsupported block: layers — One Layer'), findsOneWidget);
+    expect(find.text('Unsupported block: heatmap — No Numbers'), findsOneWidget);
+    expect(find.text('Unsupported block: flip — Broken Cards'), findsOneWidget);
+    expect(find.text('Unsupported block: calendar — Bad Date'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
