@@ -632,9 +632,9 @@ class _MessagingRelaySectionState extends State<MessagingRelaySection>
       QrImage? qr;
       if (targetUri != null) {
         qr = QrImage(
-          QrCode.fromData(
-            data: targetUri.toString(),
-            errorCorrectLevel: QrErrorCorrectLevel.M,
+          QrCode(
+            payload: QrPayload.fromString(targetUri.toString()),
+            errorCorrectLevel: QrErrorCorrectLevel.medium,
           ),
         );
       }
