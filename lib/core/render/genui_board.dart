@@ -39,6 +39,7 @@ class _GenuiBoardState extends State<GenuiBoard> {
   int _fallbackGeneration = 0;
   String? _fallbackText;
   String? _fallbackError;
+  bool _includedHasUnsupported = false;
 
   @override
   void initState() {
@@ -49,8 +50,18 @@ class _GenuiBoardState extends State<GenuiBoard> {
   void _load() {
     _generation++;
     _actionError = null;
+    _includedHasUnsupported = false;
     _clearFallback();
     _board = Future.sync(() => widget.loadBoard(widget.id));
+  }
+
+  void _markIncludedUnsupported(int generation) {
+    if (_includedHasUnsupported || generation != _generation || !mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && generation == _generation && !_includedHasUnsupported) {
+        setState(() => _includedHasUnsupported = true);
+      }
+    });
   }
 
   void _clearFallback() {
@@ -184,6 +195,8 @@ class _GenuiBoardState extends State<GenuiBoard> {
           widget.onIntent == null ? null : _send,
           boardGeneration: _generation,
           loadBoard: widget.loadBoard,
+          ancestors: {widget.id},
+          onIncludedUnsupported: () => _markIncludedUnsupported(_generation),
         );
         final board = snapshot.data!;
         final content = renderer.blocks(board['blocks'], 0);
@@ -194,7 +207,7 @@ class _GenuiBoardState extends State<GenuiBoard> {
             ...content,
             if (board['follow_ups'] != null)
               renderer.actions(board['follow_ups']),
-            if (renderer.hasUnsupported) ...[
+            if (renderer.hasUnsupported || _includedHasUnsupported) ...[
               OutlinedButton(
                 onPressed: _fallbackLoading ? null : _loadFallback,
                 child: const Text('Load plain-text fallback'),
@@ -218,6 +231,8 @@ class _BoardRenderer {
     this.send, {
     required this.boardGeneration,
     this.loadBoard,
+    this.ancestors = const <String>{},
+    this.onIncludedUnsupported,
   });
 
   final BuildContext context;
@@ -225,6 +240,8 @@ class _BoardRenderer {
   final Future<void> Function(String)? send;
   final int boardGeneration;
   final Future<Map<String, dynamic>> Function(String)? loadBoard;
+  final Set<String> ancestors;
+  final VoidCallback? onIncludedUnsupported;
   static const int maxItems = 30;
   static const int maxDepth = 6;
   static const int maxText = 2000;
@@ -232,6 +249,7 @@ class _BoardRenderer {
   int remainingTableCells = 1200;
   int tableIndex = 0;
   int flipIndex = 0;
+  int includeIndex = 0;
   bool hasUnsupported = false;
 
   String text(Object? value, [int limit = maxText]) {
@@ -1051,15 +1069,15 @@ class _BoardRenderer {
   }
 
   Widget image(Map raw) {
-    final path = _safeLocalImagePath(raw['url']) ??
-        _safeLocalImagePath(raw['src']) ??
-        _safeLocalImagePath(raw['image']) ??
-        _safeLocalImagePath(raw['path']);
-    if (path == null) return fallback(raw);
-    final caption = _clipText(first(raw, ['caption', 'alt', 'title']), 120);
-    return _imagePlaceholderCard(
+    final url = _safeHttpsUrl(raw['url']) ??
+        _safeHttpsUrl(raw['src']) ??
+        _safeHttpsUrl(raw['image']);
+    if (url == null) return fallback(raw);
+    final caption = _clipText(first(raw, ['caption', 'alt', 'title']), 80);
+    return _buildRemoteImagePlaceholder(
+      context,
       key: const ValueKey('genui_image_block'),
-      path: path,
+      host: _siteName(url),
       caption: caption,
     );
   }
@@ -1067,22 +1085,21 @@ class _BoardRenderer {
   Widget images(Map raw) {
     final rawList = firstList(raw, ['images', 'photos']);
     if (rawList == null) return fallback(raw);
-    final items = <({String path, String caption, String source})>[];
+    final items = <({String host, String caption, String source})>[];
     var totalValid = 0;
-    for (final entry in rawList) {
+    for (final entry in rawList.take(maxItems)) {
       if (entry is! Map) continue;
-      final path = _safeLocalImagePath(entry['url']) ??
-          _safeLocalImagePath(entry['src']) ??
-          _safeLocalImagePath(entry['image']) ??
-          _safeLocalImagePath(entry['path']);
-      if (path == null) continue;
+      final url = _safeHttpsUrl(entry['url']) ?? _safeHttpsUrl(entry['src']);
+      if (url == null) continue;
       totalValid++;
       if (items.length < 12) {
         items.add((
-          path: path,
+          host: _siteName(url),
           caption: _clipText(first(entry, ['caption', 'alt', 'title']), 120),
           source: _clipText(first(entry, ['source', 'credit']), 60),
         ));
+      } else {
+        break;
       }
     }
     if (items.isEmpty) return fallback(raw);
@@ -1104,81 +1121,21 @@ class _BoardRenderer {
             for (final item in items)
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 260),
-                child: _imagePlaceholderCard(
-                  path: item.path,
+                child: _buildRemoteImagePlaceholder(
+                  context,
+                  host: item.host,
                   caption: item.caption,
                   source: item.source,
                 ),
               ),
           ],
         ),
-        if (totalValid > 12 || rawList.length > maxItems)
+        if (totalValid > 12)
           const Padding(
             padding: EdgeInsets.only(top: 4),
             child: Text('Additional items omitted.'),
           ),
       ],
-    );
-  }
-
-  Widget _imagePlaceholderCard({
-    Key? key,
-    required String path,
-    required String caption,
-    String source = '',
-  }) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Card(
-      key: key,
-      color: scheme.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                Icons.image_outlined,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (caption.isNotEmpty)
-                    Text(
-                      caption,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                  Text(
-                    path,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (source.isNotEmpty)
-                    Text(
-                      source,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -1254,24 +1211,31 @@ class _BoardRenderer {
     final collected = <_ChecklistItem>[];
     final flat = firstList(raw, ['items', 'tasks', 'steps']);
     if (flat != null) {
-      for (final entry in flat) {
+      for (final entry in flat.take(maxItems + 1)) {
         final parsed = _parseChecklistItem(entry, null);
-        if (parsed != null) collected.add(parsed);
+        if (parsed != null) {
+          collected.add(parsed);
+          if (collected.length > maxItems) break;
+        }
       }
     }
     final rawGroups = firstList(raw, ['groups', 'sections']);
-    if (rawGroups != null) {
-      for (final g in rawGroups) {
+    if (rawGroups != null && collected.length <= maxItems) {
+      for (final g in rawGroups.take(maxItems)) {
+        if (collected.length > maxItems) break;
         if (g is! Map) continue;
         final groupLabel = _clipText(first(g, ['label', 'title', 'name']), 60);
         final groupItems = firstList(g, ['items', 'tasks']);
         if (groupItems == null) continue;
-        for (final entry in groupItems) {
+        for (final entry in groupItems.take(maxItems + 1)) {
           final parsed = _parseChecklistItem(
             entry,
             groupLabel.isEmpty ? null : groupLabel,
           );
-          if (parsed != null) collected.add(parsed);
+          if (parsed != null) {
+            collected.add(parsed);
+            if (collected.length > maxItems) break;
+          }
         }
       }
     }
@@ -1529,7 +1493,7 @@ class _BoardRenderer {
     final thresholds = <_ProgressThreshold>[];
     final rawThresholds = raw['thresholds'];
     if (rawThresholds is List) {
-      for (final entry in rawThresholds) {
+      for (final entry in rawThresholds.take(maxItems)) {
         if (entry is! Map) continue;
         final at = _asFiniteDouble(entry['at']);
         if (at == null) continue;
@@ -1553,7 +1517,7 @@ class _BoardRenderer {
     final steps = <_ProgressStep>[];
     final rawSteps = raw['steps'];
     if (thresholds.isEmpty && rawSteps is List) {
-      for (final entry in rawSteps) {
+      for (final entry in rawSteps.take(maxItems)) {
         if (entry is! Map) continue;
         final at = _asFiniteDouble(entry['at']);
         final rawLabel = entry['label'];
@@ -1574,7 +1538,7 @@ class _BoardRenderer {
     final segments = <_ProgressSegment>[];
     final rawSegments = raw['segments'];
     if (rawSegments is List) {
-      for (final entry in rawSegments) {
+      for (final entry in rawSegments.take(maxItems)) {
         if (segments.length >= 5) break;
         if (entry is! Map) continue;
         final segVal = _asFiniteDouble(entry['value']);
@@ -1592,9 +1556,13 @@ class _BoardRenderer {
     final share = isRing
         ? _progressPlace(value, goal)
         : _progressTrackShare(value, goal, steps);
-    final percent = (value == null || goal == null)
+    final hasKnownRatio = value != null && goal != null;
+    final percent = !hasKnownRatio
         ? 0
         : ((value / goal).clamp(0.0, 1.0) * 100).round();
+    final showRingPercent = showPercent && hasKnownRatio;
+    final showInlinePercent =
+        showPercent && !isRing && hasKnownRatio && unit != '%';
     final activeTone = _progressZoneTone(
       value,
       thresholds,
@@ -1640,7 +1608,7 @@ class _BoardRenderer {
                   ],
                 ),
               ),
-              if (showPercent)
+              if (showRingPercent)
                 Text(
                   '$percent%',
                   style: theme.textTheme.titleMedium?.copyWith(
@@ -1822,7 +1790,7 @@ class _BoardRenderer {
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                if (showPercent && !isRing) ...[
+                if (showInlinePercent) ...[
                   const SizedBox(width: 6),
                   Text(
                     '$percent%',
@@ -1850,14 +1818,14 @@ class _BoardRenderer {
     final rawUnit = text(raw['unit'], 12).trim();
     final baseUnit = rawUnit.isEmpty ? 'days' : rawUnit;
     final displayUnit =
-        (count == 1 && baseUnit.endsWith('s'))
+        (count == 1 && baseUnit.length > 1 && baseUnit.endsWith('s'))
             ? baseUnit.substring(0, baseUnit.length - 1)
             : baseUnit;
 
     final days = <({String label, String? date, bool done, bool today})>[];
     final rawDays = raw['days'];
     if (rawDays is List) {
-      for (final entry in rawDays) {
+      for (final entry in rawDays.take(maxItems)) {
         if (days.length >= 7) break;
         if (entry is! Map) continue;
         final dayLabel = _clipText(text(entry['label'], 4), 4);
@@ -1980,9 +1948,9 @@ class _BoardRenderer {
     if (rawItems == null) return fallback(raw);
     const titleFields = ['title', 'label', 'name', 'caption', 'text'];
     const moreFields = ['subtitle', 'value', 'text', 'caption', 'note', 'description'];
-    final parsed = <({String title, String? subtitle, IconData? icon})>[];
+    final parsed = <({String title, String? subtitle, IconData? icon, String? imageHost})>[];
     var totalValid = 0;
-    for (final entry in rawItems) {
+    for (final entry in rawItems.take(maxItems)) {
       if (entry is! Map) continue;
       String? titleKey;
       var tileTitle = '';
@@ -1996,7 +1964,7 @@ class _BoardRenderer {
       }
       if (titleKey == null) continue;
       totalValid++;
-      if (parsed.length >= 8) continue;
+      if (parsed.length >= 8) break;
       final more = <String>[];
       for (final k in moreFields) {
         if (k == titleKey) continue;
@@ -2004,10 +1972,12 @@ class _BoardRenderer {
         if (v.isNotEmpty) more.add(v);
       }
       final subtitle = more.isEmpty ? null : _clipText(more.join(' · '), 120);
+      final imgUrl = _safeHttpsUrl(entry['image']);
       parsed.add((
         title: tileTitle,
         subtitle: subtitle,
         icon: _genuiIcon(text(entry['icon'], 30)),
+        imageHost: imgUrl == null ? null : _siteName(imgUrl),
       ));
     }
     if (parsed.length < 2) return fallback(raw);
@@ -2041,6 +2011,14 @@ class _BoardRenderer {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (parsed[i].imageHost != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: _buildRemoteImagePlaceholder(
+                              context,
+                              host: parsed[i].imageHost!,
+                            ),
+                          ),
                         if (parsed[i].icon != null)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 6),
@@ -2089,13 +2067,13 @@ class _BoardRenderer {
     if (rawItems == null) return fallback(raw);
     final items = <_UpNextItem>[];
     var totalValid = 0;
-    for (final entry in rawItems) {
+    for (final entry in rawItems.take(maxItems)) {
       if (entry is! Map) continue;
       final date = _parseIsoDate(entry['date']);
       final title = _clipText(first(entry, ['title', 'name']), 80);
       if (date == null || title.isEmpty) continue;
       totalValid++;
-      if (items.length >= 12) continue;
+      if (items.length >= 12) break;
       final rawSource = text(entry['source'], 20).trim().toLowerCase();
       final source =
           rawSource == 'mail' || rawSource == 'calendar' ? rawSource : null;
@@ -2326,8 +2304,11 @@ class _BoardRenderer {
 
   Widget timeline(Map raw) {
     final rawGroups = <Map>[];
+    var truncated = false;
     if (raw['groups'] is List) {
-      for (final g in raw['groups'] as List) {
+      final list = raw['groups'] as List;
+      if (list.length > maxItems) truncated = true;
+      for (final g in list.take(maxItems)) {
         if (g is Map) rawGroups.add(g);
       }
     } else {
@@ -2339,13 +2320,12 @@ class _BoardRenderer {
     if (rawGroups.isEmpty) return fallback(raw);
 
     final groups = <({String label, List<_TimelineStop> items})>[];
-    var truncated = false;
     for (final g in rawGroups) {
       final stopList = firstList(g, ['items', 'events', 'stops', 'steps']);
       if (stopList == null) continue;
       final stops = <_TimelineStop>[];
       var validStops = 0;
-      for (final entry in stopList) {
+      for (final entry in stopList.take(maxItems)) {
         if (entry is! Map) continue;
         var stopTitle = _clipText(
           first(entry, ['title', 'name', 'label', 'activity', 'event']),
@@ -2358,7 +2338,7 @@ class _BoardRenderer {
         }
         if (stopTitle.isEmpty) continue;
         validStops++;
-        if (stops.length >= 12) continue;
+        if (stops.length >= 12) break;
         final place = _clipText(first(entry, ['place', 'location']), 60);
         final note = _clipText(
           first(entry, ['note', 'text', 'description', 'detail']),
@@ -2381,6 +2361,7 @@ class _BoardRenderer {
         ));
       } else {
         truncated = true;
+        break;
       }
     }
     if (groups.isEmpty) return fallback(raw);
@@ -2539,14 +2520,14 @@ class _BoardRenderer {
   Widget steps(Map raw) {
     final rawItems = firstList(raw, ['items', 'steps']);
     if (rawItems == null) return fallback(raw);
-    final items = <({String title, String? body, List<String> changes})>[];
+    final items = <({String title, String? body, List<String> changes, String? imageHost})>[];
     var totalValid = 0;
-    for (final entry in rawItems) {
+    for (final entry in rawItems.take(maxItems)) {
       if (entry is! Map) continue;
       final stepTitle = _clipText(first(entry, ['title', 'label']), 80);
       if (stepTitle.isEmpty) continue;
       totalValid++;
-      if (items.length >= 12) continue;
+      if (items.length >= 12) break;
       final body = _clipText(
         first(entry, ['text', 'body', 'description']),
         600,
@@ -2555,15 +2536,15 @@ class _BoardRenderer {
       final holds = entry['holds'];
       if (holds is Map) {
         var heldNodes = 0;
-        for (final kv in holds.entries) {
+        for (final kv in holds.entries.take(maxItems)) {
           if (heldNodes >= 10) break;
           final nodeName = _clipText(text(kv.key, 24), 24);
           if (nodeName.isEmpty || kv.value is! List) continue;
           final chipTexts = <String>[];
-          for (final chip in (kv.value as List).take(8)) {
+          for (final chip in (kv.value as List).take(10)) {
             final chipText = chip is Map
-                ? _clipText(first(chip, ['text', 'label']), 40)
-                : _clipText(text(chip, 40), 40);
+                ? _clipText(text(chip['text'], 16), 16)
+                : _clipText(text(chip, 16), 16);
             if (chipText.isNotEmpty) chipTexts.add(chipText);
           }
           if (chipTexts.isNotEmpty) {
@@ -2576,10 +2557,12 @@ class _BoardRenderer {
       if (tick is int && tick >= 1 && tick <= 20) {
         changes.add('Repeats $tick more ${tick == 1 ? 'time' : 'times'}');
       }
+      final imgUrl = _safeHttpsUrl(entry['image']);
       items.add((
         title: stepTitle,
         body: body.isEmpty ? null : body,
         changes: changes,
+        imageHost: imgUrl == null ? null : _siteName(imgUrl),
       ));
     }
     if (items.length < 2) return fallback(raw);
@@ -2650,6 +2633,14 @@ class _BoardRenderer {
                               padding: const EdgeInsets.only(top: 2),
                               child: prose(items[i].body),
                             ),
+                          if (items[i].imageHost != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: _buildRemoteImagePlaceholder(
+                                context,
+                                host: items[i].imageHost!,
+                              ),
+                            ),
                           for (final change in items[i].changes)
                             Padding(
                               padding: const EdgeInsets.only(top: 2),
@@ -2683,12 +2674,12 @@ class _BoardRenderer {
     const validTones = {'blue', 'amber', 'green', 'violet', 'accent', 'grey'};
     final items = <({String label, String tone, String? note})>[];
     var totalValid = 0;
-    for (final entry in rawLayers) {
+    for (final entry in rawLayers.take(maxItems)) {
       if (entry is! Map) continue;
       final label = _clipText(first(entry, ['label', 'title', 'name']), 24);
       if (label.isEmpty) continue;
       totalValid++;
-      if (items.length >= 12) continue;
+      if (items.length >= 12) break;
       final rawTone = text(entry['tone'], 20).trim().toLowerCase();
       final tone = validTones.contains(rawTone) ? rawTone : 'blue';
       final note = _clipText(
@@ -2819,35 +2810,43 @@ class _BoardRenderer {
       return fallback(raw);
     }
 
-    final cols = <String>[];
-    for (final c in rawCols) {
-      final label = _clipText(text(c, 24), 24);
-      if (label.isNotEmpty) cols.add(label);
+    final colEntries = <({int index, String label})>[];
+    var colOverflow = rawCols.length > maxItems;
+    for (var j = 0; j < rawCols.length && j < maxItems; j++) {
+      final label = _clipText(text(rawCols[j], 24), 24);
+      if (label.isEmpty) continue;
+      if (colEntries.length < 12) {
+        colEntries.add((index: j, label: label));
+      } else {
+        colOverflow = true;
+        break;
+      }
     }
-    final rowLabels = <String>[];
-    for (final r in rawRows) {
-      final label = _clipText(text(r, 24), 24);
-      if (label.isNotEmpty) rowLabels.add(label);
-    }
-    if (cols.isEmpty || rowLabels.isEmpty) return fallback(raw);
+    if (colEntries.isEmpty) return fallback(raw);
 
-    final keptCols = cols.take(12).toList();
+    final keptCols = [for (final c in colEntries) c.label];
+    final maxColIndex = colEntries.last.index;
     final rows = <String>[];
     final values = <List<double?>>[];
     var numericCount = 0;
-    for (var i = 0; i < rowLabels.length && i < rawValues.length; i++) {
+    var rowOverflow = rawRows.length > maxItems;
+    for (var i = 0; i < rawRows.length && i < rawValues.length && i < maxItems; i++) {
+      final label = _clipText(text(rawRows[i], 24), 24);
+      if (label.isEmpty) continue;
       final rowRaw = rawValues[i];
-      if (rowRaw is! List || rowRaw.length < keptCols.length) continue;
+      if (rowRaw is! List || rowRaw.length <= maxColIndex) continue;
+      if (rows.length >= 12) {
+        rowOverflow = true;
+        break;
+      }
       final parsedRow = <double?>[];
-      for (var j = 0; j < keptCols.length; j++) {
-        final v = _asFiniteDouble(rowRaw[j]);
+      for (final col in colEntries) {
+        final v = _asFiniteDouble(rowRaw[col.index]);
         if (v != null) numericCount++;
         parsedRow.add(v);
       }
-      if (rows.length < 12) {
-        rows.add(rowLabels[i]);
-        values.add(parsedRow);
-      }
+      rows.add(label);
+      values.add(parsedRow);
     }
     if (rows.isEmpty || numericCount == 0) return fallback(raw);
 
@@ -2888,7 +2887,7 @@ class _BoardRenderer {
       return base.withValues(alpha: alpha);
     }
 
-    final truncated = cols.length > 12 || rowLabels.length > 12;
+    final truncated = colOverflow || rowOverflow;
 
     return Card(
       key: const ValueKey('genui_heatmap_block'),
@@ -2987,14 +2986,21 @@ class _BoardRenderer {
     if (rawCards == null) return fallback(raw);
     final cards = <_FlipCardData>[];
     var totalValid = 0;
-    for (final entry in rawCards) {
+    for (final entry in rawCards.take(maxItems)) {
       if (entry is! Map) continue;
       final front = _clipText(first(entry, ['front', 'question']), 140);
       final back = _clipText(first(entry, ['back', 'answer']), 260);
       if (front.isEmpty || back.isEmpty) continue;
       totalValid++;
       if (cards.length < 12) {
-        cards.add(_FlipCardData(front: front, back: back));
+        final imgUrl = _safeHttpsUrl(entry['image']);
+        cards.add(_FlipCardData(
+          front: front,
+          back: back,
+          imageHost: imgUrl == null ? null : _siteName(imgUrl),
+        ));
+      } else {
+        break;
       }
     }
     if (cards.isEmpty) return fallback(raw);
@@ -3014,8 +3020,10 @@ class _BoardRenderer {
     final rawEvents = raw['events'] ?? raw['items'];
     if (rawEvents != null && rawEvents is! List) return fallback(raw);
     final events = <_CalendarEvent>[];
+    var eventsOmitted = false;
     if (rawEvents is List) {
-      for (final entry in rawEvents) {
+      if (rawEvents.length > maxItems) eventsOmitted = true;
+      for (final entry in rawEvents.take(maxItems)) {
         if (entry is! Map) continue;
         final title = _clipText(first(entry, ['title', 'name']), 80);
         final start = _parseHhmm(entry['start'] ?? entry['time']);
@@ -3030,14 +3038,17 @@ class _BoardRenderer {
         ));
       }
       events.sort((a, b) => a.start.compareTo(b.start));
-      if (events.length > 12) events.removeRange(12, events.length);
+      if (events.length > 12) {
+        eventsOmitted = true;
+        events.removeRange(12, events.length);
+      }
     }
 
     final rawWeek = raw['week'];
     if (rawWeek != null && rawWeek is! List) return fallback(raw);
     final week = <({DateTime date, int count})>[];
     if (rawWeek is List) {
-      for (final entry in rawWeek) {
+      for (final entry in rawWeek.take(maxItems)) {
         if (week.length >= 7) break;
         if (entry is! Map) continue;
         final wd = _parseIsoDate(entry['date']);
@@ -3225,6 +3236,11 @@ class _BoardRenderer {
                 ],
               ),
             ],
+            if (eventsOmitted)
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text('Additional items omitted.'),
+              ),
           ],
         ),
       ),
@@ -3239,20 +3255,12 @@ class _BoardRenderer {
   }
 
   // --- Static renderers for flow, calculator, simulate, form and include ---
-  double? _num(Object? v) => v is num && v.isFinite ? v.toDouble() : null;
-
-  String _fmtNum(double v) {
-    if (v == v.truncateToDouble() && v.abs() < 1e15) return v.toInt().toString();
-    return v.toString();
-  }
-
-  String _withUnit(String value, String unit) =>
-      unit.isEmpty ? value : '$value $unit';
 
   double? _evalFormula(String formula, Map<String, double> names) {
     // Arithmetic only: numbers (with exponent), names, + - * / ^ ( ).
     // Helpers or unknown names return null (shown as '–'), matching the
     // web renderer's unreadable-formula behaviour.
+    const maxNesting = 30;
     final tokens = <String>[];
     var i = 0;
     while (i < formula.length) {
@@ -3293,27 +3301,28 @@ class _BoardRenderer {
     if (tokens.isEmpty) return null;
     var pos = 0;
     String? peek() => pos < tokens.length ? tokens[pos] : null;
-    late double? Function() expr;
-    late double? Function() term;
-    late double? Function() unary;
-    late double? Function() atom;
-    expr = () {
-      var v = term();
+    late double? Function(int) expr;
+    late double? Function(int) term;
+    late double? Function(int) unary;
+    late double? Function(int) atom;
+    expr = (depth) {
+      if (depth > maxNesting) return null;
+      var v = term(depth);
       if (v == null) return null;
       while (peek() == '+' || peek() == '-') {
         final op = tokens[pos++];
-        final rhs = term();
+        final rhs = term(depth);
         if (rhs == null) return null;
         v = op == '+' ? v! + rhs : v! - rhs;
       }
       return v;
     };
-    term = () {
-      var v = unary();
+    term = (depth) {
+      var v = unary(depth);
       if (v == null) return null;
       while (peek() == '*' || peek() == '/') {
         final op = tokens[pos++];
-        final rhs = unary();
+        final rhs = unary(depth);
         if (rhs == null) return null;
         if (op == '/') {
           if (rhs == 0) return null;
@@ -3324,17 +3333,18 @@ class _BoardRenderer {
       }
       return v;
     };
-    unary = () {
+    unary = (depth) {
+      if (depth > maxNesting) return null;
       if (peek() == '+' || peek() == '-') {
         final neg = tokens[pos++] == '-';
-        final v = unary();
+        final v = unary(depth + 1);
         return v == null ? null : (neg ? -v : v);
       }
-      final base = atom();
+      final base = atom(depth);
       if (base == null) return null;
       if (peek() == '^') {
         pos++;
-        final exp = unary();
+        final exp = unary(depth + 1);
         if (exp == null) return null;
         try {
           final r = math.pow(base, exp).toDouble();
@@ -3345,11 +3355,11 @@ class _BoardRenderer {
       }
       return base;
     };
-    atom = () {
-      if (peek() == null) return null;
+    atom = (depth) {
+      if (depth > maxNesting || peek() == null) return null;
       final t = tokens[pos++];
       if (t == '(') {
-        final v = expr();
+        final v = expr(depth + 1);
         if (v == null || peek() != ')') return null;
         pos++;
         return v;
@@ -3362,31 +3372,45 @@ class _BoardRenderer {
       return null;
     };
 
-    final result = expr();
+    final result = expr(0);
     if (result == null || pos != tokens.length || !result.isFinite) return null;
     return result;
   }
 
-  ({String label, double value, double min, double max, String unit})? _sliderSpec(
-      Map item, List<String> idKeys, List<String> labelKeys) {
-    final id = first(item, idKeys);
+  ({String id, String label, double value, double min, double max, String unit})? _sliderSpec(
+    Map item,
+    List<String> idKeys,
+    List<String> labelKeys, {
+    required bool doubleMaxFromValue,
+  }) {
+    final id = first(item, idKeys).trim();
     if (id.isEmpty) return null;
-    final value = _num(item['value']) ?? _num(item['default']) ?? _num(item['min']) ?? 0.0;
-    final min = _num(item['min']) ?? 0.0;
-    var max = _num(item['max']);
-    max ??= value > 0 ? value * 2 : 100.0;
-    if (!(max > min)) return null;
-    final clamped = value.clamp(min, max).toDouble();
-    final label = first(item, labelKeys);
-    return (label: label.isEmpty ? id : label, value: clamped, min: min, max: max, unit: text(item['unit'], 20));
+    final given = _asFiniteDouble(item['value']) ?? _asFiniteDouble(item['default']);
+    final min = _asFiniteDouble(item['min']) ?? 0.0;
+    var max = _asFiniteDouble(item['max']);
+    max ??= (doubleMaxFromValue && given != null && given > 0) ? given * 2 : 100.0;
+    if (!max.isFinite || !(max > min) || !(max - min).isFinite) return null;
+    final rawValue = given ?? min;
+    final clamped = rawValue.clamp(min, max).toDouble();
+    if (!clamped.isFinite || !(clamped - min).isFinite) return null;
+    final label = _clipText(first(item, labelKeys), 40);
+    return (
+      id: id,
+      label: label.isEmpty ? _clipText(id, 40) : label,
+      value: clamped,
+      min: min,
+      max: max,
+      unit: text(item['unit'], 20).trim(),
+    );
   }
 
-  Widget _disabledSlider(({String label, double value, double min, double max, String unit}) spec) {
+  Widget _disabledSlider(
+      ({String id, String label, double value, double min, double max, String unit}) spec) {
     final scheme = Theme.of(context).colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Expanded(child: Text(spec.label)),
-        Text(_withUnit(_fmtNum(spec.value), spec.unit),
+        Text(_formatChartValue(spec.value, spec.unit),
             style: TextStyle(color: scheme.onSurfaceVariant)),
       ]),
       Slider(value: spec.value, min: spec.min, max: spec.max, onChanged: null),
@@ -3396,43 +3420,79 @@ class _BoardRenderer {
   Widget flow(Map raw) {
     final nodes = raw['nodes'];
     if (nodes is! List || nodes.length < 2 || nodes.length > 10) return fallback(raw);
-    final parsed = <Map>[];
+    final parsed = <({String id, String label, String note, List<({String text, bool accent})> chips})>[];
     for (final n in nodes) {
-      if (n is! Map || first(n, ['label']).isEmpty) return fallback(raw);
-      parsed.add(n);
+      if (n is! Map) return fallback(raw);
+      final label = _clipText(first(n, ['label']), 40);
+      if (label.isEmpty) return fallback(raw);
+      final chips = <({String text, bool accent})>[];
+      final holds = n['holds'];
+      if (holds is List) {
+        for (final h in holds.take(10)) {
+          final chipText = h is Map
+              ? _clipText(text(h['text'], 16), 16)
+              : _clipText(text(h, 16), 16);
+          if (chipText.isEmpty) continue;
+          final isAccent = h is Map &&
+              text(h['tone'], 20).trim().toLowerCase() == 'accent';
+          chips.add((text: chipText, accent: isAccent));
+        }
+      }
+      parsed.add((
+        id: text(n['id'], 24).trim(),
+        label: label,
+        note: _clipText(text(n['note'], 280), 280),
+        chips: chips,
+      ));
     }
     final direction = text(raw['direction'], 20).trim().toLowerCase();
     final down = direction == 'down';
     final groups = raw['groups'];
-    final groupById = <String, Map>{};
+    final groupStartAt = <int, ({String label, int? count})>{};
     if (groups is List) {
+      final taken = <int>{};
       for (final g in groups.take(3)) {
-        if (g is Map && first(g, ['label']).isNotEmpty && g['nodes'] is List) {
-          for (final id in (g['nodes'] as List)) {
-            if (id is String) groupById[id] = g;
+        if (g is! Map) continue;
+        final groupLabel = _clipText(first(g, ['label']), 40);
+        final rawGroupNodes = g['nodes'];
+        if (groupLabel.isEmpty || rawGroupNodes is! List || rawGroupNodes.isEmpty) {
+          continue;
+        }
+        final groupIds = rawGroupNodes.take(10).toList();
+        if (groupIds.length != rawGroupNodes.length) continue;
+        final spots = <int>[];
+        var validRun = true;
+        for (final rawNodeId in groupIds) {
+          if (rawNodeId is! String || rawNodeId.isEmpty) {
+            validRun = false;
+            break;
+          }
+          final idx = parsed.indexWhere((p) => p.id.isNotEmpty && p.id == rawNodeId);
+          if (idx < 0) {
+            validRun = false;
+            break;
+          }
+          spots.add(idx);
+        }
+        if (!validRun || spots.isEmpty) continue;
+        final start = spots.first;
+        for (var k = 0; k < spots.length; k++) {
+          if (spots[k] != start + k || taken.contains(spots[k])) {
+            validRun = false;
+            break;
           }
         }
+        if (!validRun) continue;
+        taken.addAll(spots);
+        final rawCount = g['count'];
+        final int? count =
+            (rawCount is int && rawCount >= 2 && rawCount <= 100) ? rawCount : null;
+        groupStartAt[start] = (label: groupLabel, count: count);
       }
     }
-    final scheme = Theme.of(context).colorScheme;
-    Widget nodeBox(Map n) {
-      final holds = n['holds'];
-      final chips = <Widget>[];
-      if (holds is List) {
-        for (final h in holds.take(10)) {
-          final chipText = h is Map ? text(h['text'], 16) : text(h, 16);
-          if (chipText.isEmpty) continue;
-          chips.add(Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(chipText, style: Theme.of(context).textTheme.bodySmall),
-          ));
-        }
-      }
-      final note = text(n['note'], 280);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    Widget nodeBox(({String id, String label, String note, List<({String text, bool accent})> chips}) n) {
       return Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
           constraints: const BoxConstraints(minWidth: 80, maxWidth: 220),
@@ -3442,147 +3502,252 @@ class _BoardRenderer {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(first(n, ['label']), textAlign: TextAlign.center),
-            if (chips.isNotEmpty) ...[
+            Text(n.label, textAlign: TextAlign.center),
+            if (n.chips.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Wrap(spacing: 4, runSpacing: 4, children: chips),
+              Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  for (final chip in n.chips)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: chip.accent
+                            ? scheme.primaryContainer
+                            : scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        chip.text,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: chip.accent
+                              ? scheme.onPrimaryContainer
+                              : scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ],
           ]),
         ),
-        if (note.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(note, style: Theme.of(context).textTheme.bodySmall,
-                textAlign: TextAlign.center),
+        if (n.note.isNotEmpty)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 220),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                n.note,
+                style: theme.textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+            ),
           ),
       ]);
     }
 
     final children = <Widget>[];
-    final shownGroups = <Object>{};
     for (var idx = 0; idx < parsed.length; idx++) {
-      final n = parsed[idx];
-      final id = text(n['id'], 40);
-      final group = id.isEmpty ? null : groupById[id];
-      if (group != null && !shownGroups.contains(group)) {
-        shownGroups.add(group);
-        final count = _num(group['count']);
+      final group = groupStartAt[idx];
+      if (group != null) {
         children.add(Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Text(
-            'Group: ${first(group, ['label'])}${count != null && count >= 2 ? ' (repeated ${count.toInt()} times)' : ''}',
-            style: Theme.of(context).textTheme.titleSmall,
+            'Group: ${group.label}${group.count != null ? ' (repeated ${group.count} times)' : ''}',
+            style: theme.textTheme.titleSmall,
           ),
         ));
       }
-      children.add(nodeBox(n));
+      children.add(nodeBox(parsed[idx]));
       if (idx < parsed.length - 1) {
-        children.add(Icon(down ? Icons.arrow_downward : Icons.arrow_forward,
-            color: scheme.onSurfaceVariant));
+        children.add(Icon(
+          down ? Icons.arrow_downward : Icons.arrow_forward,
+          color: scheme.onSurfaceVariant,
+        ));
       }
     }
-    final title = first(raw, ['title']);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
-      if (down)
-        Column(children: children)
-      else
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(children: children),
+    final title = _clipText(first(raw, ['title']), 80);
+    return Card(
+      key: const ValueKey('genui_flow_block'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (title.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(title, style: theme.textTheme.titleMedium),
+              ),
+            if (down)
+              Column(children: children)
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(children: children),
+              ),
+          ],
         ),
-    ]);
+      ),
+    );
   }
 
   Widget calculator(Map raw) {
     final inputs = firstList(raw, ['inputs', 'sliders']);
     if (inputs == null || inputs.isEmpty || inputs.length > 6) return fallback(raw);
-    final specs = <({String label, double value, double min, double max, String unit})>[];
+    final specs = <({String id, String label, double value, double min, double max, String unit})>[];
     final values = <String, double>{};
+    final seenIds = <String>{};
     for (final item in inputs) {
       if (item is! Map) return fallback(raw);
-      final spec = _sliderSpec(item, ['id', 'name', 'key'], ['label', 'title']);
-      if (spec == null) return fallback(raw);
+      final spec = _sliderSpec(
+        item,
+        ['id', 'name', 'key'],
+        ['label', 'title'],
+        doubleMaxFromValue: true,
+      );
+      if (spec == null || !_isValidFormulaId(spec.id) || !seenIds.add(spec.id)) {
+        return fallback(raw);
+      }
       specs.add(spec);
-      values[first(item, ['id', 'name', 'key'])] = spec.value;
+      values[spec.id] = spec.value;
     }
-    final outputs = raw['outputs'] ?? raw['results'];
+    final outputs = firstList(raw, ['outputs', 'results']);
     final outputWidgets = <Widget>[];
-    if (outputs is List) {
+    if (outputs != null) {
       for (final o in outputs.take(6)) {
         if (o is! Map) continue;
-        final label = first(o, ['label', 'title']);
+        final label = _clipText(first(o, ['label', 'title']), 40);
         final formula = text(o['formula'] ?? o['expr'] ?? o['value'], 300);
         if (label.isEmpty || formula.isEmpty) continue;
         final result = _evalFormula(formula, values);
-        outputWidgets.add(Text('$label: ${result == null ? '–' : _withUnit(_fmtNum(result), text(o['unit'], 20))}'));
+        final unit = text(o['unit'], 20).trim();
+        outputWidgets.add(Text(
+          '$label: ${result == null ? '–' : _formatChartValue(result, unit)}',
+        ));
       }
     }
-    final title = first(raw, ['title']);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
-      for (final spec in specs) _disabledSlider(spec),
-      if (outputWidgets.isNotEmpty) ...[
-        const SizedBox(height: 8),
-        ...outputWidgets,
-      ],
-    ]);
+    final title = _clipText(first(raw, ['title']), 80);
+    return Card(
+      key: const ValueKey('genui_calculator_block'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (title.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+              ),
+            for (final spec in specs) _disabledSlider(spec),
+            if (outputWidgets.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ...outputWidgets,
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   Widget simulate(Map raw) {
     final t = raw['t'];
     if (t is! Map) return fallback(raw);
-    final tName = text(t['name'], 40);
-    final to = _num(t['to']);
-    final step = _num(t['step']) ?? 1.0;
-    if (tName.isEmpty || to == null || to <= 0 || step <= 0) return fallback(raw);
+    final tName = text(t['name'], 40).trim();
+    final to = _asFiniteDouble(t['to']);
+    final step = _asFiniteDouble(t['step']) ?? 1.0;
+    if (!_isValidFormulaId(tName) ||
+        to == null ||
+        to <= 0 ||
+        step <= 0 ||
+        to / step > 1000) {
+      return fallback(raw);
+    }
     final view = raw['view'];
     if (view is! Map) return fallback(raw);
-    final piles = view['piles'] ?? view['series'];
-    if (piles is! List || piles.isEmpty || piles.length > 3) return fallback(raw);
-    final pileSpecs = <Map>[];
+    final piles = firstList(view, ['piles', 'series']);
+    if (piles == null || piles.isEmpty || piles.length > 3) return fallback(raw);
+    final pileSpecs = <({String name, String formula})>[];
     for (final p in piles) {
-      if (p is! Map || first(p, ['name']).isEmpty || text(p['formula'], 300).isEmpty) {
-        return fallback(raw);
-      }
-      pileSpecs.add(p);
+      if (p is! Map) return fallback(raw);
+      final name = _clipText(first(p, ['name']), 40);
+      final formula = text(p['formula'], 300);
+      if (name.isEmpty || formula.isEmpty) return fallback(raw);
+      pileSpecs.add((name: name, formula: formula));
     }
+    final seenNames = <String>{tName};
     final values = <String, double>{};
-    if (raw['values'] is Map) {
-      for (final e in (raw['values'] as Map).entries) {
-        final v = _num(e.value);
-        if (e.key is String && v != null) values[e.key as String] = v;
+    if (raw.containsKey('values') && raw['values'] != null) {
+      final rawValues = raw['values'];
+      if (rawValues is! Map || rawValues.length > 8) return fallback(raw);
+      for (final e in rawValues.entries) {
+        final v = _asFiniteDouble(e.value);
+        if (e.key is! String ||
+            !_isValidFormulaId(e.key as String) ||
+            v == null ||
+            !seenNames.add(e.key as String)) {
+          return fallback(raw);
+        }
+        values[e.key as String] = v;
       }
     }
     final inputWidgets = <Widget>[];
-    final inputs = raw['inputs'];
-    if (inputs is List) {
-      for (final item in inputs.take(4)) {
+    if (raw.containsKey('inputs') && raw['inputs'] != null) {
+      final inputs = raw['inputs'];
+      if (inputs is! List || inputs.length > 4) return fallback(raw);
+      for (final item in inputs) {
         if (item is! Map) return fallback(raw);
-        final spec = _sliderSpec(item, ['name', 'id'], ['label', 'title']);
-        if (spec == null) return fallback(raw);
+        final spec = _sliderSpec(
+          item,
+          ['name', 'id'],
+          ['label', 'title'],
+          doubleMaxFromValue: true,
+        );
+        if (spec == null || !_isValidFormulaId(spec.id) || !seenNames.add(spec.id)) {
+          return fallback(raw);
+        }
         inputWidgets.add(_disabledSlider(spec));
-        values[first(item, ['name', 'id'])] = spec.value;
+        values[spec.id] = spec.value;
       }
     }
-    final unit = text(raw['unit'], 12);
+    final unit = text(raw['unit'], 12).trim();
     final pileWidgets = <Widget>[];
     for (final p in pileSpecs) {
-      final result = _evalFormula(text(p['formula'], 300), {...values, tName: 0.0});
-      pileWidgets.add(Text(
-          '${first(p, ['name'])}: ${result == null ? '–' : _withUnit(_fmtNum(result), unit)}'));
+      final startResult = _evalFormula(p.formula, {...values, tName: 0.0});
+      final endResult = _evalFormula(p.formula, {...values, tName: to});
+      final startText = startResult == null ? '–' : _formatChartValue(startResult, unit);
+      final endText = endResult == null ? '–' : _formatChartValue(endResult, unit);
+      pileWidgets.add(Text('${p.name}: $startText → $endText'));
     }
-    final title = first(raw, ['title']);
-    final tUnit = text(t['unit'], 12);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
-      Text('Time: $tName 0 to ${_fmtNum(to)}${tUnit.isEmpty ? '' : ' $tUnit'}'),
-      ...inputWidgets,
-      if (pileWidgets.isNotEmpty) ...[
-        const SizedBox(height: 8),
-        ...pileWidgets,
-      ],
-    ]);
+    final title = _clipText(first(raw, ['title']), 80);
+    final tUnit = text(t['unit'], 12).trim();
+    return Card(
+      key: const ValueKey('genui_simulate_block'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (title.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+              ),
+            Text('Time: $tName 0 to ${_formatChartNumber(to)}${tUnit.isEmpty ? '' : ' $tUnit'}'),
+            ...inputWidgets,
+            if (pileWidgets.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ...pileWidgets,
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   Widget form(Map raw) {
@@ -3590,14 +3755,28 @@ class _BoardRenderer {
     if (fields is! List || fields.isEmpty || fields.length > 12) return fallback(raw);
     const kinds = {'select', 'radio', 'checkbox', 'slider', 'text'};
     final widgets = <Widget>[];
+    final seenIds = <String>{};
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     for (final f in fields) {
-      if (f is! Map || text(f['id'], 40).isEmpty || !kinds.contains(text(f['kind'], 20))) {
+      if (f is! Map) return fallback(raw);
+      final rawId = f['id'];
+      if (rawId is! String ||
+          !_formFieldIdPattern.hasMatch(rawId) ||
+          _formReservedIds.contains(rawId) ||
+          !seenIds.add(rawId)) {
         return fallback(raw);
       }
-      final label = first(f, ['label', 'title', 'id']);
       final kind = text(f['kind'], 20);
+      if (!kinds.contains(kind)) return fallback(raw);
+      final label = _clipText(first(f, ['label', 'title', 'id']), 100);
       if (kind == 'slider') {
-        final spec = _sliderSpec(f, ['id'], ['label', 'title']);
+        final spec = _sliderSpec(
+          f,
+          ['id'],
+          ['label', 'title'],
+          doubleMaxFromValue: false,
+        );
         if (spec == null) return fallback(raw);
         widgets.add(_disabledSlider(spec));
         continue;
@@ -3605,58 +3784,113 @@ class _BoardRenderer {
       if (kind == 'select' || kind == 'radio' || kind == 'checkbox') {
         final options = f['options'];
         if (options is! List || options.isEmpty) return fallback(raw);
-        final optionTexts = <String>[];
-        for (final o in options.take(12)) {
-          optionTexts.add(o is Map ? first(o, ['label', 'value']) : text(o, 60));
+        final parsedOptions = <({String value, String label})>[];
+        for (final o in options.take(maxItems)) {
+          if (parsedOptions.length >= 12) break;
+          final String optValue;
+          final String optLabel;
+          if (o is Map) {
+            optValue = _clipText(first(o, ['value', 'id', 'label']), 80);
+            optLabel = _clipText(first(o, ['label', 'name', 'value']), 80);
+          } else {
+            optValue = optLabel = _clipText(text(o, 80), 80);
+          }
+          if (optLabel.isEmpty) continue;
+          parsedOptions.add((value: optValue.isEmpty ? optLabel : optValue, label: optLabel));
         }
-        final chosen = text(f['value'], 60);
-        widgets.add(Text('$label: ${chosen.isEmpty ? optionTexts.first : chosen}'));
-        widgets.add(Text('Options: ${optionTexts.join(' / ')}'));
+        if (parsedOptions.isEmpty) return fallback(raw);
+        String resolveLabel(String v) {
+          for (final opt in parsedOptions) {
+            if (opt.value == v) return opt.label;
+          }
+          return v;
+        }
+        final String chosenDisplay;
+        if (kind == 'checkbox') {
+          final rawVal = f['value'];
+          final selected = <String>[];
+          if (rawVal is List) {
+            for (final item in rawVal.take(12)) {
+              final s = _clipText(text(item, 60), 60);
+              if (s.isNotEmpty) selected.add(resolveLabel(s));
+            }
+          } else if (rawVal != null) {
+            final s = _clipText(text(rawVal, 60), 60);
+            if (s.isNotEmpty) selected.add(resolveLabel(s));
+          }
+          chosenDisplay = selected.isEmpty ? '–' : selected.join(', ');
+        } else {
+          final rawChosen = _clipText(text(f['value'], 60), 60);
+          chosenDisplay = rawChosen.isEmpty ? '–' : resolveLabel(rawChosen);
+        }
+        widgets.add(Text('$label: $chosenDisplay'));
+        widgets.add(Text('Options: ${parsedOptions.map((o) => o.label).join(' / ')}'));
         continue;
       }
-      final value = text(f['value'], 200);
-      widgets.add(TextField(
-        enabled: false,
-        controller: TextEditingController(text: value),
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: text(f['placeholder'], 60).isEmpty ? null : text(f['placeholder'], 60),
+      final value = _clipText(text(f['value'], 500), 500);
+      final placeholder = _clipText(text(f['placeholder'], 60), 60);
+      widgets.add(Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: InputDecorator(
+          isEmpty: value.isEmpty && placeholder.isEmpty,
+          decoration: InputDecoration(
+            enabled: false,
+            labelText: label,
+          ),
+          child: Text(
+            value.isNotEmpty ? value : placeholder,
+            style: value.isNotEmpty
+                ? theme.textTheme.bodyMedium
+                : theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
         ),
       ));
     }
-    final title = first(raw, ['title']);
-    final submitLabel = first(raw, ['submit', 'submitLabel']);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
-      ...widgets,
-      const SizedBox(height: 8),
-      ElevatedButton(
-        onPressed: null,
-        child: Text(submitLabel.isEmpty ? 'Submit' : submitLabel),
+    final title = _clipText(first(raw, ['title']), 80);
+    final submitLabel = _clipText(first(raw, ['submit', 'button']), 24);
+    return Card(
+      key: const ValueKey('genui_form_block'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (title.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(title, style: theme.textTheme.titleMedium),
+              ),
+            ...widgets,
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: null,
+              child: Text(submitLabel.isEmpty ? 'Send' : submitLabel),
+            ),
+          ],
+        ),
       ),
-    ]);
+    );
   }
 
   Widget include(Map raw, int depth) {
-    final id = text(raw['id'], 20);
-    if (!RegExp(r'^[0-9a-f]{8}$').hasMatch(id)) return fallback(raw);
-    if (loadBoard == null || depth >= maxDepth) {
-      return Text('Embedded board: $id');
+    final rawId = raw['id'];
+    if (rawId is! String || !RegExp(r'^[0-9a-f]{8}$').hasMatch(rawId)) {
+      return fallback(raw);
     }
-    return FutureBuilder<Map<String, dynamic>>(
-      future: Future.sync(() => loadBoard!(id)),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError || snapshot.data?['blocks'] is! List) {
-          return Text('Embedded board: $id');
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: blocks(snapshot.data!['blocks'], depth + 1),
-        );
-      },
+    if (loadBoard == null || depth >= maxDepth || ancestors.contains(rawId)) {
+      return Text('Embedded board: $rawId');
+    }
+    return _IncludeBlock(
+      key: ValueKey('genui_include_${boardGeneration}_${includeIndex++}_$rawId'),
+      id: rawId,
+      depth: depth,
+      boardGeneration: boardGeneration,
+      ancestors: {...ancestors, rawId},
+      loadBoard: loadBoard!,
+      markdown: markdown,
+      send: send,
+      onUnsupported: onIncludedUnsupported,
     );
   }
 }
@@ -6571,18 +6805,72 @@ String _siteName(String url) {
   return host.replaceFirst(RegExp(r'^www\.'), '');
 }
 
-String? _safeLocalImagePath(Object? value) {
-  if (value is! String) return null;
-  final s = value.trim();
-  if (s.isEmpty || s.length > 300) return null;
-  // Reject control characters, URI schemes (http:, https:, data:, file:, etc.),
-  // protocol-relative paths, query/fragment markers, and path traversal.
-  if (RegExp(r'[\x00-\x1f\x7f:<>?#\\]').hasMatch(s)) return null;
-  if (s.contains('//')) return null;
-  final segments = s.split('/');
-  if (segments.any((seg) => seg == '..' || seg == '.')) return null;
-  if (segments.every((seg) => seg.isEmpty)) return null;
-  return s;
+Widget _buildRemoteImagePlaceholder(
+  BuildContext context, {
+  Key? key,
+  required String host,
+  String caption = '',
+  String source = '',
+}) {
+  final theme = Theme.of(context);
+  final scheme = theme.colorScheme;
+  return Card(
+    key: key,
+    color: scheme.surfaceContainerLow,
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              Icons.image_outlined,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (caption.isNotEmpty)
+                  Text(
+                    caption,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                Text(
+                  host,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  'External image unavailable offline',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                if (source.isNotEmpty)
+                  Text(
+                    source,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 String? _parseBadgeTone(Object? value) {
@@ -6612,6 +6900,7 @@ String _formatBarAmount(double? value, double max, String unit) {
     return '${_formatChartValue(value, unit)} / ${_formatChartValue(max, unit)}';
   }
   final pair = '${_formatChartNumber(value)} / ${_formatChartNumber(max)}';
+  if (unit == '%') return '$pair%';
   return unit.isEmpty ? pair : '$pair $unit';
 }
 
@@ -6796,7 +7085,7 @@ double _progressTrackShare(
   List<_ProgressStep> steps,
 ) {
   if (value == null || goal == null || goal <= 0) return 0;
-  if (steps.isEmpty) return (value / goal).clamp(0.0, 1.0);
+  if (steps.length < 2) return (value / goal).clamp(0.0, 1.0);
   if (value <= steps.first.at) return 0;
   for (var k = 1; k < steps.length; k++) {
     if (value < steps[k].at) {
@@ -6927,13 +7216,27 @@ class _ProgressRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ProgressRingPainter oldDelegate) =>
-      dashboard != oldDelegate.dashboard ||
-      share != oldDelegate.share ||
-      trackColor != oldDelegate.trackColor ||
-      fillColor != oldDelegate.fillColor ||
-      marks.length != oldDelegate.marks.length ||
-      segments.length != oldDelegate.segments.length;
+  bool shouldRepaint(covariant _ProgressRingPainter oldDelegate) {
+    if (dashboard != oldDelegate.dashboard ||
+        share != oldDelegate.share ||
+        trackColor != oldDelegate.trackColor ||
+        fillColor != oldDelegate.fillColor ||
+        markColor != oldDelegate.markColor ||
+        marks.length != oldDelegate.marks.length ||
+        segments.length != oldDelegate.segments.length) {
+      return true;
+    }
+    for (var i = 0; i < marks.length; i++) {
+      if (marks[i] != oldDelegate.marks[i]) return true;
+    }
+    for (var i = 0; i < segments.length; i++) {
+      if (segments[i].share != oldDelegate.segments[i].share ||
+          segments[i].color != oldDelegate.segments[i].color) {
+        return true;
+      }
+    }
+    return false;
+  }
 }
 
 IconData? _genuiIcon(String raw) {
@@ -7091,12 +7394,7 @@ class _TimelineStop {
 
 String _formatHeatmapCell(double? value, String unit) {
   if (value == null) return '–';
-  final text = value == value.truncateToDouble()
-      ? value.toInt().toString()
-      : value.toStringAsFixed(1);
-  if (unit.isEmpty) return text;
-  if (unit == '%') return '$text%';
-  return '$text $unit';
+  return _formatChartValue(value, unit);
 }
 
 DateTime? _parseIsoDate(Object? value) {
@@ -7143,10 +7441,11 @@ class _CalendarEvent {
 }
 
 class _FlipCardData {
-  const _FlipCardData({required this.front, required this.back});
+  const _FlipCardData({required this.front, required this.back, this.imageHost});
 
   final String front;
   final String back;
+  final String? imageHost;
 }
 
 class _FlipBlock extends StatefulWidget {
@@ -7230,6 +7529,14 @@ class _FlipBlockState extends State<_FlipBlock> {
                                 turned ? FontWeight.w500 : FontWeight.w600,
                           ),
                         ),
+                        if (turned && card.imageHost != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: _buildRemoteImagePlaceholder(
+                              context,
+                              host: card.imageHost!,
+                            ),
+                          ),
                         const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
@@ -7257,6 +7564,112 @@ class _FlipBlockState extends State<_FlipBlock> {
             child: Text('Additional items omitted.'),
           ),
       ],
+    );
+  }
+}
+
+final _formulaIdPattern = RegExp(r'^[A-Za-z_][A-Za-z0-9_]{0,23}$');
+const _formulaHelpers = <String>{
+  'min',
+  'max',
+  'round',
+  'abs',
+  'if',
+  'emi',
+  'sip',
+  'pct',
+  'prepay_years',
+  'prepay_interest',
+  'balance',
+  'principal_paid',
+  'interest_paid',
+  'sip_value',
+};
+
+bool _isValidFormulaId(String id) =>
+    _formulaIdPattern.hasMatch(id) && !_formulaHelpers.contains(id);
+
+final _formFieldIdPattern = RegExp(r'^[A-Za-z_][A-Za-z0-9_-]{0,39}$');
+const _formReservedIds = <String>{'__proto__', 'constructor', 'prototype'};
+
+class _IncludeBlock extends StatefulWidget {
+  const _IncludeBlock({
+    super.key,
+    required this.id,
+    required this.depth,
+    required this.boardGeneration,
+    required this.ancestors,
+    required this.loadBoard,
+    required this.markdown,
+    required this.send,
+    required this.onUnsupported,
+  });
+
+  final String id;
+  final int depth;
+  final int boardGeneration;
+  final Set<String> ancestors;
+  final Future<Map<String, dynamic>> Function(String) loadBoard;
+  final Widget Function(String) markdown;
+  final Future<void> Function(String)? send;
+  final VoidCallback? onUnsupported;
+
+  @override
+  State<_IncludeBlock> createState() => _IncludeBlockState();
+}
+
+class _IncludeBlockState extends State<_IncludeBlock> {
+  late Future<Map<String, dynamic>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    _future = Future.sync(() => widget.loadBoard(widget.id));
+  }
+
+  @override
+  void didUpdateWidget(covariant _IncludeBlock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.id != widget.id || oldWidget.loadBoard != widget.loadBoard) {
+      _load();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _future,
+      builder: (builderContext, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError || snapshot.data?['blocks'] is! List) {
+          return Text('Embedded board: ${widget.id}');
+        }
+        final childRenderer = _BoardRenderer(
+          builderContext,
+          widget.markdown,
+          widget.send,
+          boardGeneration: widget.boardGeneration,
+          loadBoard: widget.loadBoard,
+          ancestors: widget.ancestors,
+          onIncludedUnsupported: widget.onUnsupported,
+        );
+        final content = childRenderer.blocks(snapshot.data!['blocks'], widget.depth + 1);
+        if (childRenderer.hasUnsupported) {
+          widget.onUnsupported?.call();
+        }
+        return Column(
+          key: ValueKey('genui_include_block_${widget.id}'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: content,
+        );
+      },
     );
   }
 }
