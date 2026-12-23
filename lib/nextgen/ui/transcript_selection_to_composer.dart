@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show SelectedContent;
+import 'package:flutter/rendering.dart' show HitTestBehavior, SelectedContent;
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -280,6 +280,97 @@ Widget transcriptSelectableTextMenu(
   );
 }
 
+/// Selection controls that seal the selection handle's interactive box against
+/// hit-test passthrough (ares #595; upstream fix flutter/flutter#199199).
+///
+/// The framework's handle detector is translucent: a translucent box always
+/// adds itself to the hit path but *returns the child's hit result*
+/// ([RenderProxyBoxWithHitTestBehavior.hitTest]). Material's teardrop covers
+/// only the central 22x22 of the 48x48 box, so a finger landing on the outer
+/// ring misses the child, the detector reports a miss, and `_RenderTheater`
+/// continues hit-testing into the entry behind the handle. The transcript is
+/// then hit too, and the region's drag-to-select recognizer
+/// (`eagerVictoryOnDrag` on Android) enters the gesture arena and can steal a
+/// diagonal handle drag -- the selection appears to freeze.
+///
+/// Making the handle's hit target fill the whole interactive box means the
+/// outer detector always claims the pointer, the transcript behind the handle
+/// never enters the arena, and every handle drag works. The teardrop is drawn
+/// at the same spot as the Material default, so there is no visual change.
+class SealedHandleSelectionControls
+    extends MaterialTextSelectionHandleControls {
+  /// The framework expands a handle's hit box to this size
+  /// (`kMinInteractiveDimension`).
+  static const double _box = kMinInteractiveDimension;
+
+  /// Material's teardrop size (`_kHandleSize` in material/text_selection.dart).
+  static const double _teardrop = 22.0;
+
+  /// Centers the 22x22 teardrop within the 48x48 box.
+  static const Offset _center = Offset(
+    (_box - _teardrop) / 2,
+    (_box - _teardrop) / 2,
+  );
+
+  @override
+  Size getHandleSize(double textLineHeight) => const Size(_box, _box);
+
+  @override
+  Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight) {
+    // The teardrop is centered in the larger box, while Material's anchor is
+    // relative to the 22x22 teardrop, so shift it by the centering offset.
+    return super.getHandleAnchor(type, textLineHeight) + _center;
+  }
+
+  @override
+  Widget buildHandle(
+    BuildContext context,
+    TextSelectionHandleType type,
+    double textHeight, [
+    VoidCallback? onTap,
+  ]) {
+    // An opaque Listener fills the whole box and claims every pointer that
+    // lands in it, so the translucent detector above always reports a hit and
+    // the theater never falls through to the transcript. It carries no gesture
+    // callbacks: a tap on the ring is absorbed (selection preserved), while the
+    // teardrop keeps its own tap-to-collapse via the onTap passed to super.
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox.square(
+        dimension: _box,
+        child: Stack(
+          children: [
+            Positioned(
+              left: _center.dx,
+              top: _center.dy,
+              child: super.buildHandle(context, type, textHeight, onTap),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shared instance for the transcript's selection surfaces.
+final SealedHandleSelectionControls sealedHandleSelectionControls =
+    SealedHandleSelectionControls();
+
+/// Returns the sealed handle controls on Android, or `null` on every other
+/// platform so that platform keeps its native handle appearance.
+///
+/// The #595 arena leak is a touch problem: a finger landing on the
+/// transparent ring of the 48x48 handle box leaks through to the transcript,
+/// and the region's eager drag recognizer steals the drag. Android is the
+/// platform where this was reported and reproduced. Sealing there fixes the
+/// freeze without changing the handle appearance on iOS, macOS, and Windows,
+/// which keep their Cupertino or desktop controls.
+TextSelectionControls? sealedHandleControlsFor(TargetPlatform platform) {
+  return platform == TargetPlatform.android
+      ? sealedHandleSelectionControls
+      : null;
+}
+
 /// Drop-in replacement for [SelectionArea] inside the NextGen transcript that
 /// wires both the "Add to chat" toolbar action and desktop Cmd/Ctrl+L tracking.
 class TranscriptSelectionArea extends StatefulWidget {
@@ -320,6 +411,7 @@ class _TranscriptSelectionAreaState extends State<TranscriptSelectionArea> {
   @override
   Widget build(BuildContext context) {
     return SelectionArea(
+      selectionControls: sealedHandleControlsFor(Theme.of(context).platform),
       onSelectionChanged: _onSelectionChanged,
       contextMenuBuilder: (menuContext, state) => transcriptSelectionAreaMenu(
         menuContext,
@@ -368,6 +460,7 @@ class _TranscriptSelectableTextState extends State<TranscriptSelectableText> {
     return SelectableText(
       widget.data,
       style: widget.style,
+      selectionControls: sealedHandleControlsFor(Theme.of(context).platform),
       contextMenuBuilder: transcriptSelectableTextMenu,
       onSelectionChanged: (selection, _) =>
           _controller?.updateFromTextSelection(this, widget.data, selection),
