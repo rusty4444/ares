@@ -33,6 +33,9 @@ class FlutterVoiceReplySpeaker implements VoiceReplySpeaker {
     // Other platforms retain their existing cancellation/error side channels.
   }
   final FlutterTts tts;
+  // Android's advertised maximum is a platform limit, not necessarily the
+  // practical limit of the selected engine.
+  static const _androidChunkLimit = 300;
   final VoiceTimerFactory _timerFactory;
   Completer<HandsFreeSpeechOutcome>? _interrupted;
   Future<void>? _flight;
@@ -71,10 +74,16 @@ class FlutterVoiceReplySpeaker implements VoiceReplySpeaker {
     }
     final generation = ++_generation;
     final interrupted = _interrupted = Completer<HandsFreeSpeechOutcome>();
-    final deadline = _timerFactory(
-      const Duration(minutes: 5),
-      () => _end(HandsFreeSpeechOutcome.deadline),
-    );
+    Timer? deadline;
+    void resetDeadline() {
+      deadline?.cancel();
+      deadline = _timerFactory(
+        const Duration(minutes: 5),
+        () => _end(HandsFreeSpeechOutcome.deadline),
+      );
+    }
+
+    resetDeadline();
     bool current() =>
         generation == _generation && isCurrent() && !interrupted.isCompleted;
     final done = Completer<void>();
@@ -112,8 +121,15 @@ class FlutterVoiceReplySpeaker implements VoiceReplySpeaker {
       if (maximum is! int || maximum < 2) {
         return result = HandsFreeSpeechOutcome.unavailable;
       }
-      for (final chunk in splitSpeechInput(text.trim(), maximum)) {
+      final chunkLimit =
+          !kIsWeb &&
+              defaultTargetPlatform == TargetPlatform.android &&
+              maximum > _androidChunkLimit
+          ? _androidChunkLimit
+          : maximum;
+      for (final chunk in splitSpeechInput(text.trim(), chunkLimit)) {
         if (!current()) return result = HandsFreeSpeechOutcome.canceled;
+        resetDeadline();
         failure = await step(tts.speak(chunk, focus: true));
         if (failure != null) return result = failure;
       }
@@ -121,7 +137,7 @@ class FlutterVoiceReplySpeaker implements VoiceReplySpeaker {
     } catch (_) {
       return result = HandsFreeSpeechOutcome.failed;
     } finally {
-      deadline.cancel();
+      deadline?.cancel();
       try {
         if (result != HandsFreeSpeechOutcome.completed) {
           // stop is a native playback barrier, not evidence of successful speech.

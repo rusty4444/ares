@@ -19,18 +19,25 @@ void main() {
   String? held;
   Object? speakResult;
   int? maximum;
+  int? acceptedLength;
+  String spoken(MethodCall call) => call.arguments is Map
+      ? call.arguments['text'] as String
+      : call.arguments as String;
   setUp(() {
     calls = [];
     gate = null;
     held = null;
     speakResult = 1;
     maximum = 12;
+    acceptedLength = null;
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
       if (call.method == held) return gate!.future;
       return switch (call.method) {
         'getMaxSpeechInputLength' => maximum,
-        'speak' => speakResult,
+        'speak' => acceptedLength != null && spoken(call).length > acceptedLength!
+            ? 0
+            : speakResult,
         _ => 1,
       };
     });
@@ -118,9 +125,6 @@ void main() {
     controller.dispose();
     await native.stream.close();
   });
-  String spoken(MethodCall call) => call.arguments is Map
-      ? call.arguments['text'] as String
-      : call.arguments as String;
   testWidgets(
     'HF06 real plugin awaits each chunk and configures completion/queue',
     (tester) async {
@@ -149,6 +153,77 @@ void main() {
       expect(calls.where((call) => call.method == 'stop'), isEmpty);
     },
   );
+  testWidgets('Android long replies use bounded sequential utterances', (
+    tester,
+  ) async {
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
+    maximum = 4000;
+    acceptedLength = 300;
+    final speaker = FlutterVoiceReplySpeaker(FlutterTts());
+    final text = List.filled(350, 'word').join(' ');
+
+    expect(
+      await speaker.speak(text, isCurrent: () => true),
+      HandsFreeSpeechOutcome.completed,
+    );
+    final chunks = calls
+        .where((call) => call.method == 'speak')
+        .map(spoken)
+        .toList();
+    expect(chunks.length, greaterThan(1));
+    expect(chunks.join(), text);
+    expect(chunks.every((chunk) => chunk.length <= 300), isTrue);
+    expect(calls.where((call) => call.method == 'stop'), isEmpty);
+  });
+  testWidgets('deadline is renewed for each completed utterance', (
+    tester,
+  ) async {
+    maximum = 12;
+    held = 'speak';
+    gate = Completer();
+    final speaker = FlutterVoiceReplySpeaker(FlutterTts());
+    final speech = speaker.speak(
+      'First chunk second chunk third chunk.',
+      isCurrent: () => true,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 4));
+    final first = gate!;
+    gate = Completer();
+    first.complete(1);
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 4));
+    expect(calls.where((call) => call.method == 'stop'), isEmpty);
+    held = null;
+    gate!.complete(1);
+    await tester.pump();
+    expect(await speech, HandsFreeSpeechOutcome.completed);
+  });
+  testWidgets('stop during a later utterance prevents remaining speech', (
+    tester,
+  ) async {
+    maximum = 12;
+    held = 'speak';
+    gate = Completer();
+    final speaker = FlutterVoiceReplySpeaker(FlutterTts());
+    final speech = speaker.speak(
+      'First chunk second chunk third chunk.',
+      isCurrent: () => true,
+    );
+    await tester.pump();
+    final first = gate!;
+    gate = Completer();
+    first.complete(1);
+    await tester.pump();
+    expect(calls.where((call) => call.method == 'speak'), hasLength(2));
+    await speaker.stop();
+    expect(await speech, HandsFreeSpeechOutcome.canceled);
+    gate!.complete(1);
+    await tester.pump();
+    expect(calls.where((call) => call.method == 'speak'), hasLength(2));
+  });
   for (final stage in [
     'awaitSpeakCompletion',
     'setQueueMode',
