@@ -163,6 +163,8 @@ void main() {
       'nextgen_starred_models': <String>['claude-opus'],
       'nextgen_sidebar_agents_folded.conn-1': <String>['alpha', 'beta'],
       'nextgen.sidebar.groups_collapsed.conn-1': true,
+      'nextgen.sidebar.organisation.conn-1':
+          '{"sort":"cost","group":"project","details":true}',
     };
 
     test('export carries every NextGen user setting', () async {
@@ -257,6 +259,10 @@ void main() {
         expect(
           targetPrefs.getBool('nextgen.sidebar.groups_collapsed.conn-1'),
           true,
+        );
+        expect(
+          targetPrefs.getString('nextgen.sidebar.organisation.conn-1'),
+          '{"sort":"cost","group":"project","details":true}',
         );
         // The restored look is live, not just on disk: the theme listens to the
         // singleton, so the import must push it through.
