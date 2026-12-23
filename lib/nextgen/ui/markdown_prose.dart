@@ -100,7 +100,17 @@ class NgMarkdownProse extends StatelessWidget {
         h3: NgType.heading.copyWith(color: c.text),
         code: terminalTypeface(
           context,
-          NgType.code.copyWith(color: c.text, backgroundColor: c.well),
+          NgType.code.copyWith(
+            color: c.text,
+            // Translucent tint, not the opaque well: Flutter paints
+            // TextStyle.backgroundColor after the selection highlight, so
+            // an opaque chip hides the highlight and selected inline code
+            // looks unselected even though it copies (issue report,
+            // Dec 2026). The alpha is forced here because stroke is only
+            // translucent in the built-in palettes — profile/imported
+            // themes map it to the opaque outlineVariant.
+            backgroundColor: c.stroke.withValues(alpha: 0.08),
+          ),
         ),
         codeblockDecoration: BoxDecoration(
           color: c.well,
