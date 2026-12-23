@@ -237,7 +237,10 @@ String? ngBoundedToolJson(String? text, Object? value) {
 /// first prompt so the turn shows whole once the next page brings them.
 /// A page that is all one turn stays as it is.
 List<Map<String, dynamic>> ngFromFirstTurn(List<Map<String, dynamic>> page) {
-  final first = page.indexWhere((r) => r['role']?.toString() == 'user');
+  final first = page.indexWhere(
+    (r) =>
+        r['role']?.toString() == 'user' && r['display_kind'] != 'plugin_card',
+  );
   return first <= 0 ? page : page.sublist(first);
 }
 
@@ -428,8 +431,25 @@ class NgTimelinePrompt {
 class NgNoticeItem extends NgItem {
   final String text;
   final bool error;
+  final (String, String)? pluginCardId;
   DateTime? time;
-  NgNoticeItem(super.key, this.text, {this.error = false, this.time});
+  NgNoticeItem(
+    super.key,
+    this.text, {
+    this.error = false,
+    this.time,
+    this.pluginCardId,
+  });
+}
+
+(String, String)? _pluginCardId(Object? value) {
+  if (value is! Map) return null;
+  final plugin = value['plugin_id'];
+  final card = value['card_id'];
+  if (plugin is! String || plugin.isEmpty || card is! String || card.isEmpty) {
+    return null;
+  }
+  return (plugin, card);
 }
 
 /// What a collapsed system card is about.
@@ -2659,7 +2679,7 @@ class NgChatController extends ChangeNotifier
       hasOlder = prevPage.hasOlder;
       if (unknown.isNotEmpty) {
         _rowIds.insertAll(0, unknown.map((r) => r['id']?.toString()));
-        items.insertAll(0, _itemsFrom(unknown));
+        items.insertAll(0, _itemsFrom(unknown, includeShownCards: true));
       }
     } else {
       // A turn longer than the page limit sits between the two pages; show
@@ -2719,7 +2739,7 @@ class NgChatController extends ChangeNotifier
       _olderShift += page.length - unknown.length;
       if (fresh.isNotEmpty) {
         _rowIds.insertAll(0, fresh.map((r) => r['id']?.toString()));
-        items.insertAll(0, _itemsFrom(fresh));
+        items.insertAll(0, _itemsFrom(fresh, includeShownCards: true));
       }
     } catch (_) {
       // Scrolling to the top again retries.
@@ -2790,9 +2810,15 @@ class NgChatController extends ChangeNotifier
   List<NgItem> _itemsFrom(
     List<Map<String, dynamic>> messages, {
     bool resolveLcmPreviews = true,
+    bool includeShownCards = false,
   }) {
     _observeDelegationRows(messages);
     final items = <NgItem>[];
+    final cardIds = <(String, String)>{
+      if (includeShownCards)
+        for (final item in this.items.whereType<NgNoticeItem>())
+          if (item.pluginCardId != null) item.pluginCardId!,
+    };
     NgAssistantItem? reply;
     final toolsById = <String, NgTool>{};
     for (final m in messages) {
@@ -2802,6 +2828,27 @@ class NgChatController extends ChangeNotifier
       final metadata = m['display_metadata'];
       if (displayKind == 'hidden' ||
           (metadata is Map && metadata['model_only'] == true)) {
+        continue;
+      }
+      if (displayKind == 'plugin_card') {
+        final id = _pluginCardId(
+          metadata is Map ? metadata['plugin_card'] : null,
+        );
+        if (id != null && !cardIds.add(id)) continue;
+        final displayText = metadata is Map ? metadata['display_text'] : null;
+        final body = displayText is String && displayText.trim().isNotEmpty
+            ? displayText
+            : 'Plugin card';
+        reply?.open = false;
+        reply = null;
+        items.add(
+          NgNoticeItem(
+            _key('n'),
+            body,
+            time: _time(m['timestamp']),
+            pluginCardId: id,
+          ),
+        );
         continue;
       }
       final cached = _validatedLcmPreviews[_lcmPreviewKey(m)];
@@ -3861,6 +3908,27 @@ class NgChatController extends ChangeNotifier
           _observeDelegationCompletion({'role': 'user', 'content': message});
           _addNotice(message);
         }
+      case 'plugin.card':
+        final id = _pluginCardId(p);
+        final text = p['text'];
+        final metadata = p['display_metadata'];
+        if (!viewingHistoryWindow &&
+            p['display_kind'] != 'hidden' &&
+            p['model_only'] != true &&
+            !(metadata is Map && metadata['model_only'] == true) &&
+            id != null &&
+            !items.whereType<NgNoticeItem>().any(
+              (item) => item.pluginCardId == id,
+            )) {
+          items.add(
+            NgNoticeItem(
+              _key('n'),
+              text is String && text.trim().isNotEmpty ? text : 'Plugin card',
+              time: DateTime.now(),
+              pluginCardId: id,
+            ),
+          );
+        }
       case 'error':
         error = s('message') ?? ngL.ng_the_turn_failed;
         turnFailure = FailureSurface.parse(
@@ -4092,6 +4160,7 @@ class NgChatController extends ChangeNotifier
           'session.title' ||
           'btw.complete' ||
           'background.complete' ||
+          'plugin.card' ||
           'notice':
         _changedNow();
       default:
