@@ -22,6 +22,7 @@
 #include <memory>
 #include <mutex>
 #include <numeric>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -209,7 +210,10 @@ struct ActiveGeneration {
     std::string generated_tail;
     std::vector<std::string> stop_strings;
     std::shared_ptr<common_chat_params> chat_params;
-    std::string raw_generated_text;
+    // Generated text with its token ids: llama.cpp's token-aware chat parsers (Gemma 4)
+    // match control markers by id and never match them in plain text.
+    common_chat_input raw_generated;
+    std::set<llama_token> preserved_tokens;
     std::deque<llama_token> spec_ready_tokens;
     llama_tokens spec_prompt_anchor;
     llama_tokens spec_draft;
@@ -234,7 +238,8 @@ struct ActiveGeneration {
         generated_tail.clear();
         stop_strings.clear();
         chat_params.reset();
-        raw_generated_text.clear();
+        raw_generated = common_chat_input();
+        preserved_tokens.clear();
         spec_ready_tokens.clear();
         spec_prompt_anchor.clear();
         spec_draft.clear();
@@ -804,6 +809,9 @@ Java_com_hermesagent_ares_localprobe_LlamaNative_nativeBeginGeneration(
                 common_speculative_begin(st.spec, 0, prompt_tokens);
             }
             st.active.spec_prompt_anchor = prompt_tokens;
+            common_params_sampling preserved;
+            common_sampling_add_preserved_tokens(preserved, llama_model_get_vocab(st.model), chat_params.preserved_tokens);
+            st.active.preserved_tokens = std::move(preserved.preserved_tokens);
             st.active.chat_params = std::make_shared<common_chat_params>(std::move(chat_params));
             st.active.cur_pos = n_prompt;
             st.active.prompt_tokens = n_prompt;
@@ -870,11 +878,11 @@ Java_com_hermesagent_ares_localprobe_LlamaNative_nativeNextDelta(JNIEnv * env, j
         if (done && st.active.chat_params != nullptr) {
             try {
                 const auto & applied = *st.active.chat_params;
+                common_chat_parser_params parser_params(applied);
+                parser_params.generation_prompt = common_chat_input_tokenize(
+                    llama_model_get_vocab(st.model), applied.generation_prompt);
                 const auto parsed = common_chat_peg_parse(
-                    applied.parser,
-                    common_chat_input(st.active.raw_generated_text),
-                    false,
-                    common_chat_parser_params(applied));
+                    applied.parser, st.active.raw_generated, false, parser_params);
                 obj["parsed_content"] = sanitize_utf8(parsed.content);
                 obj["reasoning_content"] = sanitize_utf8(parsed.reasoning_content);
                 common_json calls = common_json::array();
@@ -1040,7 +1048,9 @@ Java_com_hermesagent_ares_localprobe_LlamaNative_nativeNextDelta(JNIEnv * env, j
         }
 
         const std::string piece = common_token_to_piece(vocab, tok, /*special*/ false);
-        st.active.raw_generated_text.append(piece);
+        // Markers the template's parser needs may be control tokens, which `piece` hides.
+        st.active.raw_generated.append(
+            st.active.preserved_tokens.count(tok) != 0 ? common_token_to_piece(vocab, tok, /*special*/ true) : piece, tok);
         st.active.pending_utf8.append(piece);
         st.active.completion_tokens += 1;
 

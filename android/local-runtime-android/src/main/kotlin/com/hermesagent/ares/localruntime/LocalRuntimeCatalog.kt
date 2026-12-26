@@ -118,15 +118,17 @@ object LocalRuntimeCatalog {
         fp16KvBytesAt4096 = 37_748_736L,
         // The 2-bit mobile build (2.04 GiB) emitted a valid Hermes tool call in 3/24 runs; this
         // 4-bit build did in 24/24. It maps ~0.4 GiB more, so the estimate grows by that much.
-        estimatedMinRuntimeRamBytes = 3_950_000_000L,
+        // The 64K window adds a measured 0.58 GiB over 32K (full-size SWA cache).
+        estimatedMinRuntimeRamBytes = 4_570_000_000L,
         capabilityLabel = "Tools enabled",
-        description = "Google's mobile QAT build of Gemma 4 E2B with its MTP drafter. 2.44 GiB verified download, 32K context and tools.",
+        description = "Google's mobile QAT build of Gemma 4 E2B with its MTP drafter. 2.44 GiB verified download, 64K context and tools.",
         minimumTotalRamBytes = 5_500_000_000L,
         ramRequirementLabel = "6 GB+",
         recommendedRamLabel = "8 GB recommended",
         accelerationDescription = "Native two-token MTP from unsloth's Gemma 4 assistant head (Q4_0, 59 MB). Phone speed, acceptance rate and thermals are not yet verified.",
         supportsTools = true,
-        maxContextLength = 32_768,
+        // The bundled Hermes rejects tool sessions below its 64,000-token floor.
+        maxContextLength = 65_536,
         decodeBackend = "llama.cpp + native MTP",
         draftFilename = "mtp-gemma-4-E2B-it-Q4_0.gguf",
         draftDownloadUrl = "https://huggingface.co/unsloth/gemma-4-E2B-it-qat-GGUF/resolve/66a399f68ddd113b06dff02fca9523e55465d11d/MTP/mtp-gemma-4-E2B-it-Q4_0.gguf",
