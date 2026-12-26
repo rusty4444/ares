@@ -825,6 +825,10 @@ def unload_local_model(reason: str = "background") -> str:
         backend = _RUNTIME_STATE.get("backend")
         if backend is None:
             return json.dumps({"ok": True, "was_loaded": False, "reason": reason, "pid": os.getpid()})
+        llama_srv = _RUNTIME_STATE.get("llama_srv")
+        if llama_srv is not None and llama_srv.active_requests > 0:
+            # Never cut a reply off: the caller asks again when the reply is finished.
+            return json.dumps({"ok": False, "error_code": "generation_active", "reason": reason, "pid": os.getpid()})
         try:
             was_loaded = bool(backend.model_info().get("loaded"))
         except Exception:
