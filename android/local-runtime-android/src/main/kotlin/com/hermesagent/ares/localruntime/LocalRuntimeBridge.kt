@@ -3,7 +3,6 @@ package com.hermesagent.ares.localruntime
 import android.Manifest
 import android.app.Activity
 import android.app.Application
-import android.content.ComponentCallbacks2
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -368,6 +367,7 @@ class LocalRuntimeBridge(context: Context) {
         }
         policy.setWork(workId, active, label)
         applyPolicy()
+        mainHandler.post { scheduleBackgroundUnload() }
         return getStatus() + mapOf("ok" to (foregroundServiceError == null || !active))
     }
 
@@ -398,24 +398,28 @@ class LocalRuntimeBridge(context: Context) {
 
     private fun onAppVisibilityChanged(visible: Boolean) {
         policy.setAppForeground(visible)
-        mainHandler.removeCallbacks(unloadForBackground)
-        val d = policy.decide()
-        if (!visible && d.unloadLocalModel) {
-            // Short debounce so a quick app switch does not drop the model.
-            mainHandler.postDelayed(unloadForBackground, BACKGROUND_UNLOAD_DELAY_MS)
-        } else if (visible && d.reloadLocalModel && localModelUnloadedForBackground) {
+        scheduleBackgroundUnload()
+        if (visible && policy.decide().reloadLocalModel && localModelUnloadedForBackground) {
             loadLocalModel {}
         }
         applyPolicy()
     }
 
+    /** (Re)start the idle countdown: a hidden app keeps an unused model for a few minutes. */
+    private fun scheduleBackgroundUnload(delayMs: Long = BACKGROUND_UNLOAD_DELAY_MS) {
+        mainHandler.removeCallbacks(unloadForBackground)
+        if (policy.decide().unloadLocalModel) mainHandler.postDelayed(unloadForBackground, delayMs)
+    }
+
     private fun requestModelUnload() {
-        if (policy.isAppForeground() || runtimeState != "running") return
+        if (!policy.decide().unloadLocalModel || runtimeState != "running") return
         controlExecutor.execute {
             val r = modelRpc(LocalRuntimeService.MSG_UNLOAD_LOCAL_MODEL)
             if (r["ok"] == true) {
                 localModelLoaded = false
                 localModelUnloadedForBackground = true
+            } else if (r["error_code"] == "generation_active") {
+                mainHandler.post { scheduleBackgroundUnload(BUSY_RETRY_DELAY_MS) }
             }
             emitStatus()
         }
@@ -428,6 +432,7 @@ class LocalRuntimeBridge(context: Context) {
             val intent = Intent(appContext, LocalRuntimeService::class.java)
                 .setAction(LocalRuntimeService.ACTION_ENTER_FOREGROUND)
                 .putExtra(LocalRuntimeService.EXTRA_NOTIFICATION_TEXT, d.notificationText)
+                .putExtra(LocalRuntimeService.EXTRA_KEEP_CPU_AWAKE, d.localReplyActive)
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     appContext.startForegroundService(intent)
@@ -455,7 +460,8 @@ class LocalRuntimeBridge(context: Context) {
     companion object {
         const val PYTHON_LAUNCHER = "libhermes_python.so"
         const val LOCAL_PROVIDER_ID = "ares-local"
-        const val BACKGROUND_UNLOAD_DELAY_MS = 3_000L
+        const val BACKGROUND_UNLOAD_DELAY_MS = 180_000L
+        const val BUSY_RETRY_DELAY_MS = 30_000L
     }
 
     fun startDownload(modelId: String?, callback: (Map<String, Any?>) -> Unit) {
@@ -703,14 +709,13 @@ class LocalRuntimeBridge(context: Context) {
 
     @Suppress("DEPRECATION")
     fun onTrimMemory(level: Int) {
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
-            level == ComponentCallbacks2.TRIM_MEMORY_COMPLETE
-        ) {
+        if (BackgroundWorkPolicy.isCriticalTrim(level)) {
             if (runtimeState == "running" || runtimeState == "starting") {
                 when (policy.onCriticalTrim()) {
                     // Active cloud/cron work: never kill it; free only the local model.
                     BackgroundWorkPolicy.TrimAction.UNLOAD_MODEL_ONLY -> requestModelUnloadNow()
                     BackgroundWorkPolicy.TrimAction.STOP_RUNTIME -> stopRuntime {}
+                    BackgroundWorkPolicy.TrimAction.NONE -> Unit
                 }
             }
         }

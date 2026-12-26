@@ -74,9 +74,39 @@ class BackgroundWorkPolicyTest {
     fun trimMemoryUnloadsModelInsteadOfStoppingWhileWorkIsActive() {
         val p = policy()
         p.setRuntimeRunning(true)
+        assertEquals("a visible app keeps its connection", BackgroundWorkPolicy.TrimAction.UNLOAD_MODEL_ONLY, p.onCriticalTrim())
+        p.setAppForeground(false)
         assertEquals(BackgroundWorkPolicy.TrimAction.STOP_RUNTIME, p.onCriticalTrim())
         p.setWork("cron", true)
         assertEquals(BackgroundWorkPolicy.TrimAction.UNLOAD_MODEL_ONLY, p.onCriticalTrim())
+    }
+
+    @Test
+    fun hidingTheAppIsNotMemoryPressure() {
+        // UI_HIDDEN, BACKGROUND and MODERATE only say that the app is not visible.
+        listOf(5, 10, 20, 40, 60).forEach { assertFalse("level $it", BackgroundWorkPolicy.isCriticalTrim(it)) }
+        listOf(15, 80).forEach { assertTrue("level $it", BackgroundWorkPolicy.isCriticalTrim(it)) }
+    }
+
+    @Test
+    fun aRunningLocalReplySurvivesAppSwitchAndMemoryPressure() {
+        val p = policy()
+        p.setRuntimeRunning(true)
+        p.setBackgroundEnabled(false)
+        p.setWork("local:chat-1", active = true, label = "Answering on this device")
+        p.setAppForeground(false)
+        val d = p.decide()
+        assertFalse("never unload in the middle of a reply", d.unloadLocalModel)
+        assertTrue("held even when background cloud work is switched off", d.holdForegroundService)
+        assertTrue(d.localReplyActive)
+        assertFalse(d.allowStopRuntimeOnBackground)
+        assertEquals(BackgroundWorkPolicy.TrimAction.NONE, p.onCriticalTrim())
+
+        p.setWork("local:chat-1", active = false)
+        val done = p.decide()
+        assertTrue("idle and hidden: the model may go", done.unloadLocalModel)
+        assertFalse(done.holdForegroundService)
+        assertFalse(done.localReplyActive)
     }
 
     @Test

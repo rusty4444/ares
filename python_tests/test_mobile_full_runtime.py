@@ -351,10 +351,16 @@ class ModelForegroundOnlyTests(unittest.TestCase):
         backend = mock.Mock()
         backend.model_info.return_value = {"loaded": True, "n_ctx": 2048, "n_threads": 2}
         server = mock.Mock()
-        llama = mock.Mock()
+        llama = mock.Mock(active_requests=1)
         with mock.patch.dict(runtime_service._RUNTIME_STATE, {
             "server": server, "backend": backend, "llama_srv": llama, "port": 1234, "token": "t",
             "model_id": MODEL, "model_path": "/m.gguf", "n_ctx": 2048, "n_threads": 2}, clear=True):
+            # A running reply is never cut off, neither by hiding the app nor by memory pressure.
+            for refused in (runtime_service.unload_local_model("background"),
+                            runtime_service.unload_model_for_memory_pressure()):
+                self.assertEqual(json.loads(refused)["error_code"], "generation_active")
+            backend.unload.assert_not_called()
+            llama.active_requests = 0
             result = json.loads(runtime_service.unload_local_model("background"))
             self.assertTrue(result["ok"])
             self.assertEqual(result["reason"], "background")

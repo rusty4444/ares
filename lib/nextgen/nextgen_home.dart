@@ -400,17 +400,21 @@ class _NextGenHomeState extends State<NextGenHome> with WidgetsBindingObserver {
               read: () => readLocalHermesBackgroundWork(localGateway),
             ),
     );
+    final workAccounts = [
+      for (final gw in gateways)
+        if (!gw.isDisposed)
+          LocalWorkAccount(
+            connectionId: gw.connection.id,
+            isLocalDevice:
+                gw.connection.isLocalDevice && _localRuntime.status.running,
+            chats: gw.trackedChats,
+          ),
+    ];
+    String? providerOf(NgTrackedChat chat) =>
+        chat is NgChatController ? chat.provider : null;
     LocalBackgroundWorkSync.instance.sync(
-      localCloudWorkItems([
-        for (final gw in gateways)
-          if (!gw.isDisposed)
-            LocalWorkAccount(
-              connectionId: gw.connection.id,
-              isLocalDevice:
-                  gw.connection.isLocalDevice && _localRuntime.status.running,
-              chats: gw.trackedChats,
-            ),
-      ], providerOf: (chat) => chat is NgChatController ? chat.provider : null),
+      localCloudWorkItems(workAccounts, providerOf: providerOf),
+      localReplies: localModelWorkItems(workAccounts, providerOf: providerOf),
     );
   }
 
