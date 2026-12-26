@@ -1093,6 +1093,68 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String backup_created_on_by(Object created, Object version) {
+    return 'Créé le $created · depuis la version $version de l\'application';
+  }
+
+  @override
+  String get review_backup_title =>
+      'Vérifiez cette sauvegarde avant de la restaurer';
+
+  @override
+  String get new_connection_tag => 'Nouvelle';
+
+  @override
+  String get updates_existing_tag => 'Met à jour l\'existant';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return 'Sera supprimé : $labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paramètres',
+      one: '$count paramètre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count certificats',
+      one: '$count certificat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common =>
+      'Ce mot de passe est trop facile à deviner. Choisissez-en un plus long et moins courant.';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      'Utilisez au moins 4 mots aléatoires sans lien entre eux, séparés par des espaces, ou 16 caractères ou plus générés aléatoirement.';
+
+  @override
+  String get passphrase_format_examples =>
+      'Exemples : « violet glacier monkey thunder » ou « Qz7!mR2#xK9@pL4& ».';
+
+  @override
+  String get passphrase_repeated_characters =>
+      'Ce mot de passe n\'est que le même caractère répété.';
+
+  @override
+  String get passphrase_too_long =>
+      'Ce mot de passe est trop long. Utilisez 1024 caractères au maximum.';
+
+  @override
   String get base_url => 'URL de base';
 
   @override
@@ -16021,7 +16083,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      'Ce fichier n’est pas une sauvegarde de configuration Hermes.';
+      'Ce fichier n’est pas une sauvegarde de configuration Ares.';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -16056,12 +16118,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'La phrase secrète est incorrecte ou ce fichier de sauvegarde a été modifié.';
 
   @override
-  String get rel_svc_backup_share_subject =>
-      'Sauvegarde de configuration Hermes';
+  String get rel_svc_backup_share_subject => 'Sauvegarde de configuration Ares';
 
   @override
   String get rel_svc_backup_selected_file_unreadable =>
       'Ce fichier n’a pas pu être lu.';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      'Les connexions enregistrées ont changé pendant la vérification de cette sauvegarde. Relancez la restauration pour voir la liste actuelle.';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large =>
+      'Ce fichier est trop volumineux pour être une sauvegarde.';
 
   @override
   String rel_svc_backup_connections_added(int count) {

@@ -1090,6 +1090,68 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String backup_created_on_by(Object created, Object version) {
+    return 'Erstellt am $created · aus App-Version $version';
+  }
+
+  @override
+  String get review_backup_title =>
+      'Überprüfen Sie diese Sicherung vor dem Wiederherstellen';
+
+  @override
+  String get new_connection_tag => 'Neu';
+
+  @override
+  String get updates_existing_tag => 'Aktualisiert Vorhandenes';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return 'Wird entfernt: $labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einstellungen',
+      one: '$count Einstellung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zertifikate',
+      one: '$count Zertifikat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common =>
+      'Dieses Passwort ist zu leicht zu erraten. Wählen Sie ein längeres, weniger übliches.';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      'Verwenden Sie mindestens 4 zufällige, nicht zusammenhängende Wörter, getrennt durch Leerzeichen, oder mindestens 16 zufällige Zeichen.';
+
+  @override
+  String get passphrase_format_examples =>
+      'Beispiele: „violet glacier monkey thunder“ oder „Qz7!mR2#xK9@pL4&“.';
+
+  @override
+  String get passphrase_repeated_characters =>
+      'Dieses Passwort besteht nur aus demselben wiederholten Zeichen.';
+
+  @override
+  String get passphrase_too_long =>
+      'Dieses Passwort ist zu lang. Verwenden Sie höchstens 1024 Zeichen.';
+
+  @override
   String get base_url => 'Basis-URL';
 
   @override
@@ -15955,7 +16017,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      'Diese Datei ist keine Hermes-Konfigurationssicherung.';
+      'Diese Datei ist keine Ares-Konfigurationssicherung.';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -15990,11 +16052,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Falsche Passphrase oder diese Sicherungsdatei wurde verändert.';
 
   @override
-  String get rel_svc_backup_share_subject => 'Hermes-Konfigurationssicherung';
+  String get rel_svc_backup_share_subject => 'Ares-Konfigurationssicherung';
 
   @override
   String get rel_svc_backup_selected_file_unreadable =>
       'Diese Datei konnte nicht gelesen werden.';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      'Die gespeicherten Verbindungen haben sich geändert, während diese Sicherung überprüft wurde. Starten Sie die Wiederherstellung erneut, um die aktuelle Liste zu sehen.';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large =>
+      'Diese Datei ist zu groß für eine Sicherung.';
 
   @override
   String rel_svc_backup_connections_added(int count) {

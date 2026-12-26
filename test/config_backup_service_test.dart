@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/l10n/service_strings.dart';
 import 'package:hermes_android/core/models/client_certificate.dart';
 import 'package:hermes_android/core/services/chat_density_preference.dart';
 import 'package:hermes_android/core/services/client_certificate_service.dart';
 import 'package:hermes_android/core/services/config_backup.dart';
+import 'package:hermes_android/core/services/config_backup_io.dart';
 import 'package:hermes_android/core/services/config_backup_service.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/nextgen/chat_toolbar_selection.dart';
@@ -651,6 +653,41 @@ void main() {
       expect(reexported.clientCertificates, hasLength(1));
     });
 
+    test('preview flags a bundled identity on a decoded backup', () async {
+      // planImport runs on a decoded backup: the connection JSON carries
+      // only the `requires_client_certificate` marker and the PEM lives in
+      // `client_certificates`, so the preview must derive the flag from
+      // the map — the in-memory reference never survives the round trip.
+      final (service, _, _) = await buildService(<String, Object>{});
+      final backup = ConfigBackup.fromJson(<String, dynamic>{
+        'format': ConfigBackup.format,
+        'version': ConfigBackup.currentVersion,
+        'created_at': '2026-01-01T00:00:00.000Z',
+        'app_version': 'test',
+        'connections': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'id': 'c1',
+            'label': 'mTLS proxy',
+            'host': 'https://host.ts.net',
+            'port': 443,
+            'api_key': '***',
+            'requires_client_certificate': true,
+          },
+        ],
+        'client_certificates': <String, dynamic>{
+          'c1': <String, dynamic>{
+            'label': 'proxy.p12',
+            'certificate_pem': 'cert',
+            'private_key_pem': 'key',
+          },
+        },
+      });
+
+      final preview = service.planImport(backup, mode: ConfigImportMode.merge);
+      expect(preview.entries.single.hasClientCertificate, isTrue);
+      expect(preview.certificatesCount, 1);
+    });
+
     test(
       'merge-import on the same device restores mTLS instead of dropping it',
       () async {
@@ -744,5 +781,205 @@ void main() {
         );
       },
     );
+  });
+
+  group('ConfigBackupService.planImport', () {
+    SavedConnection connection(String id, {String? apiKey}) => SavedConnection(
+      id: id,
+      label: 'Host $id',
+      host: '$id.example',
+      port: 8642,
+      apiKey: apiKey ?? '',
+    );
+
+    ConfigBackup backupWith(List<SavedConnection> connections) => ConfigBackup(
+      createdAt: DateTime.utc(2026, 12, 1),
+      appVersion: '9.9.9',
+      connections: connections,
+      preferences: const {'theme_mode': 'dark', 'verbose_mode': false},
+    );
+
+    test(
+      'marks which connections are new and which replace existing',
+      () async {
+        final (service, manager, _) = await buildService(<String, Object>{});
+        await service.import(
+          backupWith([connection('a', apiKey: 'k')]),
+          mode: ConfigImportMode.merge,
+        );
+
+        final preview = service.planImport(
+          backupWith([connection('a', apiKey: 'k'), connection('b')]),
+          mode: ConfigImportMode.merge,
+        );
+
+        expect(preview.entries, hasLength(2));
+        final existing = preview.entries.firstWhere((e) => e.label == 'Host a');
+        final fresh = preview.entries.firstWhere((e) => e.label == 'Host b');
+        expect(existing.isNew, isFalse);
+        expect(fresh.isNew, isTrue);
+        expect(existing.hasSecrets, isTrue);
+        expect(fresh.hasSecrets, isFalse);
+        expect(existing.host, 'a.example');
+        expect(existing.port, 8642);
+        expect(preview.removedConnectionLabels, isEmpty);
+        expect(preview.preferencesCount, 2);
+        expect(preview.appVersion, '9.9.9');
+      },
+    );
+
+    test('replace mode lists the connections that will be removed', () async {
+      final (service, _, _) = await buildService(<String, Object>{});
+      await service.import(
+        backupWith([connection('keep'), connection('drop')]),
+        mode: ConfigImportMode.merge,
+      );
+
+      final preview = service.planImport(
+        backupWith([connection('keep')]),
+        mode: ConfigImportMode.replace,
+      );
+
+      expect(preview.removedConnectionLabels, contains('Host drop'));
+      expect(
+        service
+            .planImport(
+              backupWith([connection('keep')]),
+              mode: ConfigImportMode.merge,
+            )
+            .removedConnectionLabels,
+        isEmpty,
+      );
+    });
+
+    test(
+      'replace keeps the local-device connection and does not list it',
+      () async {
+        // importConnections preserves the native local-device row, so the
+        // preview and the removed count must not claim it will be deleted —
+        // otherwise a safe restore is presented as destroying the device's
+        // own connection.
+        final (service, manager, _) = await buildService(<String, Object>{});
+        await service.import(
+          backupWith([connection('keep'), connection('drop')]),
+          mode: ConfigImportMode.merge,
+        );
+        await manager.saveLocalDeviceConnection(
+          port: 41234,
+          sessionToken: 'device-session-token',
+        );
+
+        final preview = service.planImport(
+          backupWith([connection('keep')]),
+          mode: ConfigImportMode.replace,
+        );
+        expect(preview.removedConnectionLabels, <String>['Host drop']);
+
+        final result = await service.import(
+          backupWith([connection('keep')]),
+          mode: ConfigImportMode.replace,
+        );
+        expect(result.connectionsRemoved, 1);
+      },
+    );
+
+    test(
+      'certificates count only covers identities a connection references',
+      () async {
+        // Apply materializes only certificates a connection points at, so a
+        // crafted file with orphan entries must not inflate the preview.
+        final (service, _, _) = await buildService(<String, Object>{});
+        final backup = ConfigBackup(
+          createdAt: DateTime.utc(2026, 12, 1),
+          appVersion: '9.9.9',
+          connections: <SavedConnection>[connection('keep')],
+          preferences: const <String, Object>{},
+          clientCertificates: const <String, ClientCertificateBackup>{
+            'ghost': ClientCertificateBackup(
+              label: 'orphan',
+              certificatePem: 'pem',
+              privateKeyPem: 'key',
+            ),
+          },
+        );
+        expect(
+          service
+              .planImport(backup, mode: ConfigImportMode.merge)
+              .certificatesCount,
+          0,
+        );
+      },
+    );
+  });
+
+  group('ConfigBackupIo.applyPlan', () {
+    test(
+      'refuses when connections changed between preview and apply',
+      () async {
+        final (service, manager, _) = await buildService(<String, Object>{});
+        await manager.saveConnection(
+          'Alpha',
+          'https://alpha.example',
+          8642,
+          'sk-alpha',
+        );
+        final io = ConfigBackupIo(connectionManager: manager);
+        final backup = ConfigBackup(
+          createdAt: DateTime.utc(2026),
+          appVersion: 'test',
+          connections: await manager.loadConnectionsWithSecrets(),
+          preferences: const <String, Object>{},
+        );
+        final plan = ConfigImportPlan(
+          backup: backup,
+          mode: ConfigImportMode.replace,
+          preview: service.planImport(backup, mode: ConfigImportMode.replace),
+        );
+        // A connection created while the confirmation sheet is open would be
+        // silently deleted by replace mode; apply must notice the drift.
+        await manager.saveConnection(
+          'Bravo',
+          'https://bravo.example',
+          8643,
+          'sk-bravo',
+        );
+
+        await expectLater(
+          io.applyPlan(plan),
+          throwsA(
+            isA<ConfigBackupException>().having(
+              (e) => e.message,
+              'message',
+              serviceStrings.rel_svc_backup_changed_during_review,
+            ),
+          ),
+        );
+        expect(manager.getConnections().map((c) => c.label), contains('Bravo'));
+      },
+    );
+
+    test('applies when nothing changed since the preview', () async {
+      final (service, manager, _) = await buildService(<String, Object>{});
+      await manager.saveConnection(
+        'Alpha',
+        'https://alpha.example',
+        8642,
+        'sk-alpha',
+      );
+      final io = ConfigBackupIo(connectionManager: manager);
+      final backup = ConfigBackup(
+        createdAt: DateTime.utc(2026),
+        appVersion: 'test',
+        connections: await manager.loadConnectionsWithSecrets(),
+        preferences: const <String, Object>{},
+      );
+      final plan = ConfigImportPlan(
+        backup: backup,
+        mode: ConfigImportMode.merge,
+        preview: service.planImport(backup, mode: ConfigImportMode.merge),
+      );
+      final result = await io.applyPlan(plan);
+      expect(result.connectionsAdded + result.connectionsUpdated, 1);
+    });
   });
 }

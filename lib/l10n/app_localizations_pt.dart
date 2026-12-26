@@ -1088,6 +1088,68 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String backup_created_on_by(Object created, Object version) {
+    return 'Criada em $created · da versão $version da aplicação';
+  }
+
+  @override
+  String get review_backup_title =>
+      'Revise esta cópia de segurança antes de restaurar';
+
+  @override
+  String get new_connection_tag => 'Nova';
+
+  @override
+  String get updates_existing_tag => 'Atualiza uma existente';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return 'Será removida: $labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count definições',
+      one: '$count definição',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count certificados',
+      one: '$count certificado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common =>
+      'Essa senha é fácil demais de adivinhar. Escolha uma mais longa e menos comum.';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      'Use pelo menos 4 palavras aleatórias sem relação entre si, separadas por espaços, ou 16 ou mais caracteres aleatórios.';
+
+  @override
+  String get passphrase_format_examples =>
+      'Exemplos: “violet glacier monkey thunder” ou “Qz7!mR2#xK9@pL4&”.';
+
+  @override
+  String get passphrase_repeated_characters =>
+      'Essa senha é apenas o mesmo caractere repetido.';
+
+  @override
+  String get passphrase_too_long =>
+      'Essa senha é longa demais. Use 1024 caracteres ou menos.';
+
+  @override
   String get base_url => 'URL base';
 
   @override
@@ -15964,7 +16026,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      'Este ficheiro não é uma cópia de segurança da configuração do Hermes.';
+      'Este ficheiro não é uma cópia de segurança da configuração do Ares.';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -16000,11 +16062,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get rel_svc_backup_share_subject =>
-      'Cópia de segurança da configuração do Hermes';
+      'Cópia de segurança da configuração do Ares';
 
   @override
   String get rel_svc_backup_selected_file_unreadable =>
       'Não foi possível ler esse ficheiro.';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      'As conexões guardadas mudaram enquanto esta cópia de segurança estava a ser revista. Reinicie a restauração para ver a lista atual.';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large =>
+      'Esse ficheiro é demasiado grande para ser uma cópia de segurança.';
 
   @override
   String rel_svc_backup_connections_added(int count) {
@@ -24847,6 +24917,67 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String backup_exported(Object destination) {
     return 'Backup exportado — $destination';
   }
+
+  @override
+  String backup_created_on_by(Object created, Object version) {
+    return 'Criado em $created · da versão $version do app';
+  }
+
+  @override
+  String get review_backup_title => 'Revise este backup antes de restaurar';
+
+  @override
+  String get new_connection_tag => 'Nova';
+
+  @override
+  String get updates_existing_tag => 'Atualiza uma existente';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return 'Será removido: $labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count configurações',
+      one: '$count configuração',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count certificados',
+      one: '$count certificado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common =>
+      'Essa senha é fácil demais de adivinhar. Escolha uma mais longa e menos comum.';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      'Use pelo menos 4 palavras aleatórias sem relação entre si, separadas por espaços, ou 16 ou mais caracteres aleatórios.';
+
+  @override
+  String get passphrase_format_examples =>
+      'Exemplos: “violet glacier monkey thunder” ou “Qz7!mR2#xK9@pL4&”.';
+
+  @override
+  String get passphrase_repeated_characters =>
+      'Essa senha é apenas o mesmo caractere repetido.';
+
+  @override
+  String get passphrase_too_long =>
+      'Essa senha é longa demais. Use 1024 caracteres ou menos.';
 
   @override
   String get base_url => 'URL base';
@@ -39701,7 +39832,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      'Este arquivo não é um backup da configuração do Hermes.';
+      'Este arquivo não é um backup da configuração do Ares.';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -39736,11 +39867,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'A frase secreta está errada ou este arquivo de backup foi alterado.';
 
   @override
-  String get rel_svc_backup_share_subject => 'Backup da configuração do Hermes';
+  String get rel_svc_backup_share_subject => 'Backup da configuração do Ares';
 
   @override
   String get rel_svc_backup_selected_file_unreadable =>
       'Não foi possível ler esse arquivo.';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      'As conexões salvas mudaram enquanto este backup estava sendo revisado. Reinicie a restauração para ver a lista atual.';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large =>
+      'Esse arquivo é grande demais para ser um backup.';
 
   @override
   String rel_svc_backup_connections_added(int count) {

@@ -1081,6 +1081,75 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String backup_created_on_by(Object created, Object version) {
+    return 'تم الإنشاء في $created · من إصدار التطبيق $version';
+  }
+
+  @override
+  String get review_backup_title => 'راجع هذه النسخة الاحتياطية قبل الاستعادة';
+
+  @override
+  String get new_connection_tag => 'جديد';
+
+  @override
+  String get updates_existing_tag => 'يحدّث الموجود';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return 'ستُزال: $labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إعداد',
+      many: '$count إعدادًا',
+      few: '$count إعدادات',
+      two: 'إعدادان',
+      one: 'إعداد واحد',
+      zero: 'لا إعدادات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهادة',
+      many: '$count شهادةً',
+      few: '$count شهادات',
+      two: 'شهادتان',
+      one: 'شهادة واحدة',
+      zero: 'لا شهادات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common =>
+      'عبارة المرور هذه سهلة التخمين جدًا. اختر أطول وأقل شيوعًا.';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      'استخدم 4 كلمات عشوائية غير مترابطة على الأقل، مفصولة بمسافات، أو 16 حرفًا عشوائيًا أو أكثر.';
+
+  @override
+  String get passphrase_format_examples =>
+      'مثالان: “violet glacier monkey thunder” أو “Qz7!mR2#xK9@pL4&”.';
+
+  @override
+  String get passphrase_repeated_characters =>
+      'عبارة المرور هذه مجرد تكرار لنفس الحرف.';
+
+  @override
+  String get passphrase_too_long =>
+      'عبارة المرور هذه طويلة جدًا. استخدم 1024 حرفًا أو أقل.';
+
+  @override
   String get base_url => 'عنوان URL الأساسي';
 
   @override
@@ -15730,7 +15799,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      'هذا الملف ليس نسخة احتياطية لإعدادات Hermes.';
+      'هذا الملف ليس نسخة احتياطية لإعدادات Ares.';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -15765,11 +15834,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'عبارة المرور غير صحيحة، أو تم تعديل ملف النسخة الاحتياطية هذا.';
 
   @override
-  String get rel_svc_backup_share_subject => 'نسخة احتياطية لإعدادات Hermes';
+  String get rel_svc_backup_share_subject => 'نسخة احتياطية لإعدادات Ares';
 
   @override
   String get rel_svc_backup_selected_file_unreadable =>
       'تعذرت قراءة هذا الملف.';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      'تغيّرت الاتصالات المحفوظة أثناء مراجعة هذه النسخة الاحتياطية. أعد بدء الاستعادة لرؤية القائمة الحالية.';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large =>
+      'هذا الملف كبير جدًا بحيث لا يمكن أن يكون نسخة احتياطية.';
 
   @override
   String rel_svc_backup_connections_added(int count) {

@@ -1093,6 +1093,68 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String backup_created_on_by(Object created, Object version) {
+    return 'Creado el $created · de la versión $version de la aplicación';
+  }
+
+  @override
+  String get review_backup_title =>
+      'Revisa esta copia de seguridad antes de restaurarla';
+
+  @override
+  String get new_connection_tag => 'Nueva';
+
+  @override
+  String get updates_existing_tag => 'Actualiza una existente';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return 'Se eliminará: $labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ajustes',
+      one: '$count ajuste',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count certificados',
+      one: '$count certificado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common =>
+      'Esa contraseña es demasiado fácil de adivinar. Elige una más larga y menos común.';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      'Usa al menos 4 palabras aleatorias sin relación entre sí, separadas por espacios, o 16 o más caracteres aleatorios.';
+
+  @override
+  String get passphrase_format_examples =>
+      'Ejemplos: “violet glacier monkey thunder” o “Qz7!mR2#xK9@pL4&”.';
+
+  @override
+  String get passphrase_repeated_characters =>
+      'Esa contraseña es solo el mismo carácter repetido.';
+
+  @override
+  String get passphrase_too_long =>
+      'Esta contraseña es demasiado larga. Usa 1024 caracteres o menos.';
+
+  @override
   String get base_url => 'URL base';
 
   @override
@@ -15970,7 +16032,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      'Este archivo no es una copia de seguridad de la configuración de Hermes.';
+      'Este archivo no es una copia de seguridad de la configuración de Ares.';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -16006,11 +16068,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rel_svc_backup_share_subject =>
-      'Copia de seguridad de la configuración de Hermes';
+      'Copia de seguridad de la configuración de Ares';
 
   @override
   String get rel_svc_backup_selected_file_unreadable =>
       'No se pudo leer ese archivo.';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      'Las conexiones guardadas cambiaron mientras se revisaba esta copia de seguridad. Inicia de nuevo la restauración para ver la lista actual.';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large =>
+      'Ese archivo es demasiado grande para ser una copia de seguridad.';
 
   @override
   String rel_svc_backup_connections_added(int count) {

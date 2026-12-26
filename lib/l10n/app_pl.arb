@@ -438,6 +438,18 @@
   "background_task_completed_description": "Zakończono komendę terminala działającą w tle.",
   "backup_restore": "Kopia zapasowa i przywracanie",
   "backup_exported": "Kopia zapasowa wyeksportowana — {destination}",
+  "backup_created_on_by": "Utworzono {created} · z wersji aplikacji {version}",
+  "review_backup_title": "Sprawdź tę kopię zapasową przed przywróceniem",
+  "new_connection_tag": "Nowe",
+  "updates_existing_tag": "Aktualizuje istniejące",
+  "will_remove_connections": "Zostanie usunięte: {labels}",
+  "settings_count": "{count, plural, one{{count} ustawienie} few{{count} ustawienia} many{{count} ustawień} other{{count} ustawienia}}",
+  "certificates_count": "{count, plural, one{{count} certyfikat} few{{count} certyfikaty} many{{count} certyfikatów} other{{count} certyfikaty}}",
+  "passphrase_too_common": "To hasło jest zbyt łatwe do odgadnięcia. Wybierz dłuższe i mniej popularne.",
+  "passphrase_needs_four_words_or_16": "Użyj co najmniej 4 losowych niespokrewnionych słów oddzielonych spacjami albo co najmniej 16 losowych znaków.",
+  "passphrase_format_examples": "Przykłady: „violet glacier monkey thunder” albo „Qz7!mR2#xK9@pL4&”.",
+  "passphrase_repeated_characters": "To hasło to tylko powtórzony ten sam znak.",
+  "passphrase_too_long": "To hasło jest zbyt długie. Użyj nie więcej niż 1024 znaki.",
   "base_url": "Bazowy URL",
   "binary_preview_is_unavailable_download_the_file_to_open_it": "Podgląd binarny jest niedostępny. Pobierz plik, aby go otworzyć.",
   "branch": "Gałąź",
@@ -12529,7 +12541,7 @@
   "@rel_svc_push_diag_windows_setting_unknown": {
     "description": "Recent-notification diagnostic when Windows accepts a toast but its setting is unreadable."
   },
-  "rel_svc_backup_not_hermes_configuration_backup": "Ten plik nie jest kopią zapasową konfiguracji Hermes.",
+  "rel_svc_backup_not_hermes_configuration_backup": "Ten plik nie jest kopią zapasową konfiguracji Ares.",
   "@rel_svc_backup_not_hermes_configuration_backup": {
     "description": "Backup validation failure for a file with the wrong format."
   },
@@ -12565,11 +12577,13 @@
   "@rel_svc_backup_wrong_passphrase_or_altered": {
     "description": "Authenticated decryption failed without distinguishing password from tampering."
   },
-  "rel_svc_backup_share_subject": "Kopia zapasowa konfiguracji Hermes",
+  "rel_svc_backup_share_subject": "Kopia zapasowa konfiguracji Ares",
   "@rel_svc_backup_share_subject": {
     "description": "Operating-system share sheet subject for an exported backup."
   },
   "rel_svc_backup_selected_file_unreadable": "Nie udało się odczytać tego pliku.",
+  "rel_svc_backup_changed_during_review": "Zapisane połączenia zmieniły się podczas przeglądania tej kopii zapasowej. Rozpocznij przywracanie ponownie, aby zobaczyć aktualną listę.",
+  "rel_svc_backup_selected_file_too_large": "Ten plik jest zbyt duży, aby być kopią zapasową.",
   "@rel_svc_backup_selected_file_unreadable": {
     "description": "Selected backup file could not be read."
   },

@@ -1077,6 +1077,67 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backup_created_on_by(Object created, Object version) {
+    return 'Created $created · from app version $version';
+  }
+
+  @override
+  String get review_backup_title => 'Review this backup before restoring';
+
+  @override
+  String get new_connection_tag => 'New';
+
+  @override
+  String get updates_existing_tag => 'Updates existing';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return 'Will remove: $labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings',
+      one: '$count setting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count certificates',
+      one: '$count certificate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common =>
+      'That passphrase is too easy to guess. Pick a longer, less common one.';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      'Use at least 4 random unassociated words separated by spaces, or 16 or more randomized characters.';
+
+  @override
+  String get passphrase_format_examples =>
+      'Examples: “violet glacier monkey thunder” or “Qz7!mR2#xK9@pL4&”.';
+
+  @override
+  String get passphrase_repeated_characters =>
+      'That passphrase is just the same character repeated.';
+
+  @override
+  String get passphrase_too_long =>
+      'That passphrase is too long. Use 1024 characters or fewer.';
+
+  @override
   String get base_url => 'Base URL';
 
   @override
@@ -15740,7 +15801,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      'This file is not a Hermes configuration backup.';
+      'This file is not an Ares configuration backup.';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -15775,11 +15836,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Wrong passphrase, or this backup file has been altered.';
 
   @override
-  String get rel_svc_backup_share_subject => 'Hermes configuration backup';
+  String get rel_svc_backup_share_subject => 'Ares configuration backup';
 
   @override
   String get rel_svc_backup_selected_file_unreadable =>
       'That file could not be read.';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      'The saved connections changed while this backup was being reviewed. Start the restore again to see the current list.';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large =>
+      'That file is too large to be a backup.';
 
   @override
   String rel_svc_backup_connections_added(int count) {

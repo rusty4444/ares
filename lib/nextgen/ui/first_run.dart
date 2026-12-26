@@ -22,6 +22,7 @@ import '../../core/models/provider_oauth.dart';
 import '../../core/screens/provider_oauth_screen.dart';
 import '../../core/screens/whatsapp_qr_section.dart' show NgQrCodeView;
 import '../../core/services/connection_manager.dart';
+import '../../core/services/config_backup_service.dart';
 import '../../core/services/hermes_ssh_installer.dart';
 import '../../core/services/lan_discovery_service.dart';
 import '../../core/services/local_runtime_platform.dart';
@@ -33,6 +34,7 @@ import '../nextgen_l10n.dart';
 import '../theme/nextgen_theme.dart';
 import 'brand.dart';
 import 'cloud_providers_page.dart';
+import 'config_restore.dart';
 import 'connect_screen.dart';
 import 'local_runtime_screen.dart';
 import 'provider_logos.dart';
@@ -90,6 +92,10 @@ class NgFirstRunFlow extends StatefulWidget {
     required this.connManager,
     required this.onConnected,
     this.localRuntime,
+    this.onRestored,
+    this.pickBackupFile,
+    this.planImport,
+    this.applyImport,
   });
 
   final ConnectionManager connManager;
@@ -97,6 +103,25 @@ class NgFirstRunFlow extends StatefulWidget {
   /// Called once setup is finished with the saved connection.
   final ValueChanged<SavedConnection> onConnected;
   final LocalRuntimeController? localRuntime;
+
+  /// Called after an encrypted configuration backup is restored on the
+  /// welcome screen, before any connection exists.
+  final VoidCallback? onRestored;
+
+  @visibleForTesting
+  final Future<String?> Function()? pickBackupFile;
+
+  @visibleForTesting
+  final Future<ConfigImportPlan> Function(
+    String contents,
+    String passphrase,
+    ConfigImportMode mode,
+  )?
+  planImport;
+
+  @visibleForTesting
+  final Future<ConfigImportResult> Function(ConfigImportPlan plan)?
+  applyImport;
 
   @override
   State<NgFirstRunFlow> createState() => _NgFirstRunFlowState();
@@ -284,6 +309,18 @@ class _NgFirstRunFlowState extends State<NgFirstRunFlow> {
                           key: const ValueKey('ng-first-run-existing'),
                           onPressed: () => _openExisting(context),
                           child: Text(ngL.ng_fr_existing),
+                        ),
+                        TextButton(
+                          key: const ValueKey('ng-first-run-restore'),
+                          onPressed: () => ngRestoreConfigurationBackup(
+                            context,
+                            connManager: widget.connManager,
+                            pickBackupFile: widget.pickBackupFile,
+                            planImport: widget.planImport,
+                            applyImport: widget.applyImport,
+                            onRestored: widget.onRestored,
+                          ),
+                          child: Text(ngL.restore_configuration),
                         ),
                         const SizedBox(height: 12),
                         Text(

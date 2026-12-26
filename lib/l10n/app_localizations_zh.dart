@@ -1013,6 +1013,62 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String backup_created_on_by(Object created, Object version) {
+    return '创建于 $created · 来自应用版本 $version';
+  }
+
+  @override
+  String get review_backup_title => '恢复前请检查此备份';
+
+  @override
+  String get new_connection_tag => '新增';
+
+  @override
+  String get updates_existing_tag => '更新现有';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return '将移除：$labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项设置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张证书',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common => '该口令太容易被猜到。请选一个更长、更不常见的。';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      '请使用至少 4 个随机且互不相关的单词，用空格分隔，或使用 16 个及以上随机字符。';
+
+  @override
+  String get passphrase_format_examples =>
+      '示例：“violet glacier monkey thunder” 或 “Qz7!mR2#xK9@pL4&”。';
+
+  @override
+  String get passphrase_repeated_characters => '该口令只是同一个字符的重复。';
+
+  @override
+  String get passphrase_too_long => '该口令过长。请使用不超过 1024 个字符。';
+
+  @override
   String get base_url => '基础 URL';
 
   @override
@@ -15018,7 +15074,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      '此文件不是 Hermes 配置备份。';
+      '此文件不是 Ares 配置备份。';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -15049,10 +15105,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rel_svc_backup_wrong_passphrase_or_altered => '密码短语错误，或此备份文件已被篡改。';
 
   @override
-  String get rel_svc_backup_share_subject => 'Hermes 配置备份';
+  String get rel_svc_backup_share_subject => 'Ares 配置备份';
 
   @override
   String get rel_svc_backup_selected_file_unreadable => '无法读取该文件。';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      '审核此备份期间，已保存的连接发生了变化。请重新开始还原，以查看当前列表。';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large => '该文件太大，无法作为备份。';
 
   @override
   String rel_svc_backup_connections_added(int count) {
@@ -23269,6 +23332,62 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String backup_exported(Object destination) {
     return '备份已导出 — $destination';
   }
+
+  @override
+  String backup_created_on_by(Object created, Object version) {
+    return '创建于 $created · 来自应用版本 $version';
+  }
+
+  @override
+  String get review_backup_title => '恢复前请检查此备份';
+
+  @override
+  String get new_connection_tag => '新增';
+
+  @override
+  String get updates_existing_tag => '更新现有';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return '将移除：$labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项设置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张证书',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common => '该口令太容易被猜到。请选一个更长、更不常见的。';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      '请使用至少 4 个随机且互不相关的单词，用空格分隔，或使用 16 个及以上随机字符。';
+
+  @override
+  String get passphrase_format_examples =>
+      '示例：“violet glacier monkey thunder” 或 “Qz7!mR2#xK9@pL4&”。';
+
+  @override
+  String get passphrase_repeated_characters => '该口令只是同一个字符的重复。';
+
+  @override
+  String get passphrase_too_long => '该口令过长。请使用不超过 1024 个字符。';
 
   @override
   String get base_url => '基础 URL';
@@ -37276,7 +37395,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      '此文件不是 Hermes 配置备份。';
+      '此文件不是 Ares 配置备份。';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -37307,10 +37426,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get rel_svc_backup_wrong_passphrase_or_altered => '密码短语错误，或此备份文件已被篡改。';
 
   @override
-  String get rel_svc_backup_share_subject => 'Hermes 配置备份';
+  String get rel_svc_backup_share_subject => 'Ares 配置备份';
 
   @override
   String get rel_svc_backup_selected_file_unreadable => '无法读取该文件。';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      '审核此备份期间，已保存的连接发生了变化。请重新开始还原，以查看当前列表。';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large => '该文件太大，无法作为备份。';
 
   @override
   String rel_svc_backup_connections_added(int count) {
@@ -45527,6 +45653,62 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String backup_exported(Object destination) {
     return '備份已匯出 — $destination';
   }
+
+  @override
+  String backup_created_on_by(Object created, Object version) {
+    return '建立於 $created · 來自應用程式版本 $version';
+  }
+
+  @override
+  String get review_backup_title => '還原前請檢查此備份';
+
+  @override
+  String get new_connection_tag => '新增';
+
+  @override
+  String get updates_existing_tag => '更新現有';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return '將移除：$labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個設定',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 張憑證',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common => '該密碼短語太容易被猜到。請選一個更長、更不常見的。';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      '請使用至少 4 個隨機且互不相關的詞語，以空格分隔，或使用 16 個及以上隨機字元。';
+
+  @override
+  String get passphrase_format_examples =>
+      '範例：「violet glacier monkey thunder」或「Qz7!mR2#xK9@pL4&」。';
+
+  @override
+  String get passphrase_repeated_characters => '該密碼短語只是同一個字元的重複。';
+
+  @override
+  String get passphrase_too_long => '該密碼短語過長。請使用不超過 1024 個字元。';
 
   @override
   String get base_url => '基礎 URL';
@@ -59542,7 +59724,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      '此檔案不是 Hermes 設定備份。';
+      '此檔案不是 Ares 設定備份。';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -59573,10 +59755,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get rel_svc_backup_wrong_passphrase_or_altered => '複雜密碼錯誤，或此備份檔案已遭修改。';
 
   @override
-  String get rel_svc_backup_share_subject => 'Hermes 設定備份';
+  String get rel_svc_backup_share_subject => 'Ares 設定備份';
 
   @override
   String get rel_svc_backup_selected_file_unreadable => '無法讀取該檔案。';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      '在檢閱此備份期間，已儲存的連線發生了變更。請重新開始復原，以檢視目前的清單。';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large => '該檔案太大，無法作為備份。';
 
   @override
   String rel_svc_backup_connections_added(int count) {

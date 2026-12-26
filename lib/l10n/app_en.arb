@@ -504,6 +504,18 @@
   "background_task_completed_description": "A background terminal command finished.",
   "backup_restore": "Backup & restore",
   "backup_exported": "Backup exported — {destination}",
+  "backup_created_on_by": "Created {created} · from app version {version}",
+  "review_backup_title": "Review this backup before restoring",
+  "new_connection_tag": "New",
+  "updates_existing_tag": "Updates existing",
+  "will_remove_connections": "Will remove: {labels}",
+  "settings_count": "{count, plural, one{{count} setting} other{{count} settings}}",
+  "certificates_count": "{count, plural, one{{count} certificate} other{{count} certificates}}",
+  "passphrase_too_common": "That passphrase is too easy to guess. Pick a longer, less common one.",
+  "passphrase_needs_four_words_or_16": "Use at least 4 random unassociated words separated by spaces, or 16 or more randomized characters.",
+  "passphrase_format_examples": "Examples: “violet glacier monkey thunder” or “Qz7!mR2#xK9@pL4&”.",
+  "passphrase_repeated_characters": "That passphrase is just the same character repeated.",
+  "passphrase_too_long": "That passphrase is too long. Use 1024 characters or fewer.",
   "base_url": "Base URL",
   "binary_preview_is_unavailable_download_the_file_to_open_it": "Binary preview is unavailable. Download the file to open it.",
   "branch": "Branch",
@@ -12686,7 +12698,7 @@
   "@rel_svc_push_diag_windows_setting_unknown": {
     "description": "Recent-notification diagnostic when Windows accepts a toast but its setting is unreadable."
   },
-  "rel_svc_backup_not_hermes_configuration_backup": "This file is not a Hermes configuration backup.",
+  "rel_svc_backup_not_hermes_configuration_backup": "This file is not an Ares configuration backup.",
   "@rel_svc_backup_not_hermes_configuration_backup": {
     "description": "Backup validation failure for a file with the wrong format."
   },
@@ -12722,11 +12734,19 @@
   "@rel_svc_backup_wrong_passphrase_or_altered": {
     "description": "Authenticated decryption failed without distinguishing password from tampering."
   },
-  "rel_svc_backup_share_subject": "Hermes configuration backup",
+  "rel_svc_backup_share_subject": "Ares configuration backup",
   "@rel_svc_backup_share_subject": {
     "description": "Operating-system share sheet subject for an exported backup."
   },
   "rel_svc_backup_selected_file_unreadable": "That file could not be read.",
+  "rel_svc_backup_changed_during_review": "The saved connections changed while this backup was being reviewed. Start the restore again to see the current list.",
+  "rel_svc_backup_selected_file_too_large": "That file is too large to be a backup.",
+  "@rel_svc_backup_selected_file_too_large": {
+    "description": "Selected file rejected for exceeding the backup size limit."
+  },
+  "@rel_svc_backup_changed_during_review": {
+    "description": "Import refused because saved connections changed between preview and apply."
+  },
   "@rel_svc_backup_selected_file_unreadable": {
     "description": "Selected backup file could not be read."
   },

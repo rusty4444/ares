@@ -263,7 +263,6 @@ void main() {
           preferences: const {},
         ),
         passphrase: 'strong-fixture-passphrase',
-        iterations: 100,
       );
       final restored = await ConfigBackupCodec.decrypt(
         archive,

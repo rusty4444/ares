@@ -1082,6 +1082,72 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String backup_created_on_by(Object created, Object version) {
+    return 'Створено $created · з версії застосунку $version';
+  }
+
+  @override
+  String get review_backup_title =>
+      'Перевірте цю резервну копію перед відновленням';
+
+  @override
+  String get new_connection_tag => 'Нове';
+
+  @override
+  String get updates_existing_tag => 'Оновлює наявне';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return 'Буде видалено: $labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count налаштування',
+      many: '$count налаштувань',
+      few: '$count налаштування',
+      one: '$count налаштування',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сертифіката',
+      many: '$count сертифікатів',
+      few: '$count сертифікати',
+      one: '$count сертифікат',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common =>
+      'Ця кодлова фраза залегко вгадується. Оберіть довшу й рідкіснішу.';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      'Використовуйте щонайменше 4 випадкові непов\'язані слова, розділені пробілами, або щонайменше 16 випадкових символів.';
+
+  @override
+  String get passphrase_format_examples =>
+      'Приклади: «violet glacier monkey thunder» або «Qz7!mR2#xK9@pL4&».';
+
+  @override
+  String get passphrase_repeated_characters =>
+      'Ця кодлова фраза — просто повторення одного й того самого символу.';
+
+  @override
+  String get passphrase_too_long =>
+      'Ця кодлова фраза задовга. Використовуйте не більше 1024 символів.';
+
+  @override
   String get base_url => 'Базова адреса';
 
   @override
@@ -15925,7 +15991,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      'Цей файл не є резервною копією конфігурації Hermes.';
+      'Цей файл не є резервною копією конфігурації Ares.';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -15960,12 +16026,19 @@ class AppLocalizationsUk extends AppLocalizations {
       'Неправильна парольна фраза або файл резервної копії було змінено.';
 
   @override
-  String get rel_svc_backup_share_subject =>
-      'Резервна копія конфігурації Hermes';
+  String get rel_svc_backup_share_subject => 'Резервна копія конфігурації Ares';
 
   @override
   String get rel_svc_backup_selected_file_unreadable =>
       'Не вдалося прочитати цей файл.';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      'Збережені з\'єднання змінилися під час перевірки цієї резервної копії. Запустіть відновлення знову, щоб побачити поточний список.';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large =>
+      'Цей файл завеликий, щоб бути резервною копією.';
 
   @override
   String rel_svc_backup_connections_added(int count) {

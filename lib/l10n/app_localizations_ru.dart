@@ -1087,6 +1087,72 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String backup_created_on_by(Object created, Object version) {
+    return 'Создан $created · из версии приложения $version';
+  }
+
+  @override
+  String get review_backup_title =>
+      'Проверьте эту резервную копию перед восстановлением';
+
+  @override
+  String get new_connection_tag => 'Новое';
+
+  @override
+  String get updates_existing_tag => 'Обновляет существующее';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return 'Будет удалено: $labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count настройки',
+      many: '$count настроек',
+      few: '$count настройки',
+      one: '$count настройка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сертификата',
+      many: '$count сертификатов',
+      few: '$count сертификата',
+      one: '$count сертификат',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common =>
+      'Эта кодовая фраза слишком легко угадывается. Выберите более длинную и редкую.';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      'Используйте не менее 4 случайных несвязанных слов, разделённых пробелами, или не менее 16 случайных символов.';
+
+  @override
+  String get passphrase_format_examples =>
+      'Примеры: «violet glacier monkey thunder» или «Qz7!mR2#xK9@pL4&».';
+
+  @override
+  String get passphrase_repeated_characters =>
+      'Эта кодовая фраза — просто повтор одного и того же символа.';
+
+  @override
+  String get passphrase_too_long =>
+      'Эта кодовая фраза слишком длинная. Используйте не более 1024 символов.';
+
+  @override
   String get base_url => 'Базовый URL';
 
   @override
@@ -15932,7 +15998,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      'Этот файл не является резервной копией конфигурации Hermes.';
+      'Этот файл не является резервной копией конфигурации Ares.';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -15968,11 +16034,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get rel_svc_backup_share_subject =>
-      'Резервная копия конфигурации Hermes';
+      'Резервная копия конфигурации Ares';
 
   @override
   String get rel_svc_backup_selected_file_unreadable =>
       'Не удалось прочитать этот файл.';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      'Сохранённые подключения изменились во время проверки этой резервной копии. Запустите восстановление заново, чтобы увидеть текущий список.';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large =>
+      'Этот файл слишком велик, чтобы быть резервной копией.';
 
   @override
   String rel_svc_backup_connections_added(int count) {

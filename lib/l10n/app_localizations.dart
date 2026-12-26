@@ -1942,6 +1942,78 @@ abstract class AppLocalizations {
   /// **'Backup exported — {destination}'**
   String backup_exported(Object destination);
 
+  /// No description provided for @backup_created_on_by.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {created} · from app version {version}'**
+  String backup_created_on_by(Object created, Object version);
+
+  /// No description provided for @review_backup_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Review this backup before restoring'**
+  String get review_backup_title;
+
+  /// No description provided for @new_connection_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get new_connection_tag;
+
+  /// No description provided for @updates_existing_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates existing'**
+  String get updates_existing_tag;
+
+  /// No description provided for @will_remove_connections.
+  ///
+  /// In en, this message translates to:
+  /// **'Will remove: {labels}'**
+  String will_remove_connections(Object labels);
+
+  /// No description provided for @settings_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} setting} other{{count} settings}}'**
+  String settings_count(num count);
+
+  /// No description provided for @certificates_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} certificate} other{{count} certificates}}'**
+  String certificates_count(num count);
+
+  /// No description provided for @passphrase_too_common.
+  ///
+  /// In en, this message translates to:
+  /// **'That passphrase is too easy to guess. Pick a longer, less common one.'**
+  String get passphrase_too_common;
+
+  /// No description provided for @passphrase_needs_four_words_or_16.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 4 random unassociated words separated by spaces, or 16 or more randomized characters.'**
+  String get passphrase_needs_four_words_or_16;
+
+  /// No description provided for @passphrase_format_examples.
+  ///
+  /// In en, this message translates to:
+  /// **'Examples: “violet glacier monkey thunder” or “Qz7!mR2#xK9@pL4&”.'**
+  String get passphrase_format_examples;
+
+  /// No description provided for @passphrase_repeated_characters.
+  ///
+  /// In en, this message translates to:
+  /// **'That passphrase is just the same character repeated.'**
+  String get passphrase_repeated_characters;
+
+  /// No description provided for @passphrase_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'That passphrase is too long. Use 1024 characters or fewer.'**
+  String get passphrase_too_long;
+
   /// No description provided for @base_url.
   ///
   /// In en, this message translates to:
@@ -25776,7 +25848,7 @@ abstract class AppLocalizations {
   /// Backup validation failure for a file with the wrong format.
   ///
   /// In en, this message translates to:
-  /// **'This file is not a Hermes configuration backup.'**
+  /// **'This file is not an Ares configuration backup.'**
   String get rel_svc_backup_not_hermes_configuration_backup;
 
   /// Backup version is newer than this app supports.
@@ -25830,7 +25902,7 @@ abstract class AppLocalizations {
   /// Operating-system share sheet subject for an exported backup.
   ///
   /// In en, this message translates to:
-  /// **'Hermes configuration backup'**
+  /// **'Ares configuration backup'**
   String get rel_svc_backup_share_subject;
 
   /// Selected backup file could not be read.
@@ -25838,6 +25910,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That file could not be read.'**
   String get rel_svc_backup_selected_file_unreadable;
+
+  /// Import refused because saved connections changed between preview and apply.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved connections changed while this backup was being reviewed. Start the restore again to see the current list.'**
+  String get rel_svc_backup_changed_during_review;
+
+  /// Selected file rejected for exceeding the backup size limit.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too large to be a backup.'**
+  String get rel_svc_backup_selected_file_too_large;
 
   /// Count fragment in a restored-connections summary.
   ///

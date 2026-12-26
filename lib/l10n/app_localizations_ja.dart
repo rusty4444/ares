@@ -1053,6 +1053,63 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String backup_created_on_by(Object created, Object version) {
+    return '作成日 $created · アプリバージョン $version';
+  }
+
+  @override
+  String get review_backup_title => '復元前にこのバックアップを確認してください';
+
+  @override
+  String get new_connection_tag => '新規';
+
+  @override
+  String get updates_existing_tag => '既存を更新';
+
+  @override
+  String will_remove_connections(Object labels) {
+    return '削除されます: $labels';
+  }
+
+  @override
+  String settings_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '設定 $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String certificates_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '証明書 $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passphrase_too_common =>
+      'そのパスフレーズは推測されやすすぎます。もっと長く、一般的でないものを選んでください。';
+
+  @override
+  String get passphrase_needs_four_words_or_16 =>
+      'ランダムで互いに関連のない単語を4つ以上スペースで区切って使うか、ランダムな文字を16文字以上使用してください。';
+
+  @override
+  String get passphrase_format_examples =>
+      '例：「violet glacier monkey thunder」「Qz7!mR2#xK9@pL4&」。';
+
+  @override
+  String get passphrase_repeated_characters => 'そのパスフレーズは同じ文字の繰り返しだけです。';
+
+  @override
+  String get passphrase_too_long => 'そのパスフレーズは長すぎます。1024文字以下で入力してください。';
+
+  @override
   String get base_url => 'ベースURL';
 
   @override
@@ -15311,7 +15368,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rel_svc_backup_not_hermes_configuration_backup =>
-      'このファイルは Hermes の設定バックアップではありません。';
+      'このファイルは Ares の設定バックアップではありません。';
 
   @override
   String get rel_svc_backup_newer_version_cannot_import =>
@@ -15345,10 +15402,18 @@ class AppLocalizationsJa extends AppLocalizations {
       'パスフレーズが間違っているか、このバックアップファイルが変更されています。';
 
   @override
-  String get rel_svc_backup_share_subject => 'Hermes 設定バックアップ';
+  String get rel_svc_backup_share_subject => 'Ares 設定バックアップ';
 
   @override
   String get rel_svc_backup_selected_file_unreadable => 'そのファイルを読み取れませんでした。';
+
+  @override
+  String get rel_svc_backup_changed_during_review =>
+      'このバックアップを確認している間に保存された接続が変更されました。復元をもう一度開始して、現在のリストを確認してください。';
+
+  @override
+  String get rel_svc_backup_selected_file_too_large =>
+      'このファイルは大きすぎてバックアップとして使用できません。';
 
   @override
   String rel_svc_backup_connections_added(int count) {

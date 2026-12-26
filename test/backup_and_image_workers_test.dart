@@ -72,7 +72,6 @@ void main() {
       final armored = await ConfigBackupCodec.encrypt(
         _backup(),
         passphrase: 'right',
-        iterations: 1000,
       );
       await expectLater(
         ConfigBackupCodec.decrypt(armored, passphrase: 'wrong'),

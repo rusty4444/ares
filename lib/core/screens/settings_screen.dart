@@ -520,7 +520,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onExport: _exportConfig,
             onDeliverExport: _deliverExport,
             onPickBackupFile: _pickBackupFile,
-            onImport: _importConfig,
+            onPlanImport: _planImportConfig,
+            onApplyImport: _applyImportConfig,
           ),
         ),
         SettingsItem(
@@ -553,16 +554,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return _backupIo().pickBackupFile();
   }
 
-  Future<ConfigImportResult> _importConfig(
+  Future<ConfigImportPlan> _planImportConfig(
     String contents,
     String passphrase,
     ConfigImportMode mode,
-  ) async {
-    final result = await _backupIo().importEncrypted(
-      contents,
-      passphrase,
-      mode,
-    );
+  ) {
+    return _backupIo().planEncrypted(contents, passphrase, mode);
+  }
+
+  Future<ConfigImportResult> _applyImportConfig(ConfigImportPlan plan) async {
+    final result = await _backupIo().applyPlan(plan);
     if (mounted) {
       // Re-read palette, brightness and text size without replacing any routes.
       context
