@@ -18301,5 +18301,9 @@
   "ng_custom_model_use": "Use model",
   "@ng_custom_model_use": {
     "description": "Model picker custom entry dialog: confirm button that picks the typed model."
+  },
+  "ng_copied_with_boards": "Copied with boards",
+  "@ng_copied_with_boards": {
+    "description": "Toast shown after copying an assistant reply whose embedded boards were expanded to plain text."
   }
 }

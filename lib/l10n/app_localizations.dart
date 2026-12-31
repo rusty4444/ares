@@ -38416,6 +38416,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use model'**
   String get ng_custom_model_use;
+
+  /// Toast shown after copying an assistant reply whose embedded boards were expanded to plain text.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied with boards'**
+  String get ng_copied_with_boards;
 }
 
 class _AppLocalizationsDelegate

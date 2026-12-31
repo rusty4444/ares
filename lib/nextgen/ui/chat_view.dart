@@ -29,6 +29,7 @@ import '../../core/agent_browser/agent_browser_platform.dart';
 import '../../core/parked_automotive.dart';
 import '../../core/models/attachment_draft.dart';
 import '../../core/preview/chat_preview.dart';
+import '../../core/render/board_copy_expansion.dart';
 import '../../core/render/render_scope.dart';
 import '../../core/capabilities/capability_admin.dart';
 import '../../core/render/catalog_install.dart';
@@ -7043,13 +7044,21 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                     _ActionIcon(
                       icon: Icons.copy_rounded,
                       tooltip: ngL.ng_copy,
-                      onTap: () {
-                        Clipboard.setData(
-                          ClipboardData(
-                            text: bubbles?.lastMessage ?? item.text,
-                          ),
+                      onTap: () async {
+                        final raw = bubbles?.lastMessage ?? item.text;
+                        final readBoardMarkdown = widget.readBoardMarkdown;
+                        final expanded = readBoardMarkdown == null
+                            ? raw
+                            : await expandBoardTags(raw, readBoardMarkdown);
+                        if (!context.mounted) return;
+                        await Clipboard.setData(ClipboardData(text: expanded));
+                        if (!context.mounted) return;
+                        ngToast(
+                          context,
+                          expanded != raw
+                              ? ngL.ng_copied_with_boards
+                              : ngL.ng_copied,
                         );
-                        ngToast(context, ngL.ng_copied);
                       },
                     ),
                     if (!isParkedAutomotive && reading) ...[

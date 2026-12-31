@@ -10531,5 +10531,6 @@
   "ng_custom_model_hint": "목록에 없는 모델 ID를 사용합니다.",
   "ng_custom_model_provider": "제공자",
   "ng_custom_model_id": "모델 ID",
-  "ng_custom_model_use": "모델 사용"
+  "ng_custom_model_use": "모델 사용",
+  "ng_copied_with_boards": "보드 포함 복사됨"
 }

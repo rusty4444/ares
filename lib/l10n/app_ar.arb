@@ -11477,5 +11477,6 @@
   "ng_custom_model_hint": "استخدم معرّف نموذج غير ظاهر في القائمة.",
   "ng_custom_model_provider": "المزوّد",
   "ng_custom_model_id": "معرّف النموذج",
-  "ng_custom_model_use": "استخدام النموذج"
+  "ng_custom_model_use": "استخدام النموذج",
+  "ng_copied_with_boards": "نُسخ مع اللوحات"
 }

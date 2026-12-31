@@ -10531,5 +10531,6 @@
   "ng_custom_model_hint": "使用列表中未显示的模型 ID。",
   "ng_custom_model_provider": "提供商",
   "ng_custom_model_id": "模型 ID",
-  "ng_custom_model_use": "使用模型"
+  "ng_custom_model_use": "使用模型",
+  "ng_copied_with_boards": "已连同看板复制"
 }

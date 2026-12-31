@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5385,8 +5386,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           '$count verlorene Runden verworfen, ohne sie erneut auszuführen; wartende Nachrichten können fortgesetzt werden.',
-      one:
-          '1 verlorene Runde verworfen, ohne sie erneut auszuführen; wartende Nachrichten können fortgesetzt werden.',
+      one: '1 verlorene Runde verworfen, ohne sie erneut auszuführen; wartende Nachrichten können fortgesetzt werden.',
     );
     return '$_temp0';
   }
@@ -11826,8 +11826,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           '$count Git-Einträge wurden ausgelassen, weil ihre Anzeige nicht sicher war.',
-      one:
-          '1 Git-Eintrag wurde ausgelassen, weil seine Anzeige nicht sicher war.',
+      one: '1 Git-Eintrag wurde ausgelassen, weil seine Anzeige nicht sicher war.',
     );
     return '$_temp0';
   }
@@ -23837,4 +23836,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => 'Modell verwenden';
+
+  @override
+  String get ng_copied_with_boards => 'Mit Boards kopiert';
 }

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5379,8 +5380,7 @@ class AppLocalizationsPl extends AppLocalizations {
       locale: localeName,
       other:
           'Odrzucono $count utraconych tur bez ponownego uruchamiania; wiadomości w kolejce mogą kontynuować.',
-      one:
-          'Odrzucono 1 utraconą turę bez ponownego uruchamiania; wiadomości w kolejce mogą kontynuować.',
+      one: 'Odrzucono 1 utraconą turę bez ponownego uruchamiania; wiadomości w kolejce mogą kontynuować.',
     );
     return '$_temp0';
   }
@@ -23819,4 +23819,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => 'Użyj modelu';
+
+  @override
+  String get ng_copied_with_boards => 'Skopiowano z tablicami';
 }

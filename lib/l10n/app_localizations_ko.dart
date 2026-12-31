@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -22857,4 +22858,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => '모델 사용';
+
+  @override
+  String get ng_copied_with_boards => '보드 포함 복사됨';
 }
