@@ -485,9 +485,9 @@ class _NgInstallHermesPageState extends State<NgInstallHermesPage> {
   Timer? _searchTimer;
 
   late final QrImage _qr = QrImage(
-    QrCode.fromData(
-      data: hermesInstallGuideUrl,
-      errorCorrectLevel: QrErrorCorrectLevel.M,
+    QrCode(
+      payload: QrPayload.fromString(hermesInstallGuideUrl),
+      errorCorrectLevel: QrErrorCorrectLevel.medium,
     ),
   );
 

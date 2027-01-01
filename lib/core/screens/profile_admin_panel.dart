@@ -733,9 +733,9 @@ class _ProfileAdminPanelState extends State<ProfileAdminPanel>
                 (v) async {
                   final result = await a.startTelegram(v[0]);
                   qr = QrImage(
-                    QrCode.fromData(
-                      data: result.payload,
-                      errorCorrectLevel: QrErrorCorrectLevel.M,
+                    QrCode(
+                      payload: QrPayload.fromString(result.payload),
+                      errorCorrectLevel: QrErrorCorrectLevel.medium,
                     ),
                   );
                   setup = result;

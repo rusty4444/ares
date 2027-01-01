@@ -229,9 +229,9 @@ class _WhatsAppQrSectionState extends State<WhatsAppQrSection>
     final payload = next.qrPayload;
     if (payload == null || payload.isEmpty) return;
     if (payload == _renderedPayload && _qrImage != null) return;
-    final code = QrCode.fromData(
-      data: payload,
-      errorCorrectLevel: QrErrorCorrectLevel.M,
+    final code = QrCode(
+      payload: QrPayload.fromString(payload),
+      errorCorrectLevel: QrErrorCorrectLevel.medium,
     );
     _renderedPayload = payload;
     _qrImage = QrImage(code);
