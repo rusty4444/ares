@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5332,7 +5331,8 @@ class AppLocalizationsAr extends AppLocalizations {
       locale: localeName,
       other:
           'تم تجاهل $count من الردود المفقودة دون إعادة تشغيلها؛ يمكن أن تستمر الرسائل في الانتظار.',
-      one: 'تم تجاهل رد واحد مفقود دون إعادة تشغيله؛ يمكن أن تستمر الرسائل في الانتظار.',
+      one:
+          'تم تجاهل رد واحد مفقود دون إعادة تشغيله؛ يمكن أن تستمر الرسائل في الانتظار.',
     );
     return '$_temp0';
   }

@@ -5,6 +5,18 @@ final _boardDirectiveLine = RegExp(
   r'^ {0,3}::blocks\{id="([0-9a-f]{8})"\}[ \t]*(\r?)$',
 );
 
+/// Tracks a monotonic copy sequence so a slower, superseded async copy cannot
+/// overwrite the clipboard or show a stale toast after a newer copy starts.
+class CopyGate {
+  int _seq = 0;
+
+  /// Begins a new copy operation and returns its monotonic sequence token.
+  int begin() => ++_seq;
+
+  /// Returns true if [seq] is still the most recently started copy operation.
+  bool isCurrent(int seq) => seq == _seq;
+}
+
 /// Expands standalone `::blocks{id="..."}` board placeholders (8-hex IDs,
 /// outside fenced code blocks) by fetching each distinct ID once concurrently
 /// with [fetch].
@@ -64,7 +76,7 @@ Future<String> expandBoardTags(
     if (markdown != null) {
       lines[slot.lineIndex] = slot.cr.isEmpty
           ? markdown
-          : '$markdown${slot.cr}';
+          : '${markdown.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n')}${slot.cr}';
     }
   }
   return lines.join('\n');
@@ -76,9 +88,7 @@ Future<String?> _fetchBoardMarkdown(
   Duration timeout,
 ) async {
   try {
-    final markdown = await Future<String>.sync(
-      () => fetch(id),
-    ).timeout(timeout);
+    final markdown = await fetch(id).timeout(timeout);
     if (markdown.trim().isEmpty) return null;
     return markdown;
   } catch (_) {

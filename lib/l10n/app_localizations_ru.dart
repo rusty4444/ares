@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5373,7 +5372,8 @@ class AppLocalizationsRu extends AppLocalizations {
       locale: localeName,
       other:
           'Потерянные ходы отброшены без повторного запуска: $count; сообщения в очереди могут продолжиться.',
-      one: '1 потерянный ход отброшен без повторного запуска; сообщения в очереди могут продолжиться.',
+      one:
+          '1 потерянный ход отброшен без повторного запуска; сообщения в очереди могут продолжиться.',
     );
     return '$_temp0';
   }

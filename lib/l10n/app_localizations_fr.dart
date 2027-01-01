@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5396,7 +5395,8 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count tours perdus abandonnés sans être relancés ; les messages en attente peuvent continuer.',
-      one: '1 tour perdu abandonné sans être relancé ; les messages en attente peuvent continuer.',
+      one:
+          '1 tour perdu abandonné sans être relancé ; les messages en attente peuvent continuer.',
     );
     return '$_temp0';
   }

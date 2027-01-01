@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5381,7 +5380,8 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other:
           '$count turnos perdidos descartados sem os executar novamente; as mensagens em fila podem continuar.',
-      one: '1 turno perdido descartado sem o executar novamente; as mensagens em fila podem continuar.',
+      one:
+          '1 turno perdido descartado sem o executar novamente; as mensagens em fila podem continuar.',
     );
     return '$_temp0';
   }
@@ -29232,7 +29232,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other:
           '$count turnos perdidos descartados sem executá-los novamente; as mensagens na fila podem continuar.',
-      one: '1 turno perdido descartado sem executá-lo novamente; as mensagens na fila podem continuar.',
+      one:
+          '1 turno perdido descartado sem executá-lo novamente; as mensagens na fila podem continuar.',
     );
     return '$_temp0';
   }
