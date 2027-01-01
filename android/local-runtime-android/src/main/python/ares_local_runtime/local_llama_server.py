@@ -247,6 +247,7 @@ class LocalLlamaHttpServer:
         self.max_tokens_cap = max_tokens_cap
         self.min_output_reserve = min_output_reserve
         self.default_enable_thinking = default_enable_thinking
+        self._active_requests = 0
 
         self._httpd: _ThreadingLoopbackHTTPServer | None = None
         self._thread: threading.Thread | None = None
@@ -258,6 +259,16 @@ class LocalLlamaHttpServer:
     @property
     def port(self) -> int:
         return self._port
+
+    @property
+    def active_requests(self) -> int:
+        """Requests being answered, prompt reading included. Never waits for the engine."""
+        with self._stats_lock:
+            return self._active_requests
+
+    def _track(self, delta: int) -> None:
+        with self._stats_lock:
+            self._active_requests += delta
 
     def _next_completion_id(self) -> str:
         with self._stats_lock:
@@ -363,6 +374,13 @@ class LocalLlamaHttpServer:
                 self._send_json(404, {"error": {"message": "Not found", "type": "not_found_error"}})
 
             def do_POST(self) -> None:
+                owner._track(1)
+                try:
+                    self._post()
+                finally:
+                    owner._track(-1)
+
+            def _post(self) -> None:
                 if not self._require_auth():
                     return
                 route = urllib.parse.urlsplit(self.path).path.rstrip("/")

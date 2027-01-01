@@ -42,6 +42,7 @@ target_include_directories(ares_llama PRIVATE
 
 target_link_libraries(ares_llama PRIVATE
     llama
+    ggml
     llama-common
     android
     log

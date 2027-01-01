@@ -1,7 +1,6 @@
 package com.hermesagent.ares.localruntime
 
 import android.app.Service
-import android.content.ComponentCallbacks2
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
@@ -11,6 +10,7 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Message
 import android.os.Messenger
+import android.os.PowerManager
 import android.os.Process
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
@@ -29,7 +29,8 @@ import java.io.FileOutputStream
  * - Contains zero test-only process-kill hooks or mock/deterministic servers.
  * - Releases native llama.cpp weights/KV cache on `onTrimMemory` (model only: Hermes keeps
  *   serving cloud work) and fully on `onDestroy`.
- * - Foreground service (type specialUse) ONLY while Dart reports active cloud/cron work.
+ * - Foreground service (type specialUse) ONLY while Dart reports active work: a cloud/cron task or a
+ *   running reply of the on-device model (which also holds a time-limited partial wake lock).
  */
 class LocalRuntimeService : Service() {
 
@@ -47,6 +48,9 @@ class LocalRuntimeService : Service() {
         const val ACTION_ENTER_FOREGROUND = "com.hermesagent.ares.localruntime.ENTER_FOREGROUND"
         const val ACTION_EXIT_FOREGROUND = "com.hermesagent.ares.localruntime.EXIT_FOREGROUND"
         const val EXTRA_NOTIFICATION_TEXT = "notification_text"
+        /** True while the on-device model answers: the CPU must keep running with the screen off. */
+        const val EXTRA_KEEP_CPU_AWAKE = "keep_cpu_awake"
+        private const val MAX_WAKE_MS = 20L * 60L * 1000L
 
         const val KEY_MODEL_ID = "model_id"
         const val KEY_N_CTX = "n_ctx"
@@ -75,6 +79,7 @@ class LocalRuntimeService : Service() {
     private lateinit var workerThread: HandlerThread
     private lateinit var workerHandler: Handler
     private lateinit var messenger: Messenger
+    private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -270,9 +275,7 @@ class LocalRuntimeService : Service() {
     @Suppress("DEPRECATION")
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
-            level == ComponentCallbacks2.TRIM_MEMORY_COMPLETE
-        ) {
+        if (BackgroundWorkPolicy.isCriticalTrim(level)) {  // Python refuses while a reply is running
             workerHandler.post {
                 if (Python.isStarted()) {
                     runCatching {
@@ -290,6 +293,7 @@ class LocalRuntimeService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_ENTER_FOREGROUND -> {
+                holdCpu(intent.getBooleanExtra(EXTRA_KEEP_CPU_AWAKE, false))
                 val text = intent.getStringExtra(EXTRA_NOTIFICATION_TEXT)
                     ?: BackgroundWorkPolicy.DEFAULT_TEXT
                 val notification = RuntimeWorkNotification.build(this, text)
@@ -304,6 +308,7 @@ class LocalRuntimeService : Service() {
                 }
             }
             ACTION_EXIT_FOREGROUND -> {
+                holdCpu(false)
                 exitForeground()
                 // Drop only the started state; an active Messenger binding keeps Hermes alive.
                 stopSelf()
@@ -311,6 +316,22 @@ class LocalRuntimeService : Service() {
         }
         // Never resurrect after process death: Dart re-starts the runtime explicitly.
         return START_NOT_STICKY
+    }
+
+    private fun holdCpu(hold: Boolean) {
+        val held = wakeLock?.isHeld == true
+        if (hold == held) return
+        if (hold) {
+            wakeLock = getSystemService(PowerManager::class.java)
+                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ares:local-reply")
+                ?.apply {
+                    setReferenceCounted(false)
+                    runCatching { acquire(MAX_WAKE_MS) }
+                }
+        } else {
+            runCatching { wakeLock?.release() }
+            wakeLock = null
+        }
     }
 
     private fun exitForeground() {
@@ -323,6 +344,7 @@ class LocalRuntimeService : Service() {
     }
 
     override fun onDestroy() {
+        holdCpu(false)
         if (Python.isStarted()) {
             runCatching {
                 Python.getInstance()

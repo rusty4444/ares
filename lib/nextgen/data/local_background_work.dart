@@ -5,7 +5,9 @@
 // on the device account is registered with the native runtime
 // (`setBackgroundWork`). The native side holds the `:local_hermes` foreground
 // service while at least one unit is registered, and refuses its own
-// trim/finish stops meanwhile. On-device-model work never registers.
+// trim/finish stops meanwhile. Replies of the on-device model register too
+// (`local:` ids, independent of that switch): they last minutes on a phone and
+// must survive a quick look at another app.
 import 'dart:async';
 import 'dart:convert';
 
@@ -67,6 +69,28 @@ List<LocalBackgroundWorkItem> localCloudWorkItems(
   return items;
 }
 
+/// Prefix the native policy recognises as a running reply of the on-device
+/// model: it keeps the model loaded and the CPU awake.
+const String kLocalReplyWorkPrefix = 'local:';
+
+/// Running chats on the device account that the on-device model answers.
+List<LocalBackgroundWorkItem> localModelWorkItems(
+  Iterable<LocalWorkAccount> accounts, {
+  required String? Function(NgTrackedChat chat) providerOf,
+}) {
+  final items = <String, LocalBackgroundWorkItem>{};
+  for (final account in accounts) {
+    if (!account.isLocalDevice) continue;
+    for (final chat in account.chats) {
+      if (!chat.running || !ngIsOnDeviceProvider(providerOf(chat))) continue;
+      final id =
+          '$kLocalReplyWorkPrefix${account.connectionId}:${chat.storedId ?? chat.draftKey}';
+      items[id] = LocalBackgroundWorkItem(id, 'Hermes is working');
+    }
+  }
+  return items.values.toList();
+}
+
 /// Reads the authenticated Ares-owned runtime endpoint. The response contains
 /// stable job IDs only, never prompts, task descriptions or credentials.
 Future<List<LocalBackgroundWorkItem>> readLocalHermesBackgroundWork(
@@ -125,6 +149,7 @@ class LocalBackgroundWorkSync {
   final bool Function() _enabled;
 
   Map<String, String> _cloudDesired = {};
+  Map<String, String> _localDesired = {};
   Map<String, String> _serverDesired = {};
   final Map<String, String> _confirmed = {};
   Object? _serverOwner;
@@ -141,9 +166,13 @@ class LocalBackgroundWorkSync {
       if (item.id.isNotEmpty) item.id: item.label,
   };
 
-  /// Updates only the running-cloud-turn source.
-  void sync(Iterable<LocalBackgroundWorkItem> items) {
+  /// Updates only the running-turn sources: cloud [items] and [localReplies].
+  void sync(
+    Iterable<LocalBackgroundWorkItem> items, {
+    Iterable<LocalBackgroundWorkItem> localReplies = const [],
+  }) {
     _cloudDesired = _byId(items);
+    _localDesired = _byId(localReplies);
     _reconcile();
   }
 
@@ -173,14 +202,15 @@ class LocalBackgroundWorkSync {
   /// already in the serialized queue settle before this cleanup runs.
   void clear() {
     _cloudDesired = {};
+    _localDesired = {};
     _serverDesired = {};
     _serverOwner = null;
     _reconcile();
   }
 
   Map<String, String> get _desired {
-    if (!_enabled()) return const {};
-    return {..._cloudDesired, ..._serverDesired};
+    if (!_enabled()) return _localDesired;
+    return {..._cloudDesired, ..._serverDesired, ..._localDesired};
   }
 
   void _reconcile() {
