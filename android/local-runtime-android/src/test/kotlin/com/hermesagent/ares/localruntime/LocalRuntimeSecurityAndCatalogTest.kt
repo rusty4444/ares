@@ -74,7 +74,11 @@ class LocalRuntimeSecurityAndCatalogTest {
         assertEquals(gemma, LocalRuntimeCatalog.modelById(gemma.id))
         assertTrue(gemma.supportsTools)
         assertTrue(gemma.hasDraftModel)
-        assertEquals(32_768, gemma.maxContextLength)
+        assertEquals(65_536, gemma.maxContextLength)
+        // Hermes' MINIMUM_CONTEXT_LENGTH: a tool model below it cannot start a session.
+        LocalRuntimeCatalog.MODELS.filter { it.supportsTools }.forEach {
+            assertTrue(it.id, it.maxContextLength >= 64_000)
+        }
         assertEquals("6 GB+", gemma.ramRequirementLabel)
         assertEquals(2_620_370_976L, gemma.expectedBytes)
         assertEquals("e531007218dfab990486a5de7676a6932d6ea8dea233d1f698d7c21cf8a16889", gemma.expectedSha256)
