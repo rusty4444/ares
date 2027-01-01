@@ -256,6 +256,8 @@ abstract final class NextGenPreferences {
       'nextgen_sidebar_agents_folded.';
   static const sidebarGroupsCollapsedKeyPrefix =
       'nextgen.sidebar.groups_collapsed.';
+  static const sidebarOrganisationKeyPrefix =
+      'nextgen.sidebar.organisation.';
   static const discoverNoticeAcceptedKey = 'nextgen_discover_notice_accepted';
   static const starredModelsKey = 'nextgen_starred_models';
   static const recentModelsKey = 'nextgen_recent_models';
