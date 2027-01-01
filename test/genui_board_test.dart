@@ -114,7 +114,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(seen, isEmpty);
     expect(find.text('![image](https://example.com/a.png)'), findsOneWidget);
-    expect(find.text('Unsupported block: image — Picture'), findsOneWidget);
+    expect(find.byKey(const ValueKey('genui_image_block')), findsOneWidget);
+    expect(find.text('Picture'), findsOneWidget);
+    expect(find.text('example.com'), findsOneWidget);
+    expect(find.text('External image unavailable offline'), findsOneWidget);
+    expect(find.text('Unsupported block: image — Picture'), findsNothing);
     expect(find.text('Osaka'), findsOneWidget);
     expect(find.text('7'), findsOneWidget);
   });
@@ -1815,6 +1819,936 @@ void main() {
     expect(find.text('3,600'), findsOneWidget);
     expect(find.text('1400'), findsNothing);
     expect(find.text('3600'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders badge, link, image, images, and bar blocks and falls back on malformed shapes', (tester) async {
+    final launched = <String>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'launch' || call.method == 'launchUrl') {
+        final args = call.arguments as Map?;
+        final url = args?['url'] as String?;
+        if (url != null) launched.add(url);
+        return true;
+      }
+      return true;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    // Happy paths
+    await tester.pumpWidget(_app(
+      id: 'atoms-happy',
+      load: (_) async => {
+        'blocks': [
+          {'type': 'badge', 'label': 'Sold out', 'tone': 'warning'},
+          {'type': 'badge', 'text': 'Confirmed', 'tone': 'success'},
+          {'type': 'link', 'url': 'https://www.irctc.co.in/nget/train-search'},
+          {'type': 'link', 'href': 'https://example.com/docs', 'label': 'Docs'},
+          {'type': 'image', 'src': 'https://www.example.com/photos/kyoto.png', 'caption': 'Kyoto Shrine'},
+          {
+            'type': 'images',
+            'title': 'Trip Photos',
+            'images': [
+              {'url': 'https://cdn.example.org/osaka.jpg', 'caption': 'Osaka', 'source': 'Wikimedia'},
+              {'src': 'https://www.photos.example.net/nara.jpg', 'alt': 'Nara Deer'},
+            ],
+          },
+          {'type': 'bar', 'title': 'Packed', 'value': 6, 'goal': 9, 'unit': 'items'},
+          {'type': 'bar', 'label': 'Battery', 'value': 62},
+          {'type': 'bar', 'label': 'Load', 'value': 50, 'max': 100, 'unit': '%'},
+          {'type': 'bar', 'label': 'Budget', 'value': null, 'max': 500, 'unit': r'$'},
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    expect(find.text('Sold out'), findsOneWidget);
+    expect(find.text('Confirmed'), findsOneWidget);
+    final badgeContainers = tester
+        .widgetList<Container>(find.byKey(const ValueKey('genui_badge_block')))
+        .toList();
+    expect(badgeContainers, hasLength(2));
+    expect(
+      (badgeContainers[0].decoration as BoxDecoration).color,
+      isNot((badgeContainers[1].decoration as BoxDecoration).color),
+    );
+    expect(find.text('irctc.co.in'), findsOneWidget);
+    expect(find.text('Docs'), findsOneWidget);
+    expect(find.text('Kyoto Shrine'), findsOneWidget);
+    expect(find.text('example.com'), findsOneWidget);
+    expect(find.text('Trip Photos'), findsOneWidget);
+    expect(find.text('Osaka'), findsOneWidget);
+    expect(find.text('cdn.example.org'), findsOneWidget);
+    expect(find.text('Nara Deer'), findsOneWidget);
+    expect(find.text('photos.example.net'), findsOneWidget);
+    expect(find.text('Wikimedia'), findsOneWidget);
+    expect(find.text('External image unavailable offline'), findsNWidgets(3));
+    expect(find.text('Packed'), findsOneWidget);
+    expect(find.text('6 / 9 items'), findsOneWidget);
+    expect(find.text('62%'), findsOneWidget);
+    expect(find.text('50 / 100%'), findsOneWidget);
+    expect(find.text('no data'), findsOneWidget);
+
+    await tester.tap(find.text('Docs'));
+    await tester.pumpAndSettle();
+    expect(launched, ['https://example.com/docs']);
+    expect(tester.takeException(), isNull);
+
+    // Malformed shapes -> fallback
+    await tester.pumpWidget(_app(
+      id: 'atoms-malformed',
+      load: (_) async => {
+        'blocks': [
+          {'type': 'badge', 'tone': 'good'},
+          {'type': 'link', 'url': 'http://insecure.example.com', 'text': 'Insecure'},
+          {'type': 'image', 'path': 'assets/local.png', 'caption': 'Non-schema Path'},
+          {'type': 'image', 'url': 'http://insecure.example.com/a.png', 'caption': 'Insecure Image'},
+          {
+            'type': 'images',
+            'title': 'Insecure Only',
+            'images': [
+              {'url': 'http://example.com/remote.jpg', 'caption': 'Insecure'},
+              {'path': 'assets/local.jpg', 'caption': 'Non-schema'},
+            ],
+          },
+          {'type': 'bar', 'label': 'Missing Value', 'max': 100},
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsupported block: badge'), findsOneWidget);
+    expect(find.text('Unsupported block: link — Insecure'), findsOneWidget);
+    expect(find.text('Unsupported block: image — Non-schema Path'), findsOneWidget);
+    expect(find.text('Unsupported block: image — Insecure Image'), findsOneWidget);
+    expect(find.text('Unsupported block: images — Insecure Only'), findsOneWidget);
+    expect(find.text('Unsupported block: bar — Missing Value'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders checklist with state aliases, grouping, metadata, density and static display', (tester) async {
+    await tester.pumpWidget(_app(
+      id: 'checklist-expanded',
+      load: (_) async => {
+        'blocks': [
+          {
+            'type': 'checklist',
+            'title': 'Archive Move',
+            'density': 'expanded',
+            'items': [
+              'Passport',
+              {
+                'text': 'Freeze writes',
+                'group': 'Shards',
+                'state': 'completed',
+                'owner': 'Priya',
+              },
+              {
+                'text': 'Copy 2019',
+                'group': 'Shards',
+                'state': 'in progress',
+                'owner': 'Sam',
+                'note': 'Streaming shard 3',
+              },
+              {
+                'text': 'Verify checksums',
+                'group': 'Shards',
+                'state': 'blocked',
+                'note': 'Waiting on storage',
+              },
+              {
+                'text': 'Drop staging',
+                'group': 'Cleanup',
+                'state': 'skipped',
+              },
+              {
+                'text': 'Notify team',
+                'group': 'Cleanup',
+                'state': 'todo',
+              },
+            ],
+          },
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    expect(find.text('Archive Move'), findsOneWidget);
+    expect(find.text('1 of 6 done, 1 blocked, 1 skipped'), findsOneWidget);
+    expect(find.text('Shards'), findsOneWidget);
+    expect(find.text('Cleanup'), findsOneWidget);
+    expect(find.text('Passport'), findsOneWidget);
+    expect(find.text('Freeze writes'), findsOneWidget);
+    expect(find.text('Copy 2019'), findsOneWidget);
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.text('Sam · Streaming shard 3'), findsOneWidget);
+    expect(find.text('Blocked'), findsOneWidget);
+    expect(find.text('Waiting on storage'), findsOneWidget);
+    expect(find.text('Skipped'), findsOneWidget);
+
+    expect(find.byIcon(Icons.check_box_outline_blank), findsNWidgets(2));
+    expect(find.byIcon(Icons.check_box), findsOneWidget);
+    expect(find.byIcon(Icons.indeterminate_check_box), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
+
+    final expandedPadding = tester.widget<Padding>(
+      find.byKey(const ValueKey('genui_checklist_padding')),
+    );
+    expect(expandedPadding.padding, const EdgeInsets.all(12));
+
+    // Static display: tapping does not toggle state.
+    await tester.tap(find.text('Passport'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 6 done, 1 blocked, 1 skipped'), findsOneWidget);
+
+    // Compact density reduces padding and clamps > maxItems (30).
+    await tester.pumpWidget(_app(
+      id: 'checklist-compact',
+      load: (_) async => {
+        'blocks': [
+          {
+            'type': 'checklist',
+            'title': 'Compact List',
+            'density': 'compact',
+            'items': [
+              {'text': 'Doing work', 'state': 'doing'},
+              {'text': 'Complete item', 'state': 'complete'},
+              for (var i = 2; i < 32; i++) 'Task $i',
+            ],
+          },
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    final compactPadding = tester.widget<Padding>(
+      find.byKey(const ValueKey('genui_checklist_padding')),
+    );
+    expect(compactPadding.padding, const EdgeInsets.all(8));
+    expect(find.byIcon(Icons.indeterminate_check_box), findsOneWidget);
+    expect(find.byIcon(Icons.check_box), findsOneWidget);
+    expect(find.text('Additional items omitted.'), findsOneWidget);
+    expect(find.text('Task 30'), findsNothing);
+
+    // Malformed checklist -> fallback
+    await tester.pumpWidget(_app(
+      id: 'checklist-malformed',
+      load: (_) async => {
+        'blocks': [
+          {'type': 'checklist', 'title': 'Empty List', 'items': []},
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsupported block: checklist — Empty List'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders progress, streak, tiles, upnext, and weather blocks and falls back on malformed shapes', (tester) async {
+    await tester.pumpWidget(_app(
+      id: 'metrics-happy',
+      load: (_) async => {
+        'blocks': [
+          {
+            'type': 'progress',
+            'title': 'Server load',
+            'value': 88,
+            'goal': 100,
+            'unit': '%',
+            'shape': 'gauge',
+            'show_percent': true,
+            'thresholds': [
+              {'at': 60, 'tone': 'good'},
+              {'at': 85, 'tone': 'warn'},
+              {'at': 100, 'tone': 'bad'},
+            ],
+          },
+          {
+            'type': 'progress',
+            'title': 'Sprint work',
+            'value': 60,
+            'goal': 100,
+            'segments': [
+              {'value': 40, 'label': 'Done', 'tone': 'good'},
+              {'value': 20, 'label': 'Review', 'tone': 'warn'},
+            ],
+          },
+          {
+            'type': 'progress',
+            'title': 'Half marathon',
+            'value': 14,
+            'goal': 21.1,
+            'unit': 'km',
+            'steps': [
+              {'label': '10K', 'at': 10},
+              {'label': 'Finish', 'at': 21.1},
+            ],
+          },
+          {
+            'type': 'streak',
+            'count': 5,
+            'label': 'Reading streak',
+            'unit': 'days',
+            'days': [
+              {'label': 'Mon', 'date': '10', 'done': true},
+              {'label': 'Tue', 'date': '11', 'done': false, 'today': true},
+            ],
+          },
+          {
+            'type': 'tiles',
+            'items': [
+              {
+                'title': 'Kyoto',
+                'subtitle': 'Temples and gardens',
+                'icon': 'compass',
+                'image': 'https://images.example.com/kyoto.jpg',
+              },
+              {'label': 'Osaka', 'value': 'Food', 'note': 'Street markets'},
+            ],
+          },
+          {
+            'type': 'upnext',
+            'title': 'Coming up',
+            'items': [
+              {
+                'date': '2026-11-24',
+                'title': 'Flight to Austin',
+                'kind': 'flight',
+                'time': '08:30',
+                'source': 'mail',
+                'state': 'soon',
+                'stateText': 'In 3 days',
+              },
+            ],
+          },
+          {
+            'type': 'weather',
+            'temp': 17.4,
+            'city': 'Pune',
+            'sky': 'Cloudy',
+            'high': 30,
+            'low': 16,
+          },
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    expect(find.text('Server load'), findsOneWidget);
+    expect(find.text('88%'), findsOneWidget);
+    final progressBlocks = find.byKey(const ValueKey('genui_progress_block'));
+    expect(progressBlocks, findsNWidgets(3));
+    expect(
+      find.descendant(of: progressBlocks.first, matching: find.byType(CustomPaint)),
+      findsWidgets,
+    );
+    final gaugePercentText = tester.widget<Text>(find.text('88%'));
+    final activeScheme = Theme.of(tester.element(find.text('88%'))).colorScheme;
+    expect(gaugePercentText.style?.color, activeScheme.error);
+    expect(find.text('Sprint work'), findsOneWidget);
+    expect(find.text('Done 40'), findsOneWidget);
+    expect(find.text('Review 20'), findsOneWidget);
+    expect(find.text('Half marathon'), findsOneWidget);
+    expect(find.text('10K'), findsOneWidget);
+    expect(find.text('Finish'), findsOneWidget);
+    expect(find.text('Reading streak'), findsOneWidget);
+    expect(find.text('5 days'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('genui_streak_block')),
+        matching: find.text('Mon'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('genui_streak_block')),
+        matching: find.text('Tue'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Kyoto'), findsOneWidget);
+    expect(find.text('images.example.com'), findsOneWidget);
+    expect(find.text('External image unavailable offline'), findsOneWidget);
+    expect(find.text('Temples and gardens'), findsOneWidget);
+    expect(find.text('Osaka'), findsOneWidget);
+    expect(find.text('Food · Street markets'), findsOneWidget);
+    expect(find.text('Coming up'), findsOneWidget);
+    expect(find.text('Flight to Austin'), findsOneWidget);
+    expect(find.text('In 3 days'), findsOneWidget);
+    expect(find.text('08:30'), findsOneWidget);
+    expect(find.text('17°'), findsOneWidget);
+    expect(find.text('Cloudy in Pune'), findsOneWidget);
+    expect(find.text('High 30° · 16° tonight'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Malformed shapes -> fallback
+    await tester.pumpWidget(_app(
+      id: 'metrics-malformed',
+      load: (_) async => {
+        'blocks': [
+          {'type': 'progress', 'title': 'Zero Goal', 'value': 5, 'goal': 0},
+          {'type': 'streak', 'label': 'Broken Streak', 'count': 'five'},
+          {'type': 'tiles', 'items': [{'title': 'Only One'}]},
+          {'type': 'upnext', 'title': 'Bad Dates', 'items': [{'date': 'not-a-date', 'title': 'X'}]},
+          {'type': 'weather', 'temp': 'hot', 'place': 'Pune'},
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsupported block: progress — Zero Goal'), findsOneWidget);
+    expect(find.text('Unsupported block: streak — Broken Streak'), findsOneWidget);
+    expect(find.text('Unsupported block: tiles'), findsOneWidget);
+    expect(find.text('Unsupported block: upnext — Bad Dates'), findsOneWidget);
+    expect(find.text('Unsupported block: weather'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders timeline, steps, layers, heatmap, flip, and calendar blocks and falls back on malformed shapes', (tester) async {
+    await tester.pumpWidget(_app(
+      id: 'structured-happy',
+      load: (_) async => {
+        'blocks': [
+          {
+            'type': 'timeline',
+            'title': 'Lisbon Plan',
+            'groups': [
+              {
+                'label': 'Day 1',
+                'items': [
+                  {
+                    'time': '09:00',
+                    'title': 'Belém Tower',
+                    'place': 'Belém',
+                    'note': 'Arrive early',
+                  },
+                  {'time': '12:30', 'title': 'Time Out Market'},
+                ],
+              },
+            ],
+          },
+          {
+            'type': 'steps',
+            'title': 'How Attention Works',
+            'items': [
+              {
+                'title': 'Split tokens',
+                'text': 'Break the sentence into tokens.',
+                'holds': {'embed': ['v1', 'v2']},
+              },
+              {
+                'title': 'Attend',
+                'text': 'Score token pairs.',
+                'tick': 3,
+              },
+            ],
+          },
+          {
+            'type': 'layers',
+            'title': 'Network Stack',
+            'caption': 'Bottom to top',
+            'layers': [
+              {'id': 'link', 'label': 'Link', 'tone': 'grey', 'note': 'Frames'},
+              {'id': 'ip', 'label': 'Internet', 'tone': 'blue', 'note': 'Packets'},
+              {'id': 'app', 'label': 'Application', 'tone': 'green', 'note': 'HTTP'},
+            ],
+          },
+          {
+            'type': 'heatmap',
+            'title': 'Quarterly Returns',
+            'unit': '%',
+            'rows': ['JPM', 'GS'],
+            'cols': ['Q1', 'Q2'],
+            'values': [
+              [4.1, -1.2],
+              [7.5, null],
+            ],
+          },
+          {
+            'type': 'flip',
+            'title': 'Trivia',
+            'cards': [
+              {'front': 'Capital of Japan?', 'back': 'Tokyo'},
+              {'question': 'Largest planet?', 'answer': 'Jupiter'},
+            ],
+          },
+          {
+            'type': 'calendar',
+            'date': '2026-11-14',
+            'title': 'Weekend',
+            'events': [
+              {
+                'title': 'Farmers market',
+                'start': '09:00',
+                'end': '10:00',
+                'place': 'Ballard Ave NW',
+              },
+              {'title': 'Morning run', 'start': '2026-11-14T07:30:00'},
+            ],
+            'week': [
+              {'date': '2026-11-13', 'count': 0},
+              {'date': '2026-11-14', 'count': 2},
+            ],
+          },
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    // Timeline
+    expect(find.text('Lisbon Plan'), findsOneWidget);
+    expect(find.text('Day 1'), findsOneWidget);
+    expect(find.text('09:00'), findsOneWidget);
+    expect(find.text('Belém Tower'), findsOneWidget);
+    expect(find.text('Belém'), findsOneWidget);
+    expect(find.text('Arrive early'), findsOneWidget);
+    // Steps
+    expect(find.text('How Attention Works'), findsOneWidget);
+    expect(find.text('2 steps'), findsOneWidget);
+    expect(find.text('Split tokens'), findsOneWidget);
+    expect(find.text('embed: v1, v2'), findsOneWidget);
+    expect(find.text('Repeats 3 more times'), findsOneWidget);
+    // Layers
+    expect(find.text('Network Stack'), findsOneWidget);
+    expect(find.text('Bottom to top'), findsOneWidget);
+    expect(find.text('1. Link'), findsOneWidget);
+    expect(find.text('2. Internet'), findsOneWidget);
+    expect(find.text('3. Application'), findsOneWidget);
+    // Heatmap
+    expect(find.text('Quarterly Returns'), findsOneWidget);
+    expect(find.text('JPM'), findsOneWidget);
+    expect(find.text('4.1%'), findsOneWidget);
+    expect(find.text('-1.2%'), findsOneWidget);
+    expect(find.text('–'), findsOneWidget);
+    // Flip: front shown with hint; tap toggles locally to back and back to front.
+    expect(find.text('Trivia'), findsOneWidget);
+    expect(find.text('Capital of Japan?'), findsOneWidget);
+    expect(find.text('Tokyo'), findsNothing);
+    expect(find.text('Tap to flip'), findsNWidgets(2));
+    final firstFlipCard = find.byKey(const ValueKey('genui_flip_card_0'));
+    await tester.ensureVisible(firstFlipCard);
+    await tester.tap(firstFlipCard);
+    await tester.pumpAndSettle();
+    expect(find.text('Tokyo'), findsOneWidget);
+    expect(find.text('Tap to flip back'), findsOneWidget);
+    await tester.tap(firstFlipCard);
+    await tester.pumpAndSettle();
+    expect(find.text('Capital of Japan?'), findsOneWidget);
+    expect(find.text('Tokyo'), findsNothing);
+    // Calendar
+    expect(find.text('Weekend'), findsOneWidget);
+    expect(find.text('07:30'), findsOneWidget);
+    expect(find.text('Morning run'), findsOneWidget);
+    expect(find.text('09:00–10:00'), findsOneWidget);
+    expect(find.text('Farmers market'), findsOneWidget);
+    expect(find.text('Ballard Ave NW'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Malformed shapes -> fallback
+    await tester.pumpWidget(_app(
+      id: 'structured-malformed',
+      load: (_) async => {
+        'blocks': [
+          {'type': 'timeline', 'title': 'Empty Timeline', 'groups': []},
+          {'type': 'steps', 'title': 'One Step', 'items': [{'title': 'Only'}]},
+          {'type': 'layers', 'title': 'One Layer', 'layers': [{'label': 'Solo'}]},
+          {
+            'type': 'heatmap',
+            'title': 'No Numbers',
+            'rows': ['A'],
+            'cols': ['X'],
+            'values': [[null]],
+          },
+          {
+            'type': 'flip',
+            'title': 'Broken Cards',
+            'cards': [{'front': 'Only front'}],
+          },
+          {'type': 'calendar', 'title': 'Bad Date', 'date': '2026-02-30'},
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsupported block: timeline — Empty Timeline'), findsOneWidget);
+    expect(find.text('Unsupported block: steps — One Step'), findsOneWidget);
+    expect(find.text('Unsupported block: layers — One Layer'), findsOneWidget);
+    expect(find.text('Unsupported block: heatmap — No Numbers'), findsOneWidget);
+    expect(find.text('Unsupported block: flip — Broken Cards'), findsOneWidget);
+    expect(find.text('Unsupported block: calendar — Bad Date'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders flow with groups, holds chips and notes', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'flow', 'title': 'How it works', 'direction': 'right',
+       'nodes': [
+         {'id': 'a', 'label': 'Start', 'note': 'Begin here'},
+         {'id': 'b', 'label': 'Middle', 'holds': ['The', {'text': 'it', 'tone': 'accent'}]},
+         {'id': 'c', 'label': 'End'},
+       ],
+       'groups': [
+         {'label': 'Repeat', 'nodes': ['b', 'c'], 'count': 3},
+         {'label': 'InvalidGap', 'nodes': ['a', 'c'], 'count': 2},
+         {'label': 'HugeCount', 'nodes': ['a'], 'count': 999},
+       ]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('genui_flow_block')), findsOneWidget);
+    expect(find.text('How it works'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.text('Begin here'), findsOneWidget);
+    expect(find.text('The'), findsOneWidget);
+    expect(find.text('it'), findsOneWidget);
+    final plainChipBg = (tester
+            .widget<Container>(find.ancestor(of: find.text('The'), matching: find.byType(Container)).first)
+            .decoration as BoxDecoration)
+        .color;
+    final accentChipBg = (tester
+            .widget<Container>(find.ancestor(of: find.text('it'), matching: find.byType(Container)).first)
+            .decoration as BoxDecoration)
+        .color;
+    expect(accentChipBg, isNot(plainChipBg));
+    expect(find.text('Group: Repeat (repeated 3 times)'), findsOneWidget);
+    expect(find.textContaining('InvalidGap'), findsNothing);
+    expect(find.text('Group: HugeCount'), findsOneWidget);
+    expect(find.textContaining('999'), findsNothing);
+    expect(find.byIcon(Icons.arrow_forward), findsNWidgets(2));
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('flow with too few nodes falls back', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'flow', 'title': 'Bad flow', 'nodes': [{'id': 'a', 'label': 'Only'}]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: flow — Bad flow'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders calculator initial values, computed outputs, and guards hostile formulas/sliders', (tester) async {
+    final deepFormula = '${'(' * 40}1${')' * 40}';
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'calculator', 'title': 'Calc',
+       'inputs': [
+         {'id': 'p', 'label': 'Price', 'min': 0, 'max': 500, 'value': 200},
+         {'id': 'q', 'label': 'Qty', 'min': 0, 'max': 10, 'value': 3},
+       ],
+       'outputs': [
+         {'label': 'Total', 'formula': 'p * q'},
+         {'label': 'Bad', 'formula': 'emi(p, q)'},
+         {'label': 'TooDeep', 'formula': deepFormula},
+       ]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('genui_calculator_block')), findsOneWidget);
+    expect(find.text('Calc'), findsOneWidget);
+    expect(find.text('200'), findsOneWidget);
+    expect(find.text('Total: 600'), findsOneWidget);
+    expect(find.text('Bad: –'), findsOneWidget);
+    expect(find.text('TooDeep: –'), findsOneWidget);
+    expect(tester.widget<Slider>(find.byType(Slider).first).onChanged, isNull);
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    // Hostile slider bounds, schema min>defaultMax, helper id, and duplicate id fall back cleanly.
+    await tester.pumpWidget(_app(id: 'calc-hostile', load: (_) async => {'blocks': [
+      {'type': 'calculator', 'title': 'OverflowMax', 'inputs': [{'id': 'x', 'value': 1e308}]},
+      {'type': 'calculator', 'title': 'OverflowSpan', 'inputs': [{'id': 'x', 'min': -1e308, 'max': 1e308, 'value': 1e308}]},
+      {'type': 'calculator', 'title': 'MinAboveDefaultMax', 'inputs': [{'id': 'x', 'min': 200}]},
+      {'type': 'calculator', 'title': 'HelperId', 'inputs': [{'id': 'emi', 'value': 10}]},
+      {'type': 'calculator', 'title': 'DupId', 'inputs': [{'id': 'x', 'value': 10}, {'id': 'x', 'value': 20}]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: calculator — OverflowMax'), findsOneWidget);
+    expect(find.text('Unsupported block: calculator — OverflowSpan'), findsOneWidget);
+    expect(find.text('Unsupported block: calculator — MinAboveDefaultMax'), findsOneWidget);
+    expect(find.text('Unsupported block: calculator — HelperId'), findsOneWidget);
+    expect(find.text('Unsupported block: calculator — DupId'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('calculator without inputs falls back', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'calculator', 'title': 'Bad calc', 'inputs': []},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: calculator — Bad calc'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders simulate start-to-end scenario with disabled sliders and schema guards', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'simulate', 'title': 'Savings',
+       't': {'name': 'years', 'to': 30, 'step': 1, 'unit': 'years'},
+       'values': {'P': 1000},
+       'inputs': [{'name': 'rate', 'label': 'Rate', 'min': 0, 'max': 20, 'value': 10, 'unit': '%'}],
+       'view': {'kind': 'dots', 'piles': [{'name': 'Simple', 'formula': 'P * (1 + rate * years / 100)'}]}},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('genui_simulate_block')), findsOneWidget);
+    expect(find.text('Savings'), findsOneWidget);
+    expect(find.text('Time: years 0 to 30 years'), findsOneWidget);
+    expect(find.text('10%'), findsOneWidget);
+    expect(find.text('Simple: 1,000 → 4,000'), findsOneWidget);
+    expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('simulate without valid time or exceeding schema caps falls back', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'simulate', 'title': 'Bad sim', 't': {'name': 'years', 'to': 0},
+       'view': {'piles': [{'name': 'X', 'formula': 'years'}]}},
+      {'type': 'simulate', 'title': 'TooManySteps', 't': {'name': 'years', 'to': 5000, 'step': 1},
+       'view': {'piles': [{'name': 'X', 'formula': 'years'}]}},
+      {'type': 'simulate', 'title': 'TooManyValues', 't': {'name': 'years', 'to': 10},
+       'values': {for (var i = 0; i < 9; i++) 'v$i': i},
+       'view': {'piles': [{'name': 'X', 'formula': 'years'}]}},
+      {'type': 'simulate', 'title': 'DupName', 't': {'name': 'years', 'to': 10},
+       'values': {'P': 10},
+       'inputs': [{'name': 'P', 'min': 0, 'max': 20, 'value': 5}],
+       'view': {'piles': [{'name': 'X', 'formula': 'P'}]}},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: simulate — Bad sim'), findsOneWidget);
+    expect(find.text('Unsupported block: simulate — TooManySteps'), findsOneWidget);
+    expect(find.text('Unsupported block: simulate — TooManyValues'), findsOneWidget);
+    expect(find.text('Unsupported block: simulate — DupName'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders form read-only with checkbox/radio/text/slider and disabled submit', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'form', 'title': 'Trip form', 'fields': [
+        {'id': 'where', 'kind': 'select', 'label': 'Where', 'value': 'Hills',
+         'options': [{'value': 'Hills', 'label': 'Hills'}, {'value': 'Beach', 'label': 'Beach'}]},
+        {'id': 'stay', 'kind': 'radio', 'label': 'Stay',
+         'options': ['Hotel', 'Cabin']},
+        {'id': 'extras', 'kind': 'checkbox', 'label': 'Extras', 'value': ['food', 'tours'],
+         'options': [{'value': 'food', 'label': 'Food'}, {'value': 'tours', 'label': 'Tours'}]},
+        {'id': 'pace', 'kind': 'slider', 'label': 'Pace', 'min': 0, 'max': 10, 'value': 4},
+        {'id': 'notes', 'kind': 'text', 'label': 'Notes', 'value': 'Hello'},
+      ]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('genui_form_block')), findsOneWidget);
+    expect(find.text('Trip form'), findsOneWidget);
+    expect(find.text('Where: Hills'), findsOneWidget);
+    expect(find.text('Options: Hills / Beach'), findsOneWidget);
+    expect(find.text('Stay: –'), findsOneWidget);
+    expect(find.text('Extras: Food, Tours'), findsOneWidget);
+    expect(find.text('Hello'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNull);
+    expect(find.text('Send'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('form with unknown kind, reserved/duplicate ids, or empty options falls back', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'form', 'title': 'Bad form', 'fields': [{'id': 'a', 'kind': 'date', 'label': 'When'}]},
+      {'type': 'form', 'title': 'ReservedId', 'fields': [{'id': '__proto__', 'kind': 'text'}]},
+      {'type': 'form', 'title': 'DupFieldId', 'fields': [{'id': 'a', 'kind': 'text'}, {'id': 'a', 'kind': 'text'}]},
+      {'type': 'form', 'title': 'EmptyOpts', 'fields': [{'id': 'a', 'kind': 'select', 'options': [{}]}]},
+      {'type': 'form', 'title': 'FormSliderDefaultMax', 'fields': [{'id': 'a', 'kind': 'slider', 'min': 120, 'value': 150}]},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: form — Bad form'), findsOneWidget);
+    expect(find.text('Unsupported block: form — ReservedId'), findsOneWidget);
+    expect(find.text('Unsupported block: form — DupFieldId'), findsOneWidget);
+    expect(find.text('Unsupported block: form — EmptyOpts'), findsOneWidget);
+    expect(find.text('Unsupported block: form — FormSliderDefaultMax'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('include caches loads across rebuilds, breaks cycles, and propagates unsupported fallback', (tester) async {
+    var includedLoads = 0;
+    Future<Map<String, dynamic>> load(String id) async {
+      if (id == '7f3a09bc') {
+        includedLoads++;
+        return {
+          'blocks': [
+            {'type': 'heading', 'text': 'Embedded heading'},
+            {'type': 'include', 'id': '7f3a09bc'},
+            {'type': 'mystery', 'title': 'Nested unknown'},
+          ],
+        };
+      }
+      return {
+        'blocks': [
+          {'type': 'include', 'id': '7f3a09bc'},
+          {'type': 'flip', 'cards': [{'front': 'Q1', 'back': 'A1'}]},
+        ],
+      };
+    }
+
+    await tester.pumpWidget(_app(id: 'root', load: load));
+    await tester.pumpAndSettle();
+    expect(find.text('Embedded heading'), findsOneWidget);
+    expect(find.text('Embedded board: 7f3a09bc'), findsOneWidget);
+    expect(find.text('Unsupported block: mystery — Nested unknown'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(includedLoads, 1);
+
+    // Unrelated parent rebuild via tapping a sibling or triggering fallback error does not reload include.
+    await tester.tap(find.text('Load plain-text fallback'));
+    await tester.pumpAndSettle();
+    expect(includedLoads, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('include with malformed or numeric id falls back', (tester) async {
+    await tester.pumpWidget(_app(load: (_) async => {'blocks': [
+      {'type': 'include', 'id': 'nope'},
+      {'type': 'include', 'id': 12345678},
+    ]}));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: include'), findsNWidgets(2));
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('covers edge cases for progress null/single-step, heatmap alignment/overflow, calendar omission, steps/flip remote images, and streak unit', (tester) async {
+    await tester.pumpWidget(_app(
+      id: 'edge-cases',
+      load: (_) async => {
+        'blocks': [
+          {
+            'type': 'progress',
+            'title': 'Unknown Reading',
+            'value': null,
+            'goal': 100,
+            'show_percent': true,
+          },
+          {
+            'type': 'progress',
+            'title': 'Percent Line',
+            'value': 45,
+            'goal': 100,
+            'unit': '%',
+            'show_percent': true,
+          },
+          {
+            'type': 'progress',
+            'title': 'One Step',
+            'value': 25,
+            'goal': 100,
+            'steps': [{'label': 'Start', 'at': 10}],
+          },
+          {
+            'type': 'streak',
+            'count': 1,
+            'unit': 's',
+          },
+          {
+            'type': 'heatmap',
+            'title': 'Aligned Grid',
+            'rows': ['', 'Alpha'],
+            'cols': ['', 'Col1'],
+            'values': [
+              [999, 888],
+              [777, 1e20],
+            ],
+          },
+          {
+            'type': 'steps',
+            'title': 'With Image',
+            'items': [
+              {'title': 'Step One', 'image': 'https://www.step.example.com/1.png'},
+              {'title': 'Step Two'},
+            ],
+          },
+          {
+            'type': 'flip',
+            'title': 'Photo Card',
+            'cards': [
+              {'front': 'Landmark?', 'back': 'Fushimi Inari', 'image': 'https://flip.example.org/shrine.jpg'},
+            ],
+          },
+          {
+            'type': 'calendar',
+            'date': '2026-11-14',
+            'events': [
+              for (var i = 0; i < 14; i++)
+                {'title': 'Ev $i', 'start': '${(8 + i).toString().padLeft(2, '0')}:00'},
+            ],
+          },
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load plain-text fallback'), findsNothing);
+    // Progress: null reading must not show 0%, percent line must not duplicate 45%
+    expect(find.text('0%'), findsNothing);
+    expect(find.text('45% / 100%'), findsOneWidget);
+    expect(find.text('45%'), findsNothing);
+    // Streak: 1-char unit 's' preserved
+    expect(find.text('1 s'), findsOneWidget);
+    // Heatmap: blank row/col skipped without shifting Alpha -> 999/888; 1e20 formatted safely
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Col1'), findsOneWidget);
+    expect(find.text('1e+20'), findsOneWidget);
+    expect(find.text('999'), findsNothing);
+    expect(find.text('888'), findsNothing);
+    expect(find.text('777'), findsNothing);
+    // Steps & flip remote image placeholder
+    expect(find.text('step.example.com'), findsOneWidget);
+    final flipCard = find.byKey(const ValueKey('genui_flip_card_0'));
+    await tester.ensureVisible(flipCard);
+    await tester.tap(flipCard);
+    await tester.pumpAndSettle();
+    expect(find.text('flip.example.org'), findsOneWidget);
+    // Calendar omission notice for >12 events
+    expect(find.text('Additional items omitted.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Heatmap with only null in first 12 rows and a number in row 13 falls back.
+    await tester.pumpWidget(_app(
+      id: 'heatmap-row13',
+      load: (_) async => {
+        'blocks': [
+          {
+            'type': 'heatmap',
+            'title': 'Row 13 Only',
+            'rows': [for (var i = 0; i < 13; i++) 'R$i'],
+            'cols': ['C0'],
+            'values': [
+              for (var i = 0; i < 12; i++) [null],
+              [42],
+            ],
+          },
+        ],
+      },
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsupported block: heatmap — Row 13 Only'), findsOneWidget);
+    expect(find.text('Load plain-text fallback'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
