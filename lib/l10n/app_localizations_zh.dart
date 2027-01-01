@@ -22344,6 +22344,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => '使用模型';
+
+  @override
+  String get ng_copied_with_boards => '已连同看板复制';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -44686,6 +44689,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_custom_model_use => '使用模型';
+
+  @override
+  String get ng_copied_with_boards => '已连同看板复制';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -67041,4 +67047,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_custom_model_use => '使用模型';
+
+  @override
+  String get ng_copied_with_boards => '已連同看板複製';
 }

@@ -10531,5 +10531,6 @@
   "ng_custom_model_hint": "Use um ID de modelo que não aparece na lista.",
   "ng_custom_model_provider": "Provedor",
   "ng_custom_model_id": "ID do modelo",
-  "ng_custom_model_use": "Usar modelo"
+  "ng_custom_model_use": "Usar modelo",
+  "ng_copied_with_boards": "Copiado com quadros"
 }

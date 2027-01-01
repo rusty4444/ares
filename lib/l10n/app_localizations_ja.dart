@@ -22849,4 +22849,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => 'このモデルを使う';
+
+  @override
+  String get ng_copied_with_boards => 'ボードを含めてコピーしました';
 }

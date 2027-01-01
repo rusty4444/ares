@@ -23936,4 +23936,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => 'Utiliser le modèle';
+
+  @override
+  String get ng_copied_with_boards => 'Copié avec les tableaux';
 }

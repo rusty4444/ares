@@ -23819,4 +23819,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => 'Użyj modelu';
+
+  @override
+  String get ng_copied_with_boards => 'Skopiowano z tablicami';
 }

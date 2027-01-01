@@ -17274,5 +17274,6 @@
   "ng_custom_model_hint": "Użyj identyfikatora modelu, którego nie ma na liście.",
   "ng_custom_model_provider": "Dostawca",
   "ng_custom_model_id": "Identyfikator modelu",
-  "ng_custom_model_use": "Użyj modelu"
+  "ng_custom_model_use": "Użyj modelu",
+  "ng_copied_with_boards": "Skopiowano z tablicami"
 }

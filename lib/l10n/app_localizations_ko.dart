@@ -22857,4 +22857,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => '모델 사용';
+
+  @override
+  String get ng_copied_with_boards => '보드 포함 복사됨';
 }

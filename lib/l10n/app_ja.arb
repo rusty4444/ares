@@ -10531,5 +10531,6 @@
   "ng_custom_model_hint": "一覧にないモデル ID を使います。",
   "ng_custom_model_provider": "プロバイダー",
   "ng_custom_model_id": "モデル ID",
-  "ng_custom_model_use": "このモデルを使う"
+  "ng_custom_model_use": "このモデルを使う",
+  "ng_copied_with_boards": "ボードを含めてコピーしました"
 }

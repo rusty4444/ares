@@ -29,6 +29,7 @@ import '../../core/agent_browser/agent_browser_platform.dart';
 import '../../core/parked_automotive.dart';
 import '../../core/models/attachment_draft.dart';
 import '../../core/preview/chat_preview.dart';
+import '../../core/render/board_copy_expansion.dart';
 import '../../core/render/render_scope.dart';
 import '../../core/capabilities/capability_admin.dart';
 import '../../core/render/catalog_install.dart';
@@ -380,6 +381,8 @@ class _NgChatViewState extends State<NgChatView>
       _withGenuiDashboard(
         (client, check) => client.readGenUiBoard(id, check: check),
       );
+
+  final _copyGate = CopyGate();
 
   Future<String> _readGenuiMarkdown(String id) => _withGenuiDashboard(
     (client, check) => client.readGenUiBoardMarkdown(id, check: check),
@@ -5401,6 +5404,7 @@ class _NgChatViewState extends State<NgChatView>
       readHtml: _readWidgetHtml,
       readBoard: _readGenuiBoard,
       readBoardMarkdown: _readGenuiMarkdown,
+      copyGate: _copyGate,
       onIntent: _deliverWidgetIntent,
       isAgentMention: _isAgentMention,
       onAgentMention: _openAgentMention,
@@ -6511,6 +6515,7 @@ class _AssistantBlock extends StatefulWidget {
     this.readHtml,
     this.readBoard,
     this.readBoardMarkdown,
+    this.copyGate,
     this.onIntent,
     this.onRetry,
     this.onShowAllAssistant,
@@ -6538,6 +6543,7 @@ class _AssistantBlock extends StatefulWidget {
   final WidgetHtmlReader? readHtml;
   final GenuiBoardReader? readBoard;
   final GenuiMarkdownReader? readBoardMarkdown;
+  final CopyGate? copyGate;
   final Future<void> Function(String prompt)? onIntent;
   final NgAssistantItem item;
   final void Function(String sessionId, {String? title})? onOpenSessionId;
@@ -6562,6 +6568,44 @@ class _AssistantBlock extends StatefulWidget {
 
 class _AssistantBlockState extends State<_AssistantBlock> {
   final _previewOwner = GlobalKey<InlineMediaPreviewOwner>();
+  final _localCopyGate = CopyGate();
+  int _copySeq = 0;
+  bool _copying = false;
+
+  CopyGate get _copyGate => widget.copyGate ?? _localCopyGate;
+
+  Future<void> _copyReply(BuildContext context, String raw) async {
+    final localSeq = ++_copySeq;
+    final gateSeq = _copyGate.begin();
+    setState(() => _copying = true);
+    try {
+      final readBoardMarkdown = widget.readBoardMarkdown;
+      final expanded = readBoardMarkdown == null
+          ? raw
+          : await expandBoardTags(raw, readBoardMarkdown);
+      if (!mounted ||
+          !context.mounted ||
+          localSeq != _copySeq ||
+          !_copyGate.isCurrent(gateSeq)) {
+        return;
+      }
+      await Clipboard.setData(ClipboardData(text: expanded));
+      if (!mounted ||
+          !context.mounted ||
+          localSeq != _copySeq ||
+          !_copyGate.isCurrent(gateSeq)) {
+        return;
+      }
+      ngToast(
+        context,
+        expanded != raw ? ngL.ng_copied_with_boards : ngL.ng_copied,
+      );
+    } finally {
+      if (mounted && localSeq == _copySeq && _copying) {
+        setState(() => _copying = false);
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -7043,14 +7087,14 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                     _ActionIcon(
                       icon: Icons.copy_rounded,
                       tooltip: ngL.ng_copy,
-                      onTap: () {
-                        Clipboard.setData(
-                          ClipboardData(
-                            text: bubbles?.lastMessage ?? item.text,
-                          ),
-                        );
-                        ngToast(context, ngL.ng_copied);
-                      },
+                      onTap: _copying
+                          ? null
+                          : () => unawaited(
+                              _copyReply(
+                                context,
+                                bubbles?.lastMessage ?? item.text,
+                              ),
+                            ),
                     ),
                     if (!isParkedAutomotive && reading) ...[
                       if (widget.readAloud.canPause)
@@ -7177,7 +7221,7 @@ class _ActionIcon extends StatelessWidget {
   });
   final IconData icon;
   final String tooltip;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   /// Kept for callers; every action icon now has a 48 dp target (#541).
   final bool fullTarget;

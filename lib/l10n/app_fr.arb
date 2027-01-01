@@ -10531,5 +10531,6 @@
   "ng_custom_model_hint": "Utilisez un identifiant de modèle absent de la liste.",
   "ng_custom_model_provider": "Fournisseur",
   "ng_custom_model_id": "Identifiant du modèle",
-  "ng_custom_model_use": "Utiliser le modèle"
+  "ng_custom_model_use": "Utiliser le modèle",
+  "ng_copied_with_boards": "Copié avec les tableaux"
 }

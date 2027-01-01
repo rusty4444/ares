@@ -10647,5 +10647,6 @@
   "ng_custom_model_hint": "Укажіть ID моделі, якої немає у списку.",
   "ng_custom_model_provider": "Провайдер",
   "ng_custom_model_id": "ID моделі",
-  "ng_custom_model_use": "Використати модель"
+  "ng_custom_model_use": "Використати модель",
+  "ng_copied_with_boards": "Скопійовано з дошками"
 }

@@ -23854,6 +23854,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => 'Utilizar modelo';
+
+  @override
+  String get ng_copied_with_boards => 'Copiado com quadros';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -47675,4 +47678,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_custom_model_use => 'Usar modelo';
+
+  @override
+  String get ng_copied_with_boards => 'Copiado com quadros';
 }

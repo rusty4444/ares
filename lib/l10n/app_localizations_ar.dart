@@ -23502,4 +23502,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => 'استخدام النموذج';
+
+  @override
+  String get ng_copied_with_boards => 'نُسخ مع اللوحات';
 }

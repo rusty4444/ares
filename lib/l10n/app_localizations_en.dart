@@ -23521,4 +23521,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => 'Use model';
+
+  @override
+  String get ng_copied_with_boards => 'Copied with boards';
 }

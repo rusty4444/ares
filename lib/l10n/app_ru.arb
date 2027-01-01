@@ -10531,5 +10531,6 @@
   "ng_custom_model_hint": "Укажите ID модели, которой нет в списке.",
   "ng_custom_model_provider": "Провайдер",
   "ng_custom_model_id": "ID модели",
-  "ng_custom_model_use": "Использовать модель"
+  "ng_custom_model_use": "Использовать модель",
+  "ng_copied_with_boards": "Скопировано с досками"
 }

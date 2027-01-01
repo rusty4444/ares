@@ -23785,4 +23785,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ng_custom_model_use => 'Використати модель';
+
+  @override
+  String get ng_copied_with_boards => 'Скопійовано з дошками';
 }
