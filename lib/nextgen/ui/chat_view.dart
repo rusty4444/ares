@@ -699,6 +699,9 @@ class _NgChatViewState extends State<NgChatView>
   late final VoiceComposerController _voiceComposer;
   bool _voiceComposerBound = false;
   bool _startingDictation = false;
+  // Set when dictation was started by a wake-word hit: the final transcript
+  // is sent automatically instead of waiting for the user to press send.
+  bool _wakeAutoSendPending = false;
   bool _wasDictating = false;
   bool _streamingDictation = false;
   int _dictationIntent = 0;
@@ -867,6 +870,7 @@ class _NgChatViewState extends State<NgChatView>
   void _startWakeVoice() {
     if (!mounted) return;
     if (_liveEngine?.active == true) return;
+    _wakeAutoSendPending = true;
     // A view that has only just mounted does not know the host's voice mode
     // yet; the conversation start reads it first and then picks the engine.
     if (!_voiceMode.hasStatus || _voiceMode.effectiveMode == 'gpt-live') {
@@ -876,6 +880,21 @@ class _NgChatViewState extends State<NgChatView>
     if (!_listening) {
       unawaited(_toggleDictation());
     }
+  }
+
+  /// Wake auto-send: a wake-word dictation sends its final transcript through
+  /// the normal composer send path instead of waiting for the user to press
+  /// send. Manual dictation never sets the flag, so the edit-first behaviour
+  /// is preserved everywhere else.
+  void _handleWakeFinalTranscript(String transcript) {
+    if (!_wakeAutoSendPending) return;
+    _wakeAutoSendPending = false;
+    // The controller inserts the final transcript synchronously right after
+    // this callback returns; one microtask later the text is in place and
+    // dictation has finished, so the ordinary send path can go.
+    Future.microtask(() {
+      if (mounted) unawaited(_send());
+    });
   }
 
   List<SessionMentionCandidate> _sessionMentionCandidates() {
@@ -931,6 +950,7 @@ class _NgChatViewState extends State<NgChatView>
               setState(() => _streamingDictation = active);
             },
           ),
+      onFinalTranscript: _handleWakeFinalTranscript,
     )..addListener(_onVoiceComposerChanged);
     _voiceComposerBound = true;
     _input.addListener(_onDraftEdit);
@@ -1399,6 +1419,7 @@ class _NgChatViewState extends State<NgChatView>
           status: fresh,
         );
         if (started && mounted) {
+          _wakeAutoSendPending = false;
           _syncWakeVoicePause();
           setState(() {});
           return;
@@ -3461,6 +3482,8 @@ class _NgChatViewState extends State<NgChatView>
   Future<void> _toggleDictation() async {
     if (isParkedAutomotive) return;
     if (_voiceComposer.listening) {
+      // Stopping by hand cancels the wake auto-send intent.
+      _wakeAutoSendPending = false;
       await _voiceComposer.stop();
       return;
     }
@@ -5934,8 +5957,10 @@ class _NgChatViewState extends State<NgChatView>
                                           ? c.accent
                                           : c.text2,
                                     ),
-                                    onPressed: () =>
-                                        unawaited(_startVoiceConversation()),
+                                    onPressed: () {
+                                      _wakeAutoSendPending = false;
+                                      unawaited(_startVoiceConversation());
+                                    },
                                   ),
                                 ),
                               if (chat.running && !hasText && !hasDrafts)
