@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../services/config_backup.dart';
 import '../services/config_backup_service.dart';
@@ -18,6 +19,22 @@ class ImportChoice {
   final ConfigImportMode mode;
 
   const ImportChoice({required this.passphrase, required this.mode});
+}
+
+/// Maps a [PassphraseWeakness] to the user-facing message.
+String? passphraseWeaknessMessage(BuildContext context, String passphrase) {
+  switch (PassphrasePolicy.weaknessOf(passphrase)) {
+    case null:
+      return null;
+    case PassphraseWeakness.weakStructure:
+      return context.l10n.passphrase_needs_four_words_or_16;
+    case PassphraseWeakness.common:
+      return context.l10n.passphrase_too_common;
+    case PassphraseWeakness.repeated:
+      return context.l10n.passphrase_repeated_characters;
+    case PassphraseWeakness.tooLong:
+      return context.l10n.passphrase_too_long;
+  }
 }
 
 /// Asks for a passphrase to protect an export, requiring confirmation so a
@@ -48,14 +65,19 @@ class _ExportPassphraseSheetState extends State<ExportPassphraseSheet> {
       setState(() => _error = context.l10n.enter_a_passphrase);
       return;
     }
-    if (value.length < 8) {
-      setState(() => _error = context.l10n.use_at_least_8_characters);
+    final weakness = passphraseWeaknessMessage(context, value);
+    if (weakness != null) {
+      setState(() => _error = weakness);
       return;
     }
     if (value != _confirm.text) {
       setState(() => _error = context.l10n.the_two_passphrases_do_not_match);
       return;
     }
+    // Drop the plaintext from the controllers before handing the value back;
+    // the sheet's state dies here but the buffers would otherwise linger.
+    _passphrase.clear();
+    _confirm.clear();
     Navigator.of(context).pop(ExportPassphraseChoice(value));
   }
 
@@ -68,76 +90,95 @@ class _ExportPassphraseSheetState extends State<ExportPassphraseSheet> {
         top: 20,
         bottom: MediaQuery.of(context).viewInsets.bottom + 20,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.l10n.protect_this_backup,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            context
-                .l10n
-                .the_file_contains_your_api_keys_and_dashboard_password_so,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('export_passphrase_field'),
-            controller: _passphrase,
-            obscureText: _obscure,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: context.l10n.passphrase,
-              border: const OutlineInputBorder(),
-              suffixIcon: IconButton(
-                icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
-                onPressed: () => setState(() => _obscure = !_obscure),
-                tooltip: _obscure
-                    ? context.l10n.show_passphrase
-                    : context.l10n.hide_passphrase,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('export_passphrase_confirm_field'),
-            controller: _confirm,
-            obscureText: _obscure,
-            decoration: InputDecoration(
-              labelText: context.l10n.confirm_passphrase,
-              border: OutlineInputBorder(),
-            ),
-            onSubmitted: (_) => _submit(),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              context.l10n.protect_this_backup,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-          ],
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(context.l10n.cancel),
+            const SizedBox(height: 8),
+            Text(
+              context
+                  .l10n
+                  .the_file_contains_your_api_keys_and_dashboard_password_so,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
-              const Spacer(),
-              FilledButton.icon(
-                key: const Key('export_confirm_button'),
-                onPressed: _submit,
-                icon: const Icon(Icons.lock),
-                label: Text(context.l10n.export_label),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              key: const Key('export_passphrase_field'),
+              controller: _passphrase,
+              obscureText: _obscure,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: context.l10n.passphrase,
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscure ? Icons.visibility : Icons.visibility_off,
+                  ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                  tooltip: _obscure
+                      ? context.l10n.show_passphrase
+                      : context.l10n.hide_passphrase,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            if (_error == null) ...[
+              // State the requirements up front instead of only after a
+              // failed submit; hidden while an error shows so the same
+              // sentence is not printed twice.
+              Text(
+                context.l10n.passphrase_needs_four_words_or_16,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 2),
+            ],
+            Text(
+              context.l10n.passphrase_format_examples,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('export_passphrase_confirm_field'),
+              controller: _confirm,
+              obscureText: _obscure,
+              decoration: InputDecoration(
+                labelText: context.l10n.confirm_passphrase,
+                border: OutlineInputBorder(),
+              ),
+              onSubmitted: (_) => _submit(),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
-          ),
-        ],
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(context.l10n.cancel),
+                ),
+                const Spacer(),
+                FilledButton.icon(
+                  key: const Key('export_confirm_button'),
+                  onPressed: _submit,
+                  icon: const Icon(Icons.lock),
+                  label: Text(context.l10n.export_label),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -170,9 +211,9 @@ class _ImportOptionsSheetState extends State<ImportOptionsSheet> {
       );
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(ImportChoice(passphrase: _passphrase.text, mode: _mode));
+    final choice = ImportChoice(passphrase: _passphrase.text, mode: _mode);
+    _passphrase.clear();
+    Navigator.of(context).pop(choice);
   }
 
   @override
@@ -270,6 +311,155 @@ class _ImportOptionsSheetState extends State<ImportOptionsSheet> {
   }
 }
 
+/// Shows what a decrypted backup would do — which hosts are added or updated,
+/// which existing connections replace mode deletes — and only returns true
+/// once the user explicitly confirms applying it. An imported file is
+/// untrusted input; nothing is written before this gate.
+class ImportPreviewSheet extends StatelessWidget {
+  final ConfigImportPlan plan;
+
+  const ImportPreviewSheet({required this.plan, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final preview = plan.preview;
+    final theme = Theme.of(context);
+    final created = DateFormat.yMMMd().format(preview.createdAt.toLocal());
+    return SafeArea(
+      child: Padding(
+        key: const Key('import_preview_sheet'),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.l10n.review_backup_title,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              context.l10n.backup_created_on_by(created, preview.appVersion),
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 12),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final entry in preview.entries)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
+                          Icon(
+                            entry.isNew ? Icons.add_circle_outline : Icons.sync,
+                            size: 18,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  entry.label,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                                Text(
+                                  '${entry.host}:${entry.port}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          _Tag(
+                            label: entry.isNew
+                                ? context.l10n.new_connection_tag
+                                : context.l10n.updates_existing_tag,
+                          ),
+                          if (entry.hasSecrets)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4),
+                              child: Icon(
+                                Icons.key,
+                                size: 16,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (preview.removedConnectionLabels.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                context.l10n.will_remove_connections(
+                  preview.removedConnectionLabels.join(', '),
+                ),
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              [
+                context.l10n.settings_count(preview.preferencesCount),
+                if (preview.certificatesCount > 0)
+                  context.l10n.certificates_count(preview.certificatesCount),
+              ].join(' · '),
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                TextButton(
+                  key: const Key('import_preview_cancel_button'),
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: Text(context.l10n.cancel),
+                ),
+                const Spacer(),
+                FilledButton.icon(
+                  key: const Key('import_apply_button'),
+                  onPressed: () => Navigator.of(context).pop(true),
+                  icon: const Icon(Icons.restore),
+                  label: Text(context.l10n.restore),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  final String label;
+
+  const _Tag({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: scheme.secondaryContainer,
+      ),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 11, color: scheme.onSecondaryContainer),
+      ),
+    );
+  }
+}
+
 /// Settings card that exports the current configuration to an encrypted file
 /// and restores it on another device.
 class ConfigBackupCard extends StatefulWidget {
@@ -285,19 +475,25 @@ class ConfigBackupCard extends StatefulWidget {
   /// Reads a backup file chosen by the user. Returns null if cancelled.
   final Future<String?> Function() onPickBackupFile;
 
-  /// Applies a decrypted backup.
-  final Future<ConfigImportResult> Function(
+  /// Decrypts a backup and computes what applying it would do. Nothing is
+  /// written yet — the result is shown in a preview the user must confirm.
+  final Future<ConfigImportPlan> Function(
     String contents,
     String passphrase,
     ConfigImportMode mode,
   )
-  onImport;
+  onPlanImport;
+
+  /// Applies a plan the user confirmed in the preview.
+  final Future<ConfigImportResult> Function(ConfigImportPlan plan)
+  onApplyImport;
 
   const ConfigBackupCard({
     required this.onExport,
     required this.onDeliverExport,
     required this.onPickBackupFile,
-    required this.onImport,
+    required this.onPlanImport,
+    required this.onApplyImport,
     super.key,
   });
 
@@ -364,12 +560,47 @@ class _ConfigBackupCardState extends State<ConfigBackupCard> {
       _status = null;
       _error = null;
     });
+    final ConfigImportPlan plan;
     try {
-      final result = await widget.onImport(
+      plan = await widget.onPlanImport(
         contents,
         choice.passphrase,
         choice.mode,
       );
+    } on ConfigBackupException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = error.message;
+      });
+      return;
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = context.l10n.the_backup_could_not_be_restored;
+      });
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+
+    // The file is untrusted input: show exactly what applying it does —
+    // hosts added or repointed, connections replace mode deletes — and
+    // require an explicit confirmation before anything is written.
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => ImportPreviewSheet(plan: plan),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final result = await widget.onApplyImport(plan);
       if (!mounted) return;
       setState(() {
         _busy = false;

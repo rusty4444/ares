@@ -20,6 +20,7 @@ import '../../core/services/tailnet_runtime.dart';
 import '../../core/services/tailnet_settings.dart';
 import 'tailnet_setup_form.dart';
 import '../../core/services/connection_manager.dart';
+import '../../core/services/config_backup_service.dart';
 import '../../core/services/dashboard_api_client.dart';
 import '../../core/services/desktop_local_runtime/desktop_local_runtime_config.dart';
 import '../../core/services/gateway_headers.dart';
@@ -31,6 +32,7 @@ import '../theme/nextgen_theme.dart';
 import 'brand.dart' show NgSetupBrandHeader;
 import 'certificate_picker.dart';
 import 'cloud_providers_page.dart';
+import 'config_restore.dart';
 import 'local_runtime_screen.dart';
 import 'sign_in_web_page.dart';
 import 'gateway_label.dart';
@@ -54,6 +56,10 @@ class NgConnectScreen extends StatefulWidget {
     this.localRuntime,
     this.macLoopbackConnect,
     this.probeMacLoopback,
+    this.onRestored,
+    this.pickBackupFile,
+    this.planImport,
+    this.applyImport,
   });
 
   final ConnectionManager connManager;
@@ -84,6 +90,25 @@ class NgConnectScreen extends StatefulWidget {
   final bool fleetEnrollment;
   final bool firstRun;
   final VoidCallback? onCancel;
+
+  /// Called after an encrypted configuration backup is restored before any
+  /// connection exists (first run, where Settings is unreachable).
+  final VoidCallback? onRestored;
+
+  @visibleForTesting
+  final Future<String?> Function()? pickBackupFile;
+
+  @visibleForTesting
+  final Future<ConfigImportPlan> Function(
+    String contents,
+    String passphrase,
+    ConfigImportMode mode,
+  )?
+  planImport;
+
+  @visibleForTesting
+  final Future<ConfigImportResult> Function(ConfigImportPlan plan)?
+  applyImport;
 
   @override
   State<NgConnectScreen> createState() => _NgConnectScreenState();
@@ -1093,6 +1118,20 @@ class _NgConnectScreenState extends State<NgConnectScreen> {
               onTap: () =>
                   setState(() => _showCustomHeaders = !_showCustomHeaders),
             ),
+            if (widget.firstRun)
+              NgPill(
+                context.l10n.restore_configuration,
+                key: const Key('connect-restore-config-button'),
+                icon: Icons.settings_backup_restore,
+                onTap: () => ngRestoreConfigurationBackup(
+                  context,
+                  connManager: widget.connManager,
+                  pickBackupFile: widget.pickBackupFile,
+                  planImport: widget.planImport,
+                  applyImport: widget.applyImport,
+                  onRestored: widget.onRestored,
+                ),
+              ),
           ],
         ),
         if (_showTailnet) ...[

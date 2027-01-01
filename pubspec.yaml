@@ -84,6 +84,7 @@ dependencies:
   webview_flutter: ^4.14.1
   webview_windows: ^0.4.0
   dynamic_color: ^2.1.0
+  serverpod_argon2: ^0.1.0
 
 dev_dependencies:
   flutter_test:
@@ -173,3 +174,10 @@ msix_config:
   install_certificate: false
   output_path: build/windows/msix
   output_name: Ares-windows-x64
+
+# Vendored: upstream 0.1.0 ships android prebuilts that dlopen-fail on
+# getauxval (no DT_NEEDED libc.so). third_party/serverpod_argon2 replaces
+# the android + linux binaries with NDK builds from reference argon2 C.
+dependency_overrides:
+  serverpod_argon2:
+    path: third_party/serverpod_argon2

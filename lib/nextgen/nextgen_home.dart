@@ -1593,6 +1593,7 @@ class _NextGenHomeState extends State<NextGenHome> with WidgetsBindingObserver {
           connManager: _manager,
           localRuntime: _localRuntime,
           onConnected: (saved) => _reload(select: saved.id, force: true),
+          onRestored: () => unawaited(_reload(force: true)),
         );
       }
       return NgConnectScreen(
@@ -1600,6 +1601,7 @@ class _NextGenHomeState extends State<NextGenHome> with WidgetsBindingObserver {
         firstRun: true,
         localRuntime: _localRuntime,
         onConnected: (saved) => _reload(select: saved.id, force: true),
+        onRestored: () => unawaited(_reload(force: true)),
       );
     }
     return NgScope(

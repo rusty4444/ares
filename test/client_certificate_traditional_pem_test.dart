@@ -193,7 +193,6 @@ void main() {
         final encoded = await ConfigBackupCodec.encrypt(
           backup,
           passphrase: 'synthetic-backup-password',
-          iterations: 10,
         );
         final decoded = await ConfigBackupCodec.decrypt(
           encoded,
